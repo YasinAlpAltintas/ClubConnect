@@ -2,7 +2,17 @@ import { type ButtonHTMLAttributes, type Ref } from 'react'
 import { cn } from './cn'
 import Spinner from './Spinner'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'subtle' | 'ghost' | 'danger' | 'warning'
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'outline'
+  | 'subtle'
+  | 'ghost'
+  | 'danger'
+  | 'warning'
+  | 'primary-soft'
+  | 'warning-soft'
+  | 'danger-soft'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -28,6 +38,10 @@ const VARIANTS: Record<ButtonVariant, string> = {
   ghost: 'bg-transparent text-aurora-primary hover:bg-aurora-primary/10',
   danger: 'bg-aurora-danger text-aurora-on-accent shadow-aurora-1 hover:bg-aurora-danger-strong',
   warning: 'bg-aurora-warning text-aurora-on-accent shadow-aurora-1 hover:bg-aurora-warning-strong',
+  // Tinted variants for compact inline actions, e.g. table row buttons.
+  'primary-soft': 'bg-aurora-primary/10 text-aurora-primary ring-1 ring-aurora-primary/20 hover:bg-aurora-primary/20',
+  'warning-soft': 'bg-aurora-warning/10 text-aurora-warning-bright ring-1 ring-aurora-warning/20 hover:bg-aurora-warning/20',
+  'danger-soft': 'bg-aurora-danger/10 text-aurora-danger-bright ring-1 ring-aurora-danger/20 hover:bg-aurora-danger/20',
 }
 
 const SIZES: Record<ButtonSize, string> = {
