@@ -134,7 +134,11 @@ const SCREENS = [
 
 async function run() {
   await mkdir(outDir, { recursive: true })
-  const browser = await chromium.launch()
+  // GPU rendering: headless Chromium's software renderer paints backdrop-filter
+  // (the glass header) together with semi-transparent layers in wrong colours.
+  const browser = await chromium.launch({
+    args: ['--enable-gpu', '--use-gl=angle', '--use-angle=d3d11', '--ignore-gpu-blocklist'],
+  })
 
   for (const theme of themes) {
     for (const screen of SCREENS) {
