@@ -1,4 +1,9 @@
 {
+  "common": {
+    "cancel": "Annuleren",
+    "dismiss": "Sluiten",
+    "retry": "Opnieuw proberen"
+  },
   "app": {
     "name": "ClubConnect",
     "tagline": "De plek waar studentclubs hun volgende lid vinden."
