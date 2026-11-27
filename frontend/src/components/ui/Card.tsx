@@ -11,6 +11,8 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   interactive?: boolean
   /** Uses the raised background, for cards inside other cards. */
   nested?: boolean
+  /** Highlights the card with a primary-coloured border, e.g. the active club. */
+  selected?: boolean
 }
 
 const PADDINGS: Record<CardPadding, string> = {
@@ -25,6 +27,7 @@ export default function Card({
   padding = 'lg',
   interactive = false,
   nested = false,
+  selected = false,
   className,
   children,
   ...rest
@@ -32,7 +35,7 @@ export default function Card({
   return (
     <Element
       className={cn(
-        'ring-1 ring-aurora-border',
+        selected ? 'ring-2 ring-aurora-primary' : 'ring-1 ring-aurora-border',
         // Pick exactly one radius/background per variant: conflicting utilities would be
         // resolved by CSS order, not by class order.
         nested ? 'rounded-xl bg-aurora-elevated' : 'rounded-2xl bg-aurora-surface shadow-aurora-1',
