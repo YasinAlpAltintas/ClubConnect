@@ -42,3 +42,6 @@ graphify-out/
 frontend/coverage/
 backend/**/TestResults/
 backend/**/coverage.cobertura.xml
+
+# Local UI screenshots (frontend/tools/ui-screenshots.mjs)
+frontend/screenshots/
