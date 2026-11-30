@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type ClubDto } from '../lib/api'
+import { Badge } from './ui'
 
 export interface ClubSwitcherDropdownProps {
   clubs: ClubDto[]
@@ -129,24 +130,18 @@ export default function ClubSwitcherDropdown({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-label={t('clubSwitcher.label')}
-        className="btn-tactile inline-flex items-center justify-between gap-2 rounded-xl bg-aurora-surface px-3 py-1.5 text-xs font-semibold text-aurora-text shadow-xs ring-1 ring-aurora-border hover:bg-aurora-elevated hover:ring-aurora-primary/40 focus:outline-none focus:ring-2 focus:ring-aurora-primary/30 cursor-pointer max-w-[260px]"
+        className="btn-tactile inline-flex items-center justify-between gap-2 rounded-xl bg-aurora-surface px-3 py-1.5 text-xs font-semibold text-aurora-text shadow-aurora-1 ring-1 ring-aurora-border hover:bg-aurora-elevated hover:ring-aurora-primary/40 focus:outline-none focus:ring-2 focus:ring-aurora-primary/30 cursor-pointer max-w-[260px]"
       >
         <span className="flex items-center space-x-2 truncate">
           <span className="h-2 w-2 shrink-0 rounded-full bg-aurora-success-bright" aria-hidden="true" />
           <span className="truncate font-medium">{activeClub?.name ?? t('clubSwitcher.selectClub')}</span>
         </span>
         {activeClub?.role && (
-          <span
-            className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ring-1 ring-inset ${
-              activeClub.role === 'Club Admin'
-                ? 'bg-aurora-warning/10 text-aurora-warning-soft ring-aurora-warning/20'
-                : 'bg-aurora-primary/10 text-aurora-muted ring-aurora-primary/20'
-            }`}
-          >
+          <Badge size="sm" tone={activeClub.role === 'Club Admin' ? 'warning' : 'primary'}>
             {activeClub.role === 'Club Admin'
               ? t('clubSwitcher.roleAdmin')
               : t('clubSwitcher.roleMember')}
-          </span>
+          </Badge>
         )}
         <svg
           className={`h-4 w-4 shrink-0 text-aurora-text-muted transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
@@ -164,7 +159,7 @@ export default function ClubSwitcherDropdown({
           role="listbox"
           aria-label={t('clubSwitcher.selectClub')}
           onKeyDown={handleMenuKeyDown}
-          className="absolute left-0 z-50 mt-2 w-72 origin-top-left rounded-xl bg-aurora-surface p-1.5 shadow-xl ring-1 ring-aurora-border backdrop-blur-md focus:outline-none"
+          className="absolute left-0 z-50 mt-2 w-72 origin-top-left rounded-xl glass-surface p-1.5 shadow-aurora-3 ring-1 ring-aurora-border focus:outline-none"
         >
           <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-aurora-text-muted">
             {t('clubSwitcher.label')}

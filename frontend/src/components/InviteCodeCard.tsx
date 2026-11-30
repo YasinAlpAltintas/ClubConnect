@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Badge, Button, Card } from './ui'
 
 export interface InviteCodeCardProps {
   code: string
@@ -72,10 +73,7 @@ export default function InviteCodeCard({
 
   if (variant === 'members') {
     return (
-      <div
-        data-testid="members-invite-code-card"
-        className={`rounded-2xl bg-aurora-surface p-5 ring-1 ring-aurora-border shadow-xs ${className}`}
-      >
+      <Card data-testid="members-invite-code-card" padding="none" className={`p-5 ${className}`}>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -85,9 +83,9 @@ export default function InviteCodeCard({
               <h2 className="text-sm font-semibold text-aurora-text">
                 {t('members.invite.cardTitle')}
               </h2>
-              <span className="rounded-full bg-aurora-elevated px-2 py-0.5 text-[10px] font-semibold text-aurora-primary ring-1 ring-aurora-border">
+              <Badge tone="primary" size="sm">
                 {t('members.invite.adminOnlyBadge')}
-              </span>
+              </Badge>
             </div>
             <p className="mt-1 text-xs text-aurora-text-secondary max-w-xl">
               {t('members.invite.cardDescription', { clubName: clubName || '' })}
@@ -110,11 +108,9 @@ export default function InviteCodeCard({
               </span>
             </div>
 
-            <button
-              type="button"
+            <Button
               data-testid="members-copy-invite-code"
               onClick={() => void handleCopy()}
-              className="btn-tactile inline-flex items-center gap-1.5 rounded-xl bg-aurora-primary px-4 py-2 text-xs font-semibold text-aurora-on-accent shadow-xs hover:bg-aurora-primary-hover cursor-pointer transition-all"
               aria-label={t('members.invite.copyButton')}
             >
               {copied ? (
@@ -154,30 +150,27 @@ export default function InviteCodeCard({
                   <span>{t('members.invite.copyButton')}</span>
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
-      </div>
+      </Card>
     )
   }
 
   // Default: Overview banner variant (backwards compatible with existing test IDs)
   return (
-    <div
+    <Card
+      nested
+      padding="sm"
       data-testid="dashboard-invite-code-section"
-      className={`mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-aurora-elevated p-3 text-xs ring-1 ring-aurora-border ${className}`}
+      className={`mt-6 flex flex-wrap items-center justify-between gap-3 text-xs ${className}`}
     >
       <div className="flex items-center gap-2">
         <span className="font-medium text-aurora-text-secondary">
           {t('lobby.inviteCodeBadge', { code })}
         </span>
       </div>
-      <button
-        type="button"
-        data-testid="dashboard-copy-invite-code"
-        onClick={() => void handleCopy()}
-        className="btn-tactile inline-flex items-center gap-1.5 rounded-lg bg-aurora-surface px-3 py-1.5 font-semibold text-aurora-text shadow-xs ring-1 ring-aurora-border hover:bg-aurora-elevated cursor-pointer transition-colors"
-      >
+      <Button variant="secondary" size="sm" data-testid="dashboard-copy-invite-code" onClick={() => void handleCopy()}>
         {copied ? (
           <>
             <svg
@@ -215,7 +208,7 @@ export default function InviteCodeCard({
             <span>{t('lobby.copyInviteCode')}</span>
           </>
         )}
-      </button>
-    </div>
+      </Button>
+    </Card>
   )
 }

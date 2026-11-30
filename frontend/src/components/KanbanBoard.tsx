@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { type ClubTaskDto, type ClubTaskStatus } from '../lib/api'
+import { Badge, Button, Card, Spinner } from './ui'
 
 export interface KanbanBoardProps {
   tasks: ClubTaskDto[]
@@ -22,10 +23,7 @@ function TaskCard({ task }: { task: ClubTaskDto }) {
   const assignee = task.assigneeDisplayName?.trim()
 
   return (
-    <li
-      data-testid={`kanban-task-${task.id}`}
-      className="rounded-xl bg-aurora-elevated p-3 ring-1 ring-aurora-border"
-    >
+    <Card as="li" nested padding="sm" data-testid={`kanban-task-${task.id}`} className="shadow-aurora-1">
       <h4 data-testid="kanban-task-title" className="text-sm font-semibold text-aurora-text break-words">
         {task.title}
       </h4>
@@ -50,7 +48,7 @@ function TaskCard({ task }: { task: ClubTaskDto }) {
           {assignee || t('tasks.unassigned')}
         </span>
       </p>
-    </li>
+    </Card>
   )
 }
 
@@ -65,7 +63,7 @@ export default function KanbanBoard({ tasks, isLoading = false, isError = false,
         aria-live="polite"
         className="flex flex-col items-center justify-center gap-3 py-20"
       >
-        <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-aurora-primary border-r-transparent" />
+        <Spinner size="lg" />
         <span className="text-xs text-aurora-text-secondary">{t('tasks.loading')}</span>
       </div>
     )
@@ -73,19 +71,14 @@ export default function KanbanBoard({ tasks, isLoading = false, isError = false,
 
   if (isError) {
     return (
-      <div data-testid="kanban-error" role="alert" className="rounded-2xl bg-aurora-surface py-12 text-center ring-1 ring-aurora-border">
+      <Card data-testid="kanban-error" role="alert" padding="none" className="py-12 text-center">
         <p className="text-sm font-medium text-aurora-danger-bright">{t('tasks.errorMessage')}</p>
         {onRetry && (
-          <button
-            type="button"
-            data-testid="kanban-retry-btn"
-            onClick={onRetry}
-            className="btn-tactile mt-4 rounded-xl bg-aurora-primary px-4 py-2 text-xs font-semibold text-aurora-on-accent hover:bg-aurora-primary-hover cursor-pointer"
-          >
+          <Button data-testid="kanban-retry-btn" onClick={onRetry} className="mt-4">
             {t('tasks.retry')}
-          </button>
+          </Button>
         )}
-      </div>
+      </Card>
     )
   }
 
@@ -94,13 +87,10 @@ export default function KanbanBoard({ tasks, isLoading = false, isError = false,
   return (
     <div className="space-y-4">
       {isBoardEmpty && (
-        <div
-          data-testid="kanban-empty-board"
-          className="rounded-2xl bg-aurora-surface px-6 py-5 text-center ring-1 ring-aurora-border"
-        >
+        <Card data-testid="kanban-empty-board" padding="none" className="px-6 py-5 text-center">
           <p className="text-sm font-semibold text-aurora-text">{t('tasks.emptyBoardTitle')}</p>
           <p className="mt-1 text-xs text-aurora-text-secondary">{t('tasks.emptyBoardDesc')}</p>
-        </div>
+        </Card>
       )}
 
       <div
@@ -111,11 +101,13 @@ export default function KanbanBoard({ tasks, isLoading = false, isError = false,
         {COLUMNS.map((status) => {
           const columnTasks = tasks.filter((task) => task.status === status)
           return (
-            <section
+            <Card
+              as="section"
               key={status}
+              padding="md"
               data-testid={`kanban-column-${status}`}
               aria-labelledby={`kanban-column-heading-${status}`}
-              className="flex flex-col rounded-2xl bg-aurora-surface p-4 ring-1 ring-aurora-border"
+              className="flex flex-col"
             >
               <header className="mb-3 flex items-center justify-between">
                 <h3
@@ -125,12 +117,9 @@ export default function KanbanBoard({ tasks, isLoading = false, isError = false,
                   <span className={`h-2 w-2 rounded-full ${COLUMN_ACCENTS[status]}`} aria-hidden="true" />
                   {t(`tasks.columns.${status}`)}
                 </h3>
-                <span
-                  data-testid={`kanban-column-count-${status}`}
-                  className="rounded-full bg-aurora-elevated px-2 py-0.5 text-[10px] font-semibold text-aurora-text-secondary ring-1 ring-aurora-border"
-                >
+                <Badge size="sm" data-testid={`kanban-column-count-${status}`}>
                   {t('tasks.taskCount', { count: columnTasks.length })}
-                </span>
+                </Badge>
               </header>
 
               {columnTasks.length === 0 ? (
@@ -147,7 +136,7 @@ export default function KanbanBoard({ tasks, isLoading = false, isError = false,
                   ))}
                 </ul>
               )}
-            </section>
+            </Card>
           )
         })}
       </div>

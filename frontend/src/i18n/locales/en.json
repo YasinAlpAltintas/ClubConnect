@@ -1,4 +1,9 @@
 {
+  "common": {
+    "cancel": "Cancel",
+    "dismiss": "Dismiss",
+    "retry": "Retry"
+  },
   "app": {
     "name": "ClubConnect",
     "tagline": "Where student clubs find their next great member."

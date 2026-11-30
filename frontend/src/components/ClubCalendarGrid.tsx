@@ -1,6 +1,12 @@
 import React, { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type ClubEventDto, createClubEvent, updateClubEvent, setEventRsvp } from '../lib/api'
+import { Alert, Badge, Button, Card, Modal, Spinner } from './ui'
+
+// Shared styles for the event form fields (create and edit dialogs).
+const FIELD_CLASS =
+  'w-full rounded-xl bg-aurora-elevated px-3.5 py-2 text-xs text-aurora-text ring-1 ring-aurora-border placeholder:text-aurora-text-muted focus:ring-2 focus:ring-aurora-primary focus:outline-hidden'
+const LABEL_CLASS = 'block text-xs font-semibold text-aurora-text mb-1'
 
 export interface ClubCalendarGridProps {
   events: ClubEventDto[]
@@ -390,26 +396,22 @@ export default function ClubCalendarGrid({
   ]
 
   return (
-    <section
+    <Card
+      as="section"
       data-testid="club-calendar-section"
       aria-label={t('calendar.title', 'Club Calendar')}
-      className="rounded-2xl bg-aurora-surface p-6 shadow-xs ring-1 ring-aurora-border text-aurora-text"
+      className="text-aurora-text"
     >
       {/* Success Notification Banner */}
       {successBanner && (
-        <div
+        <Alert
+          tone="success"
           data-testid="calendar-success-banner"
-          className="mb-4 flex items-center justify-between rounded-xl bg-aurora-success/10 px-4 py-2.5 text-xs font-semibold text-aurora-success-bright ring-1 ring-aurora-success/20"
+          onDismiss={() => setSuccessBanner(null)}
+          className="mb-4"
         >
-          <span>{successBanner}</span>
-          <button
-            type="button"
-            onClick={() => setSuccessBanner(null)}
-            className="text-aurora-success-bright hover:text-aurora-success-soft cursor-pointer"
-          >
-            ✕
-          </button>
-        </div>
+          {successBanner}
+        </Alert>
       )}
 
       {/* Calendar Header with Controls */}
@@ -422,14 +424,11 @@ export default function ClubCalendarGrid({
             >
               {monthName}
             </h2>
-            <span
-              data-testid="calendar-event-count"
-              className="inline-flex items-center rounded-full bg-aurora-primary/10 px-2.5 py-0.5 text-xs font-semibold text-aurora-primary ring-1 ring-aurora-primary/20"
-            >
+            <Badge tone="primary" data-testid="calendar-event-count">
               {totalMonthEvents === 1
                 ? t('calendar.eventCount_one', '1 event this month')
                 : t('calendar.eventCount_other', '{{count}} events this month', { count: totalMonthEvents })}
-            </span>
+            </Badge>
           </div>
           <p className="mt-1 text-xs text-aurora-text-secondary">
             {t('calendar.subtitle', 'Monthly schedule and events for {{clubName}}.', { clubName })}
@@ -439,24 +438,14 @@ export default function ClubCalendarGrid({
         {/* Navigation & Action Buttons */}
         <div className="flex items-center space-x-2">
           {isAdmin && (
-            <button
-              type="button"
-              data-testid="calendar-new-event-btn"
-              onClick={() => openCreateModal()}
-              className="btn-tactile rounded-xl bg-aurora-primary px-3 py-1.5 text-xs font-semibold text-aurora-on-accent shadow-xs hover:bg-aurora-primary-hover cursor-pointer transition-colors mr-1"
-            >
+            <Button size="sm" data-testid="calendar-new-event-btn" onClick={() => openCreateModal()} className="mr-1">
               + {t('calendar.newEvent.button', 'New Event')}
-            </button>
+            </Button>
           )}
 
-          <button
-            type="button"
-            data-testid="calendar-today-btn"
-            onClick={handleToday}
-            className="btn-tactile rounded-xl bg-aurora-elevated px-3 py-1.5 text-xs font-semibold text-aurora-text ring-1 ring-aurora-border hover:bg-aurora-border cursor-pointer transition-colors"
-          >
+          <Button variant="secondary" size="sm" data-testid="calendar-today-btn" onClick={handleToday}>
             {t('calendar.today', 'Today')}
-          </button>
+          </Button>
 
           <div className="inline-flex rounded-xl bg-aurora-elevated ring-1 ring-aurora-border p-0.5">
             <button
@@ -488,7 +477,7 @@ export default function ClubCalendarGrid({
       {/* Loading & Error States */}
       {isLoading && (
         <div data-testid="calendar-loading-spinner" className="flex items-center justify-center py-20">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-aurora-primary border-r-transparent" />
+          <Spinner size="lg" />
         </div>
       )}
 
@@ -498,14 +487,9 @@ export default function ClubCalendarGrid({
             {errorMessage || t('calendar.errorMessage', 'Failed to retrieve club events.')}
           </p>
           {onRetry && (
-            <button
-              type="button"
-              data-testid="calendar-retry-btn"
-              onClick={onRetry}
-              className="mt-4 rounded-xl bg-aurora-primary px-4 py-2 text-xs font-semibold text-aurora-on-accent hover:bg-aurora-primary-hover cursor-pointer"
-            >
-              Retry
-            </button>
+            <Button data-testid="calendar-retry-btn" onClick={onRetry} className="mt-4">
+              {t('common.retry', 'Retry')}
+            </Button>
           )}
         </div>
       )}
@@ -617,14 +601,13 @@ export default function ClubCalendarGrid({
 
       {/* Event Details / Edit Modal Dialog */}
       {selectedEvent && (
-        <div
+        <Modal
           data-testid="calendar-event-modal"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-aurora-scrim/60 backdrop-blur-xs p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="event-dialog-title"
+          labelledBy="event-dialog-title"
+          size="lg"
+          panelClassName="text-aurora-text"
+          onClose={isEditingEvent ? (isEditSubmitting ? undefined : handleCancelEdit) : () => setSelectedEvent(null)}
         >
-          <div className="w-full max-w-lg rounded-2xl bg-aurora-surface p-6 shadow-xl ring-1 ring-aurora-border text-aurora-text animate-in fade-in-0 zoom-in-95 duration-150">
             {isEditingEvent ? (
               <div>
                 <div className="flex items-start justify-between pb-4 border-b border-aurora-border/60">
@@ -652,12 +635,9 @@ export default function ClubCalendarGrid({
                 </div>
 
                 {editFormError && (
-                  <div
-                    data-testid="edit-event-error"
-                    className="mt-4 rounded-xl bg-aurora-danger/10 px-4 py-2.5 text-xs font-medium text-aurora-danger-bright ring-1 ring-aurora-danger/20"
-                  >
+                  <Alert tone="danger" data-testid="edit-event-error" className="mt-4">
                     {editFormError}
-                  </div>
+                  </Alert>
                 )}
 
                 <form onSubmit={handleEditEventSubmit} data-testid="edit-event-form" noValidate className="mt-5 space-y-4">
@@ -665,7 +645,7 @@ export default function ClubCalendarGrid({
                   <div>
                     <label
                       htmlFor="edit-event-title-input"
-                      className="block text-xs font-semibold text-aurora-text mb-1"
+                      className={LABEL_CLASS}
                     >
                       {t('calendar.newEvent.fields.title', 'Event Title')} *
                     </label>
@@ -678,7 +658,7 @@ export default function ClubCalendarGrid({
                       placeholder={t('calendar.newEvent.fields.titlePlaceholder', 'e.g. Weekly Strategy Meeting')}
                       value={editTitle}
                       onChange={(e) => setEditTitle(e.target.value)}
-                      className="w-full rounded-xl bg-aurora-elevated px-3.5 py-2 text-xs text-aurora-text ring-1 ring-aurora-border placeholder:text-aurora-text-muted focus:ring-2 focus:ring-aurora-primary focus:outline-hidden"
+                      className={FIELD_CLASS}
                     />
                   </div>
 
@@ -687,7 +667,7 @@ export default function ClubCalendarGrid({
                     <div>
                       <label
                         htmlFor="edit-event-start-time-input"
-                        className="block text-xs font-semibold text-aurora-text mb-1"
+                        className={LABEL_CLASS}
                       >
                         {t('calendar.newEvent.fields.startTime', 'Start Date & Time')} *
                       </label>
@@ -698,13 +678,13 @@ export default function ClubCalendarGrid({
                         required
                         value={editStartTime}
                         onChange={(e) => setEditStartTime(e.target.value)}
-                        className="w-full rounded-xl bg-aurora-elevated px-3.5 py-2 text-xs text-aurora-text ring-1 ring-aurora-border focus:ring-2 focus:ring-aurora-primary focus:outline-hidden"
+                        className={FIELD_CLASS}
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="edit-event-end-time-input"
-                        className="block text-xs font-semibold text-aurora-text mb-1"
+                        className={LABEL_CLASS}
                       >
                         {t('calendar.newEvent.fields.endTime', 'End Date & Time')} *
                       </label>
@@ -715,7 +695,7 @@ export default function ClubCalendarGrid({
                         required
                         value={editEndTime}
                         onChange={(e) => setEditEndTime(e.target.value)}
-                        className="w-full rounded-xl bg-aurora-elevated px-3.5 py-2 text-xs text-aurora-text ring-1 ring-aurora-border focus:ring-2 focus:ring-aurora-primary focus:outline-hidden"
+                        className={FIELD_CLASS}
                       />
                     </div>
                   </div>
@@ -724,7 +704,7 @@ export default function ClubCalendarGrid({
                   <div>
                     <label
                       htmlFor="edit-event-location-input"
-                      className="block text-xs font-semibold text-aurora-text mb-1"
+                      className={LABEL_CLASS}
                     >
                       {t('calendar.newEvent.fields.location', 'Location / Room')}
                     </label>
@@ -736,7 +716,7 @@ export default function ClubCalendarGrid({
                       placeholder={t('calendar.newEvent.fields.locationPlaceholder', 'e.g. Campus Building B, Room 2.14')}
                       value={editLocation}
                       onChange={(e) => setEditLocation(e.target.value)}
-                      className="w-full rounded-xl bg-aurora-elevated px-3.5 py-2 text-xs text-aurora-text ring-1 ring-aurora-border placeholder:text-aurora-text-muted focus:ring-2 focus:ring-aurora-primary focus:outline-hidden"
+                      className={FIELD_CLASS}
                     />
                   </div>
 
@@ -744,7 +724,7 @@ export default function ClubCalendarGrid({
                   <div>
                     <label
                       htmlFor="edit-event-description-input"
-                      className="block text-xs font-semibold text-aurora-text mb-1"
+                      className={LABEL_CLASS}
                     >
                       {t('calendar.newEvent.fields.description', 'Description')}
                     </label>
@@ -756,29 +736,23 @@ export default function ClubCalendarGrid({
                       placeholder={t('calendar.newEvent.fields.descriptionPlaceholder', 'Optional details, agenda, or materials to bring...')}
                       value={editDescription}
                       onChange={(e) => setEditDescription(e.target.value)}
-                      className="w-full rounded-xl bg-aurora-elevated px-3.5 py-2 text-xs text-aurora-text ring-1 ring-aurora-border placeholder:text-aurora-text-muted focus:ring-2 focus:ring-aurora-primary focus:outline-hidden resize-none"
+                      className={`${FIELD_CLASS} resize-none`}
                     />
                   </div>
 
                   {/* Action Buttons */}
                   <div className="flex items-center justify-end space-x-3 pt-4 border-t border-aurora-border/60">
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
                       data-testid="edit-event-cancel-btn"
                       onClick={handleCancelEdit}
                       disabled={isEditSubmitting}
-                      className="btn-tactile rounded-xl bg-aurora-elevated px-4 py-2 text-xs font-semibold text-aurora-text ring-1 ring-aurora-border hover:bg-aurora-border cursor-pointer transition-colors"
                     >
                       {t('calendar.eventDetails.cancel', 'Cancel')}
-                    </button>
-                    <button
-                      type="submit"
-                      data-testid="edit-event-submit-btn"
-                      disabled={isEditSubmitting}
-                      className="btn-tactile rounded-xl bg-aurora-primary px-5 py-2 text-xs font-semibold text-aurora-on-accent shadow-xs hover:bg-aurora-primary-hover cursor-pointer disabled:opacity-60 transition-all"
-                    >
+                    </Button>
+                    <Button type="submit" data-testid="edit-event-submit-btn" disabled={isEditSubmitting}>
                       {isEditSubmitting ? t('calendar.eventDetails.saving', 'Saving…') : t('calendar.eventDetails.save', 'Save Changes')}
-                    </button>
+                    </Button>
                   </div>
                 </form>
               </div>
@@ -786,9 +760,9 @@ export default function ClubCalendarGrid({
               <div>
                 <div className="flex items-start justify-between">
                   <div className="pr-4">
-                    <span className="inline-flex items-center rounded-full bg-aurora-primary/10 px-2.5 py-0.5 text-[10px] font-semibold text-aurora-primary ring-1 ring-aurora-primary/20">
+                    <Badge tone="primary" size="sm">
                       {clubName}
-                    </span>
+                    </Badge>
                     <h3
                       id="event-dialog-title"
                       data-testid="calendar-modal-title"
@@ -799,16 +773,16 @@ export default function ClubCalendarGrid({
                   </div>
                   <div className="flex items-center space-x-2">
                     {isAdmin && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         data-testid="calendar-modal-edit-btn"
                         onClick={handleStartEdit}
-                        className="btn-tactile inline-flex items-center gap-1.5 rounded-xl bg-aurora-elevated px-2.5 py-1 text-xs font-medium text-aurora-text ring-1 ring-aurora-border hover:bg-aurora-border cursor-pointer transition-colors"
                         title={t('calendar.eventDetails.edit', 'Edit Event')}
                       >
                         <span aria-hidden="true">✏️</span>
                         <span>{t('calendar.eventDetails.edit', 'Edit Event')}</span>
-                      </button>
+                      </Button>
                     )}
                     <button
                       type="button"
@@ -844,22 +818,16 @@ export default function ClubCalendarGrid({
 
                   {/* INC-26: Attendance count and status badges */}
                   <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <span
-                      data-testid="event-attendee-count-badge"
-                      className="inline-flex items-center gap-1 rounded-full bg-aurora-primary/10 px-2.5 py-0.5 text-[10px] font-semibold text-aurora-primary ring-1 ring-aurora-primary/20"
-                    >
+                    <Badge tone="primary" size="sm" data-testid="event-attendee-count-badge">
                       👥 {t('calendar.rsvp.attendeeCount', {
                         count: selectedEvent.attendeeCount ?? selectedEvent.attendees?.length ?? 0,
                         defaultValue: `${selectedEvent.attendeeCount ?? selectedEvent.attendees?.length ?? 0} attending`
                       })}
-                    </span>
+                    </Badge>
                     {selectedEvent.isAttending && (
-                      <span
-                        data-testid="event-user-attending-badge"
-                        className="inline-flex items-center gap-1 rounded-full bg-aurora-success/10 px-2.5 py-0.5 text-[10px] font-semibold text-aurora-success-bright ring-1 ring-aurora-success/20"
-                      >
+                      <Badge tone="success" size="sm" data-testid="event-user-attending-badge">
                         ✓ {t('calendar.rsvp.youAreAttending', "You're attending")}
-                      </span>
+                      </Badge>
                     )}
                   </div>
 
@@ -902,26 +870,18 @@ export default function ClubCalendarGrid({
                   </div>
 
                   {rsvpError && (
-                    <div
-                      data-testid="event-rsvp-error"
-                      className="mt-2 rounded-xl bg-aurora-danger/10 px-3 py-1.5 text-xs text-aurora-danger-bright ring-1 ring-aurora-danger/20"
-                    >
+                    <Alert tone="danger" data-testid="event-rsvp-error" className="mt-2">
                       {rsvpError}
-                    </div>
+                    </Alert>
                   )}
                 </div>
 
                 <div className="mt-6 flex items-center justify-between">
-                  <button
-                    type="button"
+                  <Button
+                    variant={selectedEvent.isAttending ? 'secondary' : 'primary'}
                     data-testid="event-rsvp-btn"
                     onClick={handleToggleRsvp}
                     disabled={isRsvpSubmitting}
-                    className={`btn-tactile inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer transition-all ${
-                      selectedEvent.isAttending
-                        ? 'bg-aurora-elevated text-aurora-text ring-1 ring-aurora-border hover:bg-aurora-danger/10 hover:text-aurora-danger-bright hover:ring-aurora-danger/30'
-                        : 'bg-aurora-primary text-aurora-on-accent shadow-xs hover:bg-aurora-primary-hover'
-                    }`}
                   >
                     <span>{selectedEvent.isAttending ? '✕' : '✓'}</span>
                     <span>
@@ -929,32 +889,29 @@ export default function ClubCalendarGrid({
                         ? t('calendar.rsvp.cancel', 'Cancel RSVP')
                         : t('calendar.rsvp.attending', "I'm Attending")}
                     </span>
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
+                    variant="secondary"
                     data-testid="calendar-modal-footer-close-btn"
                     onClick={() => setSelectedEvent(null)}
-                    className="btn-tactile rounded-xl bg-aurora-elevated px-4 py-2 text-xs font-semibold text-aurora-text ring-1 ring-aurora-border hover:bg-aurora-border cursor-pointer transition-colors"
                   >
                     {t('calendar.eventDetails.close', 'Close')}
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
-          </div>
-        </div>
+        </Modal>
       )}
 
       {/* INC-24: Schedule New Event Modal Dialog */}
       {isNewEventModalOpen && (
-        <div
+        <Modal
           data-testid="new-event-modal"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-aurora-scrim/60 backdrop-blur-xs p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="new-event-title"
+          labelledBy="new-event-title"
+          size="lg"
+          panelClassName="text-aurora-text sm:p-7"
+          onClose={isSubmitting ? undefined : closeCreateModal}
         >
-          <div className="w-full max-w-lg rounded-2xl bg-aurora-surface p-6 sm:p-7 shadow-2xl ring-1 ring-aurora-border text-aurora-text animate-in fade-in-0 zoom-in-95 duration-150">
             <div className="flex items-start justify-between pb-4 border-b border-aurora-border/60">
               <div>
                 <h3
@@ -980,9 +937,9 @@ export default function ClubCalendarGrid({
             </div>
 
             {formError && (
-              <div data-testid="new-event-error" className="mt-4 rounded-xl bg-aurora-danger/10 px-4 py-2.5 text-xs font-medium text-aurora-danger-bright ring-1 ring-aurora-danger/20">
+              <Alert tone="danger" data-testid="new-event-error" className="mt-4">
                 {formError}
-              </div>
+              </Alert>
             )}
 
             <form onSubmit={handleCreateEventSubmit} noValidate className="mt-5 space-y-4">
@@ -990,7 +947,7 @@ export default function ClubCalendarGrid({
               <div>
                 <label
                   htmlFor="new-event-title-input"
-                  className="block text-xs font-semibold text-aurora-text mb-1"
+                  className={LABEL_CLASS}
                 >
                   {t('calendar.newEvent.fields.title', 'Event Title')} *
                 </label>
@@ -1003,7 +960,7 @@ export default function ClubCalendarGrid({
                   placeholder={t('calendar.newEvent.fields.titlePlaceholder', 'e.g. Weekly Strategy Meeting')}
                   value={eventTitle}
                   onChange={(e) => setEventTitle(e.target.value)}
-                  className="w-full rounded-xl bg-aurora-elevated px-3.5 py-2 text-xs text-aurora-text ring-1 ring-aurora-border placeholder:text-aurora-text-muted focus:ring-2 focus:ring-aurora-primary focus:outline-hidden"
+                  className={FIELD_CLASS}
                 />
               </div>
 
@@ -1012,7 +969,7 @@ export default function ClubCalendarGrid({
                 <div>
                   <label
                     htmlFor="new-event-start-time-input"
-                    className="block text-xs font-semibold text-aurora-text mb-1"
+                    className={LABEL_CLASS}
                   >
                     {t('calendar.newEvent.fields.startTime', 'Start Date & Time')} *
                   </label>
@@ -1023,13 +980,13 @@ export default function ClubCalendarGrid({
                     required
                     value={eventStartTime}
                     onChange={(e) => setEventStartTime(e.target.value)}
-                    className="w-full rounded-xl bg-aurora-elevated px-3.5 py-2 text-xs text-aurora-text ring-1 ring-aurora-border focus:ring-2 focus:ring-aurora-primary focus:outline-hidden"
+                    className={FIELD_CLASS}
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="new-event-end-time-input"
-                    className="block text-xs font-semibold text-aurora-text mb-1"
+                    className={LABEL_CLASS}
                   >
                     {t('calendar.newEvent.fields.endTime', 'End Date & Time')} *
                   </label>
@@ -1040,7 +997,7 @@ export default function ClubCalendarGrid({
                     required
                     value={eventEndTime}
                     onChange={(e) => setEventEndTime(e.target.value)}
-                    className="w-full rounded-xl bg-aurora-elevated px-3.5 py-2 text-xs text-aurora-text ring-1 ring-aurora-border focus:ring-2 focus:ring-aurora-primary focus:outline-hidden"
+                    className={FIELD_CLASS}
                   />
                 </div>
               </div>
@@ -1049,7 +1006,7 @@ export default function ClubCalendarGrid({
               <div>
                 <label
                   htmlFor="new-event-location-input"
-                  className="block text-xs font-semibold text-aurora-text mb-1"
+                  className={LABEL_CLASS}
                 >
                   {t('calendar.newEvent.fields.location', 'Location / Room')}
                 </label>
@@ -1061,7 +1018,7 @@ export default function ClubCalendarGrid({
                   placeholder={t('calendar.newEvent.fields.locationPlaceholder', 'e.g. Campus Building B, Room 2.14')}
                   value={eventLocation}
                   onChange={(e) => setEventLocation(e.target.value)}
-                  className="w-full rounded-xl bg-aurora-elevated px-3.5 py-2 text-xs text-aurora-text ring-1 ring-aurora-border placeholder:text-aurora-text-muted focus:ring-2 focus:ring-aurora-primary focus:outline-hidden"
+                  className={FIELD_CLASS}
                 />
               </div>
 
@@ -1069,7 +1026,7 @@ export default function ClubCalendarGrid({
               <div>
                 <label
                   htmlFor="new-event-description-input"
-                  className="block text-xs font-semibold text-aurora-text mb-1"
+                  className={LABEL_CLASS}
                 >
                   {t('calendar.newEvent.fields.description', 'Description')}
                 </label>
@@ -1081,34 +1038,27 @@ export default function ClubCalendarGrid({
                   placeholder={t('calendar.newEvent.fields.descriptionPlaceholder', 'Optional details, agenda, or materials to bring...')}
                   value={eventDescription}
                   onChange={(e) => setEventDescription(e.target.value)}
-                  className="w-full rounded-xl bg-aurora-elevated px-3.5 py-2 text-xs text-aurora-text ring-1 ring-aurora-border placeholder:text-aurora-text-muted focus:ring-2 focus:ring-aurora-primary focus:outline-hidden resize-none"
+                  className={`${FIELD_CLASS} resize-none`}
                 />
               </div>
 
               {/* Action Buttons */}
               <div className="flex items-center justify-end space-x-3 pt-4 border-t border-aurora-border/60">
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
                   data-testid="new-event-cancel-btn"
                   onClick={closeCreateModal}
                   disabled={isSubmitting}
-                  className="btn-tactile rounded-xl bg-aurora-elevated px-4 py-2 text-xs font-semibold text-aurora-text ring-1 ring-aurora-border hover:bg-aurora-border cursor-pointer transition-colors"
                 >
                   {t('calendar.newEvent.cancel', 'Cancel')}
-                </button>
-                <button
-                  type="submit"
-                  data-testid="new-event-submit-btn"
-                  disabled={isSubmitting}
-                  className="btn-tactile rounded-xl bg-aurora-primary px-5 py-2 text-xs font-semibold text-aurora-on-accent shadow-xs hover:bg-aurora-primary-hover cursor-pointer disabled:opacity-60 transition-all"
-                >
+                </Button>
+                <Button type="submit" data-testid="new-event-submit-btn" disabled={isSubmitting}>
                   {isSubmitting ? t('calendar.newEvent.submitting', 'Scheduling…') : t('calendar.newEvent.submit', 'Schedule Event')}
-                </button>
+                </Button>
               </div>
             </form>
-          </div>
-        </div>
+        </Modal>
       )}
-    </section>
+    </Card>
   )
 }
