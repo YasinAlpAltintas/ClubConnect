@@ -27,6 +27,19 @@ Every user story goes through the 14 steps below. The table shows where each ste
 
 If the NON-PROD smoke or regression tests did not pass for that commit, the automatic PROD deploy stops at the evidence check and PROD keeps the previous version.
 
+## Rolling back
+
+Run **Actions → ClubConnect Deploy → Run workflow** with `action: rollback`:
+
+| Goal | `environment` | `commit_sha` | `confirm_production` |
+|------|---------------|--------------|----------------------|
+| Back to the previous release | `production` | *(empty)* | `CONFIRM` |
+| Back to a specific earlier release | `production` | full SHA of that release (it must have been deployed to NON-PROD before) | `CONFIRM` |
+
+Both run the PROD sanity check afterwards. Database migrations are **not** reversed: newer tables stay in place and are ignored by the older version, so no data is lost.
+
+The next merge of `develop` into `main` deploys the newest version again automatically. To keep PROD on the rolled-back version, do not merge into `main` until you want to roll forward.
+
 ## Defects
 
 A failure in steps 7–10 or 12 is logged with the **Defect** issue template:

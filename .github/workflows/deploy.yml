@@ -22,6 +22,12 @@ name: ClubConnect Deploy
 #    - Staging uses DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS.
 #    - Production uses PROD_DEPLOY_HOST, PROD_DEPLOY_USER, PROD_DEPLOY_SSH_KEY, PROD_DEPLOY_KNOWN_HOSTS.
 #    - Zero fallback between environments. Missing production secret fails immediately.
+# 4. Rollback (INC-62), manual only, action = rollback:
+#    - With commit_sha: redeploys that older, staging-verified commit through the
+#      normal deploy path (regression evidence is not required for older commits).
+#    - Without commit_sha: restores the previous release with scripts/rollback.sh.
+#    - Production rollbacks require confirm_production == 'CONFIRM' and run the
+#      sanity check afterwards. Database migrations are never reversed.
 # ==============================================================================
 
 on:
@@ -32,6 +38,14 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      action:
+        description: 'deploy = release a commit; rollback = go back (to commit_sha if given, otherwise to the previous release)'
+        required: true
+        type: choice
+        options:
+          - deploy
+          - rollback
+        default: 'deploy'
       environment:
         description: 'Target deployment environment'
         required: true
@@ -74,10 +88,11 @@ jobs:
     name: Validate Release & Security Gates
     runs-on: ubuntu-latest
 
-    # Manual runs always; automatic runs only for a successful CI push run on main
-    # in the main repository (never for forks or failed CI).
+    # Manual runs (except "rollback to previous release", handled by its own job);
+    # automatic runs only for a successful CI push run on main in the main
+    # repository (never for forks or failed CI).
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' && !(inputs.action == 'rollback' && inputs.commit_sha == '')) ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.head_branch == 'main' &&
@@ -341,7 +356,7 @@ jobs:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           TARGET_SHA: ${{ needs.validate.outputs.commit_sha }}
-          ALLOW_ROLLBACK: ${{ inputs.allow_rollback }}
+          ALLOW_ROLLBACK: ${{ inputs.allow_rollback || inputs.action == 'rollback' }}
         run: |
           set -euo pipefail
           echo "Checking currently deployed release on ${DEPLOY_HOST}..."
@@ -608,6 +623,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT_SHA: ${{ needs.validate.outputs.commit_sha }}
           PROD_URL: ${{ vars.PROD_URL }}
+          ACTION: ${{ inputs.action }}
         run: |
           set -euo pipefail
 
@@ -615,6 +631,14 @@ jobs:
           if [ -z "${PROD_URL:-}" ]; then
             echo "::error::Repository variable PROD_URL is not set. It is required for the post-deploy sanity check." >&2
             exit 1
+          fi
+
+          # Rollbacks return to an older, previously released commit. Commits from before
+          # the regression workflow existed have no regression evidence, so only the
+          # staging smoke evidence (previous step) is required for them.
+          if [ "$ACTION" = "rollback" ]; then
+            echo "::warning::Rollback to ${COMMIT_SHA}: regression evidence not required. Database migrations are NOT reversed."
+            exit 0
           fi
 
           # Step 9: the full regression suite passed on NON-PROD for this exact commit.
@@ -789,3 +813,110 @@ jobs:
           name: production-sanity-evidence-${{ needs.validate.outputs.commit_sha }}
           path: production_sanity_evidence.json
           retention-days: 90
+
+  # ============================================================================
+  # 4. ROLLBACK TO THE PREVIOUS RELEASE (INC-62)
+  # Manual: action = rollback without commit_sha. Restores the release recorded
+  # in <env>_previous.release with scripts/rollback.sh (smoke tests included).
+  # ============================================================================
+  rollback-previous:
+    name: Roll Back to Previous Release
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'rollback' && inputs.commit_sha == ''
+    environment: ${{ inputs.environment }}
+
+    steps:
+      - name: Verify authorization and secrets
+        env:
+          TARGET_ENV: ${{ inputs.environment }}
+          CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+          DEPLOY_HOST: ${{ inputs.environment == 'production' && secrets.PROD_DEPLOY_HOST || secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ inputs.environment == 'production' && secrets.PROD_DEPLOY_USER || secrets.DEPLOY_USER }}
+          SSH_PRIVATE_KEY: ${{ inputs.environment == 'production' && secrets.PROD_DEPLOY_SSH_KEY || secrets.DEPLOY_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ inputs.environment == 'production' && secrets.PROD_DEPLOY_KNOWN_HOSTS || secrets.DEPLOY_KNOWN_HOSTS }}
+          PROD_URL: ${{ vars.PROD_URL }}
+        run: |
+          set -euo pipefail
+          if [ "$TARGET_ENV" = "production" ]; then
+            if [ "$CONFIRM_PRODUCTION" != "CONFIRM" ]; then
+              echo "::error::Production rollback rejected. You must provide confirm_production: CONFIRM." >&2
+              exit 1
+            fi
+            if [ -z "${PROD_URL:-}" ]; then
+              echo "::error::Repository variable PROD_URL is not set. It is required for the post-rollback sanity check." >&2
+              exit 1
+            fi
+          fi
+          if [ -z "${DEPLOY_HOST:-}" ] || [ -z "${DEPLOY_USER:-}" ] || [ -z "${SSH_PRIVATE_KEY:-}" ] || [ -z "${SSH_KNOWN_HOSTS:-}" ]; then
+            echo "::error::Deployment secrets for '${TARGET_ENV}' are missing." >&2
+            exit 1
+          fi
+          echo "Rolling back ${TARGET_ENV} to its previous release. Database migrations are NOT reversed."
+
+      - name: Configure SSH credentials
+        env:
+          SSH_PRIVATE_KEY: ${{ inputs.environment == 'production' && secrets.PROD_DEPLOY_SSH_KEY || secrets.DEPLOY_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ inputs.environment == 'production' && secrets.PROD_DEPLOY_KNOWN_HOSTS || secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Run rollback.sh on the server
+        env:
+          TARGET_ENV: ${{ inputs.environment }}
+          DEPLOY_HOST: ${{ inputs.environment == 'production' && secrets.PROD_DEPLOY_HOST || secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ inputs.environment == 'production' && secrets.PROD_DEPLOY_USER || secrets.DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          ssh \
+            -i ~/.ssh/id_ed25519 \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=15 \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            "TARGET_ENV='$TARGET_ENV' bash -se" <<'EOF'
+          set -euo pipefail
+          releases=/opt/clubconnect/releases
+          current_tag=$(grep -E '^IMAGE_TAG=' "${releases}/${TARGET_ENV}_current.release" | cut -d '=' -f2)
+          previous_tag=$(grep -E '^IMAGE_TAG=' "${releases}/${TARGET_ENV}_previous.release" | cut -d '=' -f2)
+          echo "Current release:  ${current_tag}"
+          echo "Rolling back to:  ${previous_tag}"
+          script="${releases}/${current_tag#sha-}/scripts/rollback.sh"
+          if [ ! -x "$script" ]; then
+            echo "Rollback script not found at ${script}" >&2
+            exit 1
+          fi
+          if [ "$TARGET_ENV" = "production" ]; then
+            "$script" production --confirm
+          else
+            "$script" staging
+          fi
+          EOF
+
+      - name: Checkout repository for sanity check
+        if: inputs.environment == 'production'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js for sanity check
+        if: inputs.environment == 'production'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Run PROD sanity check
+        if: inputs.environment == 'production'
+        working-directory: frontend
+        env:
+          CI: 'true'
+          PLAYWRIGHT_BASE_URL: ${{ vars.PROD_URL }}
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test --grep @sanity --reporter=list
