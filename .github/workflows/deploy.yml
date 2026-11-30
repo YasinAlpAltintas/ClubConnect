@@ -739,16 +739,24 @@ jobs:
       # Step 12: sanity check in PROD (read-only) with automatic rollback.
       # Only reached when deploy.sh succeeded, so <env>_previous.release holds
       # the last good version and rollback.sh restores exactly that release.
+      # The sanity tests always come from this workflow's own commit, not from the
+      # deployed commit: older releases (rollbacks) predate the sanity spec.
       # ------------------------------------------------------------------------
+      - name: Checkout sanity tests
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: sanity-tests
+
       - name: Setup Node.js for sanity check
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: sanity-tests/frontend/package-lock.json
 
       - name: Install Playwright for sanity check
-        working-directory: frontend
+        working-directory: sanity-tests/frontend
         run: |
           npm ci
           npx playwright install --with-deps chromium
@@ -756,7 +764,7 @@ jobs:
       - name: Run PROD sanity check
         id: sanity
         continue-on-error: true
-        working-directory: frontend
+        working-directory: sanity-tests/frontend
         env:
           CI: 'true'
           PLAYWRIGHT_BASE_URL: ${{ vars.PROD_URL }}
@@ -767,7 +775,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: prod-sanity-report-${{ needs.validate.outputs.commit_sha }}
-          path: frontend/playwright-report/
+          path: sanity-tests/frontend/playwright-report/
           retention-days: 30
 
       - name: Roll back PROD after failed sanity check
