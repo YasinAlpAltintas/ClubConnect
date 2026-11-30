@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { updateMemberProfile } from '../lib/api'
+import { Alert, Button, Modal } from './ui'
+
+const INPUT_CLASS =
+  'mt-1.5 w-full rounded-xl bg-aurora-bg px-3.5 py-2.5 text-sm text-aurora-text ring-1 placeholder:text-aurora-text-muted focus:outline-hidden focus:ring-2 focus:ring-aurora-primary transition-all'
 
 export interface OnboardingNameModalProps {
   isOpen: boolean
@@ -59,14 +63,8 @@ export default function OnboardingNameModal({
   }
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="onboarding-modal-title"
-      data-testid="onboarding-name-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-aurora-scrim/60 backdrop-blur-xs animate-in fade-in duration-200"
-    >
-      <div className="w-full max-w-md rounded-2xl bg-aurora-surface p-6 sm:p-8 shadow-2xl ring-1 ring-aurora-border">
+    // No onClose: entering a name is required before continuing.
+    <Modal labelledBy="onboarding-modal-title" data-testid="onboarding-name-modal" panelClassName="sm:p-8">
         {/* Header Icon & Title */}
         <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-aurora-primary/10 text-aurora-primary ring-1 ring-aurora-primary/20">
           <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -87,9 +85,9 @@ export default function OnboardingNameModal({
         </p>
 
         {formError && (
-          <div role="alert" className="mt-4 rounded-xl bg-aurora-danger/10 p-3 text-xs font-medium text-aurora-danger-bright ring-1 ring-aurora-danger/20">
+          <Alert tone="danger" className="mt-4">
             {formError}
-          </div>
+          </Alert>
         )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -108,9 +106,7 @@ export default function OnboardingNameModal({
                 if (firstNameError) setFirstNameError(null)
               }}
               placeholder={t('onboarding.firstNamePlaceholder')}
-              className={`mt-1.5 w-full rounded-xl bg-aurora-bg px-3.5 py-2.5 text-sm text-aurora-text ring-1 ring-aurora-border placeholder:text-aurora-text-muted focus:outline-hidden focus:ring-2 focus:ring-aurora-primary transition-all ${
-                firstNameError ? 'ring-aurora-danger/50' : ''
-              }`}
+              className={`${INPUT_CLASS} ${firstNameError ? 'ring-aurora-danger/50' : 'ring-aurora-border'}`}
             />
             {firstNameError && (
               <p className="mt-1 text-xs text-aurora-danger-bright font-medium">{firstNameError}</p>
@@ -131,9 +127,7 @@ export default function OnboardingNameModal({
                 if (lastNameError) setLastNameError(null)
               }}
               placeholder={t('onboarding.lastNamePlaceholder')}
-              className={`mt-1.5 w-full rounded-xl bg-aurora-bg px-3.5 py-2.5 text-sm text-aurora-text ring-1 ring-aurora-border placeholder:text-aurora-text-muted focus:outline-hidden focus:ring-2 focus:ring-aurora-primary transition-all ${
-                lastNameError ? 'ring-aurora-danger/50' : ''
-              }`}
+              className={`${INPUT_CLASS} ${lastNameError ? 'ring-aurora-danger/50' : 'ring-aurora-border'}`}
             />
             {lastNameError && (
               <p className="mt-1 text-xs text-aurora-danger-bright font-medium">{lastNameError}</p>
@@ -141,24 +135,11 @@ export default function OnboardingNameModal({
           </div>
 
           <div className="pt-2">
-            <button
-              type="submit"
-              data-testid="onboarding-submit-btn"
-              disabled={isSubmitting}
-              className="btn-tactile w-full inline-flex items-center justify-center rounded-xl bg-aurora-primary px-4 py-2.5 text-sm font-semibold text-aurora-on-accent shadow-xs hover:bg-aurora-primary-hover disabled:opacity-60 cursor-pointer transition-all"
-            >
-              {isSubmitting ? (
-                <>
-                  <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-aurora-on-accent border-r-transparent" />
-                  {t('onboarding.submitting')}
-                </>
-              ) : (
-                t('onboarding.submit')
-              )}
-            </button>
+            <Button type="submit" size="lg" fullWidth data-testid="onboarding-submit-btn" loading={isSubmitting}>
+              {isSubmitting ? t('onboarding.submitting') : t('onboarding.submit')}
+            </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   )
 }
