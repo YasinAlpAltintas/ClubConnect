@@ -26,7 +26,8 @@ public class ClubsController(
     UpdateClubEventUseCase? updateClubEventUseCase = null,
     GetClubTasksUseCase? getClubTasksUseCase = null,
     CreateClubTaskUseCase? createClubTaskUseCase = null,
-    AssignClubTaskUseCase? assignClubTaskUseCase = null) : ControllerBase
+    AssignClubTaskUseCase? assignClubTaskUseCase = null,
+    UpdateClubTaskStatusUseCase? updateClubTaskStatusUseCase = null) : ControllerBase
 {
     private readonly IJwtTokenService _jwtTokenService =
         jwtTokenService ?? new Infrastructure.Security.JwtTokenService(new ConfigurationBuilder().Build());
@@ -807,6 +808,73 @@ public class ClubsController(
             AssignClubTaskStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Violation }),
             AssignClubTaskStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
             _ => StatusCode(StatusCodes.Status500InternalServerError, new { error = "assignment_failed", detail = outcome.Violation })
+        };
+    }
+
+    /// <summary>Request body for <c>PUT /api/clubs/{id}/tasks/{taskId}/status</c> (INC-35): <c>todo</c>, <c>in_progress</c> or <c>done</c>.</summary>
+    public sealed record UpdateClubTaskStatusRequest(string? Status);
+
+    /// <summary>
+    /// Moves a task to To Do, In Progress or Done (INC-35; drag and drop in INC-36 uses the same endpoint).
+    /// Any authenticated member of the club may change the status.
+    /// 200 → updated task · 400 → unknown status · 401 → unauthenticated · 403 → not a club member · 404 → club or task not found.
+    /// </summary>
+    [HttpPut("{id:guid}/tasks/{taskId:guid}/status")]
+    [ProducesResponseType(typeof(ClubTaskResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateClubTaskStatus(
+        [FromRoute] Guid id,
+        [FromRoute] Guid taskId,
+        [FromBody] UpdateClubTaskStatusRequest request,
+        CancellationToken cancellationToken)
+    {
+        var authHeader = Request?.Headers.Authorization.ToString();
+        if (string.IsNullOrWhiteSpace(authHeader) || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        {
+            return Unauthorized(new { error = "unauthorized", detail = "Authorization header is missing or malformed." });
+        }
+
+        var token = authHeader["Bearer ".Length..].Trim();
+        var validation = _jwtTokenService.ValidateToken(token);
+
+        if (validation.Status == JwtValidationStatus.Expired)
+        {
+            return Unauthorized(new { error = "token_expired", detail = "The session has expired. Please log in again." });
+        }
+
+        if (validation.Status != JwtValidationStatus.Valid || validation.MemberId is null)
+        {
+            return Unauthorized(new { error = "invalid_token", detail = "The provided token is invalid." });
+        }
+
+        if (updateClubTaskStatusUseCase is null)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "service_unavailable", detail = "Task status service is unavailable." });
+        }
+
+        if (request is null)
+        {
+            return BadRequest(new { error = "invalid_input", detail = "Request body is required." });
+        }
+
+        var outcome = await updateClubTaskStatusUseCase.ExecuteAsync(new UpdateClubTaskStatusCommand
+        {
+            ClubId = id,
+            TaskId = taskId,
+            MemberId = validation.MemberId.Value,
+            Status = request.Status ?? string.Empty
+        }, cancellationToken).ConfigureAwait(false);
+
+        return outcome.Status switch
+        {
+            UpdateClubTaskStatusStatus.Success => Ok(MapToTaskResponse(outcome.Task!)),
+            UpdateClubTaskStatusStatus.NotFound => NotFound(new { error = "not_found", detail = outcome.Violation }),
+            UpdateClubTaskStatusStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Violation }),
+            UpdateClubTaskStatusStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
+            _ => StatusCode(StatusCodes.Status500InternalServerError, new { error = "status_update_failed", detail = outcome.Violation })
         };
     }
 
