@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type ClubTaskDto, type ClubTaskStatus } from '../lib/api'
+import { type ClubMemberDto, type ClubTaskDto, type ClubTaskStatus } from '../lib/api'
 import { Badge, Button, Card, Spinner } from './ui'
 
 export interface KanbanBoardProps {
@@ -7,6 +8,19 @@ export interface KanbanBoardProps {
   isLoading?: boolean
   isError?: boolean
   onRetry?: () => void
+  /** Club Admins can change assignees (INC-38). */
+  canManage?: boolean
+  /** Club members that can be picked as assignee. */
+  members?: ClubMemberDto[]
+  /** Saves a new assignee (null = unassigned). Rejects when the change was not saved. */
+  onAssign?: (taskId: string, assigneeMemberId: string | null) => Promise<void>
+}
+
+interface TaskCardProps {
+  task: ClubTaskDto
+  canManage: boolean
+  members: ClubMemberDto[]
+  onAssign?: (taskId: string, assigneeMemberId: string | null) => Promise<void>
 }
 
 // Board column order: To Do → In Progress → Done.
@@ -18,9 +32,31 @@ const COLUMN_ACCENTS: Record<ClubTaskStatus, string> = {
   done: 'bg-aurora-secondary',
 }
 
-function TaskCard({ task }: { task: ClubTaskDto }) {
+function TaskCard({ task, canManage, members, onAssign }: TaskCardProps) {
   const { t } = useTranslation()
   const assignee = task.assigneeDisplayName?.trim()
+  const [isSaving, setIsSaving] = useState(false)
+  const [assignError, setAssignError] = useState<string | null>(null)
+
+  async function handleAssign(value: string) {
+    if (!onAssign || isSaving) return
+    setAssignError(null)
+    setIsSaving(true)
+    try {
+      await onAssign(task.id, value || null)
+    } catch {
+      // The select is controlled by the saved task, so it falls back to the previous assignee.
+      setAssignError(t('tasks.assignError'))
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  // Keep the current assignee selectable even if the member list has not loaded it (yet).
+  const assigneeOptions =
+    task.assigneeMemberId && !members.some((m) => m.memberId === task.assigneeMemberId)
+      ? [...members, { memberId: task.assigneeMemberId, displayName: assignee ?? '', email: '', role: '', joinedAtUtc: '' }]
+      : members
 
   return (
     <Card as="li" nested padding="sm" data-testid={`kanban-task-${task.id}`} className="shadow-aurora-1">
@@ -41,18 +77,55 @@ function TaskCard({ task }: { task: ClubTaskDto }) {
         <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
         </svg>
-        <span
-          data-testid="kanban-task-assignee"
-          className={assignee ? 'font-medium text-aurora-text-secondary' : 'italic'}
-        >
-          {assignee || t('tasks.unassigned')}
-        </span>
+        {canManage && onAssign ? (
+          <>
+            <label htmlFor={`kanban-task-assignee-select-${task.id}`} className="sr-only">
+              {t('tasks.assignLabel', { title: task.title })}
+            </label>
+            <select
+              id={`kanban-task-assignee-select-${task.id}`}
+              data-testid="kanban-task-assignee-select"
+              value={task.assigneeMemberId ?? ''}
+              disabled={isSaving}
+              onChange={(e) => void handleAssign(e.target.value)}
+              className="min-w-0 flex-1 cursor-pointer truncate rounded-lg bg-transparent py-0.5 font-medium text-aurora-text-secondary ring-1 ring-transparent hover:ring-aurora-border focus:ring-2 focus:ring-aurora-primary focus:outline-hidden disabled:cursor-wait disabled:opacity-60"
+            >
+              <option value="">{t('tasks.unassigned')}</option>
+              {assigneeOptions.map((m) => (
+                <option key={m.memberId} value={m.memberId}>
+                  {m.displayName?.trim() || m.email}
+                </option>
+              ))}
+            </select>
+            {isSaving && <Spinner size="sm" />}
+          </>
+        ) : (
+          <span
+            data-testid="kanban-task-assignee"
+            className={assignee ? 'font-medium text-aurora-text-secondary' : 'italic'}
+          >
+            {assignee || t('tasks.unassigned')}
+          </span>
+        )}
       </p>
+      {assignError && (
+        <p data-testid="kanban-task-assign-error" role="alert" className="mt-1 text-[11px] font-medium text-aurora-danger-bright">
+          {assignError}
+        </p>
+      )}
     </Card>
   )
 }
 
-export default function KanbanBoard({ tasks, isLoading = false, isError = false, onRetry }: KanbanBoardProps) {
+export default function KanbanBoard({
+  tasks,
+  isLoading = false,
+  isError = false,
+  onRetry,
+  canManage = false,
+  members = [],
+  onAssign,
+}: KanbanBoardProps) {
   const { t } = useTranslation()
 
   if (isLoading) {
@@ -132,7 +205,7 @@ export default function KanbanBoard({ tasks, isLoading = false, isError = false,
               ) : (
                 <ul className="space-y-2">
                   {columnTasks.map((task) => (
-                    <TaskCard key={task.id} task={task} />
+                    <TaskCard key={task.id} task={task} canManage={canManage} members={members} onAssign={onAssign} />
                   ))}
                 </ul>
               )}

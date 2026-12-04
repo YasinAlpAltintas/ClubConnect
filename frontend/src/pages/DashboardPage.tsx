@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { type AuthenticatedMember } from './LobbyPage'
-import { type ClubDto, getMemberClubs, getClubDetails, getClubMembers, updateMemberRole, removeClubMember, getClubEvents, getClubTasks } from '../lib/api'
+import { type ClubDto, getMemberClubs, getClubDetails, getClubMembers, updateMemberRole, removeClubMember, getClubEvents, getClubTasks, assignClubTask } from '../lib/api'
 import { useActiveClub } from '../lib/useActiveClub'
 import ClubSwitcherDropdown from '../components/ClubSwitcherDropdown'
 import ClubMembersTable from '../components/ClubMembersTable'
@@ -602,6 +602,12 @@ export default function DashboardPage({
             isLoading={isLoadingTasks}
             isError={isTasksError}
             onRetry={() => void refetchTasks()}
+            canManage={isClubAdmin}
+            members={clubMembers}
+            onAssign={async (taskId, assigneeMemberId) => {
+              await assignClubTask(currentClub!.id, taskId, assigneeMemberId, member.token)
+              await refetchTasks()
+            }}
           />
         </div>
       ) : (

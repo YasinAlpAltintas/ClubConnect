@@ -503,6 +503,39 @@ export async function createClubTask(
   return (await res.json()) as ClubTaskDto
 }
 
+/** Assigns, reassigns or clears (null) the assignee of an existing task (INC-38). Club Admins only. */
+export async function assignClubTask(
+  clubId: string,
+  taskId: string,
+  assigneeMemberId: string | null,
+  token?: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<ClubTaskDto> {
+  const res = await fetchFn(`/api/clubs/${clubId}/tasks/${taskId}/assignee`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ assigneeMemberId }),
+  })
+
+  if (!res.ok) {
+    let errorDetail = `Failed to assign task (${res.status})`
+    try {
+      const data = await res.json()
+      if (data?.detail) errorDetail = data.detail
+    } catch {
+      // ignore
+    }
+    const error = new Error(errorDetail) as Error & { status?: number }
+    error.status = res.status
+    throw error
+  }
+
+  return (await res.json()) as ClubTaskDto
+}
+
 export interface CreateClubRequest {
   name: string
   description?: string

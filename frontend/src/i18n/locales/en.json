@@ -367,7 +367,9 @@
         "descriptionTooLong": "Task description cannot exceed {{max}} characters.",
         "generic": "The task could not be saved. Please try again."
       }
-    }
+    },
+    "assignLabel": "Assignee for {{title}}",
+    "assignError": "The assignee could not be changed. Please try again."
   },
   "onboarding": {
     "title": "Welcome to ClubConnect!",
