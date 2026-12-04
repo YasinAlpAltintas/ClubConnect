@@ -24,7 +24,7 @@ test.describe('INC-8: Token Expiration and Duplicate Email Check', () => {
     expect(nonExistentData.exists).toBe(false)
 
     // Navigate to registration page in UI
-    await page.goto('/')
+    await page.goto('/#register')
     await page.fill('#email', existingEmail)
     // Blur email field
     await page.locator('#email').blur()

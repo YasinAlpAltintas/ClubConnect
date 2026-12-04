@@ -26,7 +26,7 @@ const mockedLogout = vi.mocked(logoutMember)
 const mockedGetMemberClubs = vi.mocked(getMemberClubs)
 const mockedGetClubDetails = vi.mocked(getClubDetails)
 
-function renderApp(props?: { initialView?: 'register' | 'login' | 'lobby' | 'dashboard'; initialMember?: { memberId: string; email: string; token?: string } | null }) {
+function renderApp(props?: { initialView?: 'landing' | 'register' | 'login' | 'lobby' | 'dashboard'; initialMember?: { memberId: string; email: string; token?: string } | null }) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
@@ -43,17 +43,18 @@ function renderApp(props?: { initialView?: 'register' | 'login' | 'lobby' | 'das
 describe('App navigation flows', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    window.location.hash = ''
+    // Reset the URL without firing a hashchange event: a late event would steer the next test.
+    window.history.replaceState(null, '', window.location.pathname)
     window.localStorage.clear()
     mockedGetMemberClubs.mockResolvedValue([{ id: 'club-1', name: 'Leuven Robotics Club', role: 'Club Admin' }])
     mockedGetClubDetails.mockResolvedValue({ id: 'club-1', name: 'Leuven Robotics Club', role: 'Club Admin' })
   })
 
-  it('renders register view by default and navigates to login view', async () => {
+  it('renders the landing page by default for visitors and navigates to login view (INC-49)', async () => {
     const user = userEvent.setup()
     renderApp()
 
-    expect(screen.getByRole('heading', { name: 'Create your account' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Run your club in one place.' })).toBeInTheDocument()
 
     const loginButton = screen.getByRole('button', { name: 'Log in' })
     await user.click(loginButton)
@@ -62,9 +63,20 @@ describe('App navigation flows', () => {
     expect(window.location.hash).toBe('#login')
   })
 
+  it('opens the register view from the landing page with Get started (INC-49)', async () => {
+    const user = userEvent.setup()
+    renderApp()
+
+    await user.click(screen.getByTestId('landing-get-started'))
+
+    expect(await screen.findByRole('heading', { name: 'Create your account' })).toBeInTheDocument()
+    expect(window.location.hash).toBe('#register')
+  })
+
   it('navigates to login view when clicking inline Log in link on duplicate email', async () => {
     const user = userEvent.setup()
     mockedCheckEmail.mockResolvedValue(true)
+    window.location.hash = '#register'
     renderApp()
 
     const emailInput = screen.getByLabelText('E-mail address')
@@ -208,7 +220,7 @@ describe('App navigation flows', () => {
 
   it('responds to window hashchange events', async () => {
     renderApp()
-    expect(screen.getByRole('heading', { name: 'Create your account' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Run your club in one place.' })).toBeInTheDocument()
 
     act(() => {
       window.location.hash = '#login'

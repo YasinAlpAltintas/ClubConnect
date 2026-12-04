@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import RegisterPage from './pages/RegisterPage'
+import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import LobbyPage, { type AuthenticatedMember } from './pages/LobbyPage'
 import DashboardPage from './pages/DashboardPage'
@@ -13,7 +14,7 @@ import {
 } from './lib/jwt'
 import { logoutMember } from './lib/api'
 
-export type AppView = 'register' | 'login' | 'lobby' | 'dashboard'
+export type AppView = 'landing' | 'register' | 'login' | 'lobby' | 'dashboard'
 
 export interface AppProps {
   initialView?: AppView
@@ -34,7 +35,7 @@ function resolveInitialState(
 ): InitialAuthState {
   if (initialMember !== undefined) {
     let resolvedView: AppView =
-      initialView ?? (initialMember ? 'lobby' : initialSessionExpired ? 'login' : 'register')
+      initialView ?? (initialMember ? 'lobby' : initialSessionExpired ? 'login' : 'landing')
     if (typeof window !== 'undefined') {
       if (initialSessionExpired) {
         resolvedView = 'login'
@@ -78,7 +79,7 @@ function resolveInitialState(
     }
   }
 
-  let view: AppView = initialView ?? 'register'
+  let view: AppView = initialView ?? 'landing'
   if (!initialView) {
     if (sessionExpired) {
       view = 'login'
@@ -96,7 +97,8 @@ function resolveInitialState(
     } else if (member) {
       view = 'lobby'
     } else {
-      view = 'register'
+      // Visitors who are not logged in start on the public landing page (INC-49).
+      view = 'landing'
     }
   }
 
@@ -143,6 +145,8 @@ export default function App({
         setView(isAuth ? "dashboard" : "login")
       } else if (hash === "#lobby") {
         setView(isAuth ? "lobby" : "login")
+      } else if (hash === "" || hash === "#") {
+        setView(isAuth ? "lobby" : "landing")
       }
     }
 
@@ -180,7 +184,22 @@ export default function App({
     return () => clearTimeout(timer)
   }, [member, view])
 
-  if (view === 'lobby') {
+  if (view === 'landing' && !member) {
+    return (
+      <LandingPage
+        onGetStarted={() => {
+          setSessionExpired(false)
+          navigateTo('register')
+        }}
+        onLogin={() => {
+          setSessionExpired(false)
+          navigateTo('login')
+        }}
+      />
+    )
+  }
+
+  if (view === 'lobby' || view === 'landing') {
     if (member) {
       return (
         <LobbyPage

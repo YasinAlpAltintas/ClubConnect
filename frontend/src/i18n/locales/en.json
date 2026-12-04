@@ -386,5 +386,61 @@
       "firstNameRequired": "First name is required.",
       "lastNameRequired": "Last name is required."
     }
+  },
+  "landing": {
+    "nav": {
+      "login": "Log in"
+    },
+    "hero": {
+      "title": "Run your club in one place.",
+      "subtitle": "Events, tasks and members of your club, shared with everyone who helps.",
+      "getStarted": "Get started",
+      "login": "Log in"
+    },
+    "previews": {
+      "tasks": "Preview of the task board",
+      "calendar": "Preview of the club calendar",
+      "members": "Preview of the members list"
+    },
+    "features": {
+      "title": "Everything your club needs",
+      "tasks": {
+        "title": "Task board",
+        "text": "Split the work and see who does what.",
+        "detail": "Create tasks, assign them and move them from To Do to Done."
+      },
+      "calendar": {
+        "title": "Shared calendar",
+        "text": "Plan activities and see who is coming.",
+        "detail": "Every member sees the same month view. Admins add events, members say whether they come."
+      },
+      "members": {
+        "title": "Members and roles",
+        "text": "Invite with a code and share the admin work.",
+        "detail": "New members join with a 6-digit invite code. Admins can promote, demote or remove members."
+      }
+    },
+    "how": {
+      "title": "How it works",
+      "step1": {
+        "title": "Create your club",
+        "text": "Give it a name. You become its first admin."
+      },
+      "step2": {
+        "title": "Share the invite code",
+        "text": "Members join with the 6-digit code from your club."
+      },
+      "step3": {
+        "title": "Plan together",
+        "text": "Events, tasks and members, in one shared place."
+      }
+    },
+    "cta": {
+      "title": "Start your club's workspace",
+      "text": "Create a free account and set up your club in a few minutes."
+    },
+    "footer": {
+      "rights": "© {{year}} ClubConnect"
+    }
   }
 }
