@@ -14,6 +14,8 @@ export interface KanbanBoardProps {
   members?: ClubMemberDto[]
   /** Saves a new assignee (null = unassigned). Rejects when the change was not saved. */
   onAssign?: (taskId: string, assigneeMemberId: string | null) => Promise<void>
+  /** Moves a task to another column (INC-35); any club member. Rejects when the change was not saved. */
+  onStatusChange?: (taskId: string, status: ClubTaskStatus) => Promise<void>
 }
 
 interface TaskCardProps {
@@ -21,6 +23,7 @@ interface TaskCardProps {
   canManage: boolean
   members: ClubMemberDto[]
   onAssign?: (taskId: string, assigneeMemberId: string | null) => Promise<void>
+  onStatusChange?: (taskId: string, status: ClubTaskStatus) => Promise<void>
 }
 
 // Board column order: To Do → In Progress → Done.
@@ -32,11 +35,27 @@ const COLUMN_ACCENTS: Record<ClubTaskStatus, string> = {
   done: 'bg-aurora-secondary',
 }
 
-function TaskCard({ task, canManage, members, onAssign }: TaskCardProps) {
+function TaskCard({ task, canManage, members, onAssign, onStatusChange }: TaskCardProps) {
   const { t } = useTranslation()
   const assignee = task.assigneeDisplayName?.trim()
   const [isSaving, setIsSaving] = useState(false)
   const [assignError, setAssignError] = useState<string | null>(null)
+  const [isSavingStatus, setIsSavingStatus] = useState(false)
+  const [statusError, setStatusError] = useState<string | null>(null)
+
+  async function handleStatus(value: ClubTaskStatus) {
+    if (!onStatusChange || isSavingStatus || value === task.status) return
+    setStatusError(null)
+    setIsSavingStatus(true)
+    try {
+      await onStatusChange(task.id, value)
+    } catch {
+      // The select is controlled by the saved task, so it falls back to the saved status.
+      setStatusError(t('tasks.statusError'))
+    } finally {
+      setIsSavingStatus(false)
+    }
+  }
 
   async function handleAssign(value: string) {
     if (!onAssign || isSaving) return
@@ -70,6 +89,33 @@ function TaskCard({ task, canManage, members, onAssign }: TaskCardProps) {
           title={task.description}
         >
           {task.description}
+        </p>
+      )}
+      {onStatusChange && (
+        <div className="mt-3 flex items-center gap-1.5">
+          <label htmlFor={`kanban-task-status-select-${task.id}`} className="sr-only">
+            {t('tasks.statusLabel', { title: task.title })}
+          </label>
+          <select
+            id={`kanban-task-status-select-${task.id}`}
+            data-testid="kanban-task-status-select"
+            value={task.status}
+            disabled={isSavingStatus}
+            onChange={(e) => void handleStatus(e.target.value as ClubTaskStatus)}
+            className="cursor-pointer rounded-lg bg-aurora-elevated px-2 py-1 text-[11px] font-semibold text-aurora-text ring-1 ring-aurora-border hover:ring-aurora-primary/40 focus:ring-2 focus:ring-aurora-primary focus:outline-hidden disabled:cursor-wait disabled:opacity-60"
+          >
+            {COLUMNS.map((status) => (
+              <option key={status} value={status}>
+                {t(`tasks.columns.${status}`)}
+              </option>
+            ))}
+          </select>
+          {isSavingStatus && <Spinner size="sm" />}
+        </div>
+      )}
+      {statusError && (
+        <p data-testid="kanban-task-status-error" role="alert" className="mt-1 text-[11px] font-medium text-aurora-danger-bright">
+          {statusError}
         </p>
       )}
       <p className="mt-3 flex items-center gap-1.5 text-[11px] text-aurora-text-muted">
@@ -125,6 +171,7 @@ export default function KanbanBoard({
   canManage = false,
   members = [],
   onAssign,
+  onStatusChange,
 }: KanbanBoardProps) {
   const { t } = useTranslation()
 
@@ -205,7 +252,14 @@ export default function KanbanBoard({
               ) : (
                 <ul className="space-y-2">
                   {columnTasks.map((task) => (
-                    <TaskCard key={task.id} task={task} canManage={canManage} members={members} onAssign={onAssign} />
+                    <TaskCard
+                      key={task.id}
+                      task={task}
+                      canManage={canManage}
+                      members={members}
+                      onAssign={onAssign}
+                      onStatusChange={onStatusChange}
+                    />
                   ))}
                 </ul>
               )}

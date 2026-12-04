@@ -503,6 +503,42 @@ export async function createClubTask(
   return (await res.json()) as ClubTaskDto
 }
 
+/**
+ * Moves a task to another column (INC-35). Any club member may do this.
+ * Drag and drop (INC-36) uses the same call, so both behave the same way.
+ */
+export async function updateClubTaskStatus(
+  clubId: string,
+  taskId: string,
+  status: ClubTaskStatus,
+  token?: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<ClubTaskDto> {
+  const res = await fetchFn(`/api/clubs/${clubId}/tasks/${taskId}/status`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ status }),
+  })
+
+  if (!res.ok) {
+    let errorDetail = `Failed to update task status (${res.status})`
+    try {
+      const data = await res.json()
+      if (data?.detail) errorDetail = data.detail
+    } catch {
+      // ignore
+    }
+    const error = new Error(errorDetail) as Error & { status?: number }
+    error.status = res.status
+    throw error
+  }
+
+  return (await res.json()) as ClubTaskDto
+}
+
 /** Assigns, reassigns or clears (null) the assignee of an existing task (INC-38). Club Admins only. */
 export async function assignClubTask(
   clubId: string,

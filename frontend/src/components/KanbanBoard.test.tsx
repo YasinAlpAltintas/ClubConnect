@@ -153,4 +153,50 @@ describe('KanbanBoard', () => {
       expect(selectFor('a-t1').value).toBe('m-1')
     })
   })
+
+  describe('changing the status with the dropdown (INC-35)', () => {
+    function statusSelectFor(taskId: string) {
+      return within(screen.getByTestId(`kanban-task-${taskId}`)).getByTestId('kanban-task-status-select') as HTMLSelectElement
+    }
+
+    it('shows the saved status of each card, with the three columns as options, keyboard-operable as a native select', () => {
+      render(<KanbanBoard tasks={sampleTasks} onStatusChange={vi.fn()} />)
+
+      const select = statusSelectFor('a-t2')
+      expect(select.value).toBe('in_progress')
+      expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['To Do', 'In Progress', 'Done'])
+      expect(screen.getByLabelText('Status of Order new boards')).toBe(select)
+    })
+
+    it('saves any transition, including reopening a done task (TC-35-01, TC-35-03)', async () => {
+      const onStatusChange = vi.fn().mockResolvedValue(undefined)
+      render(<KanbanBoard tasks={sampleTasks} onStatusChange={onStatusChange} />)
+
+      fireEvent.change(statusSelectFor('a-t1'), { target: { value: 'in_progress' } })
+      await waitFor(() => expect(onStatusChange).toHaveBeenCalledWith('a-t1', 'in_progress'))
+
+      fireEvent.change(statusSelectFor('a-t3'), { target: { value: 'todo' } })
+      await waitFor(() => expect(onStatusChange).toHaveBeenCalledWith('a-t3', 'todo'))
+    })
+
+    it('does nothing when the current status is chosen again (TC-35-05)', () => {
+      const onStatusChange = vi.fn()
+      render(<KanbanBoard tasks={sampleTasks} onStatusChange={onStatusChange} />)
+
+      fireEvent.change(statusSelectFor('a-t1'), { target: { value: 'todo' } })
+
+      expect(onStatusChange).not.toHaveBeenCalled()
+    })
+
+    it('shows an error and keeps the saved status when saving fails (TC-35-08)', async () => {
+      const onStatusChange = vi.fn().mockRejectedValue(new Error('boom'))
+      render(<KanbanBoard tasks={sampleTasks} onStatusChange={onStatusChange} />)
+
+      fireEvent.change(statusSelectFor('a-t1'), { target: { value: 'done' } })
+
+      expect(await screen.findByTestId('kanban-task-status-error')).toHaveTextContent('could not be changed')
+      expect(statusSelectFor('a-t1').value).toBe('todo')
+      expect(within(screen.getByTestId('kanban-column-todo')).getByText('Book the hall')).toBeInTheDocument()
+    })
+  })
 })
