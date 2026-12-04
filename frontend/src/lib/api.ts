@@ -465,6 +465,44 @@ export async function getClubTasks(
   return (await res.json()) as ClubTaskDto[]
 }
 
+export interface CreateClubTaskPayload {
+  title: string
+  description?: string
+  assigneeMemberId?: string
+}
+
+/** Creates a task on the club's board (INC-37). Only Club Admins are allowed; the task starts in To Do. */
+export async function createClubTask(
+  clubId: string,
+  payload: CreateClubTaskPayload,
+  token?: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<ClubTaskDto> {
+  const res = await fetchFn(`/api/clubs/${clubId}/tasks`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(payload),
+  })
+
+  if (!res.ok) {
+    let errorDetail = `Failed to create task (${res.status})`
+    try {
+      const data = await res.json()
+      if (data?.detail) errorDetail = data.detail
+    } catch {
+      // ignore
+    }
+    const error = new Error(errorDetail) as Error & { status?: number }
+    error.status = res.status
+    throw error
+  }
+
+  return (await res.json()) as ClubTaskDto
+}
+
 export interface CreateClubRequest {
   name: string
   description?: string

@@ -344,7 +344,30 @@
     "emptyBoardDesc": "Deze club heeft nog geen taken op het bord.",
     "loading": "Taken laden…",
     "errorMessage": "Het takenbord kon niet geladen worden. Probeer het opnieuw.",
-    "retry": "Opnieuw proberen"
+    "retry": "Opnieuw proberen",
+    "newTaskButton": "Nieuwe taak",
+    "created": "Taak \"{{title}}\" is toegevoegd aan Te doen.",
+    "newTask": {
+      "title": "Nieuwe taak",
+      "subtitle": "Voeg werk toe aan het bord. Nieuwe taken starten in Te doen.",
+      "close": "Sluiten",
+      "fields": {
+        "title": "Titel",
+        "titlePlaceholder": "bv. Sporthal reserveren",
+        "description": "Beschrijving",
+        "descriptionPlaceholder": "Optionele details",
+        "assignee": "Toegewezen aan"
+      },
+      "cancel": "Annuleren",
+      "submit": "Taak aanmaken",
+      "submitting": "Aanmaken…",
+      "errors": {
+        "titleRequired": "Een taaktitel is verplicht.",
+        "titleTooLong": "De taaktitel mag niet langer zijn dan {{max}} tekens.",
+        "descriptionTooLong": "De beschrijving mag niet langer zijn dan {{max}} tekens.",
+        "generic": "De taak kon niet opgeslagen worden. Probeer het opnieuw."
+      }
+    }
   },
   "onboarding": {
     "title": "Welkom bij ClubConnect!",

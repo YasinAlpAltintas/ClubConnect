@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import DashboardPage, { type DashboardPageProps } from './DashboardPage'
@@ -14,6 +14,7 @@ vi.mock('../lib/api', async () => {
     getClubMembers: vi.fn(),
     getClubEvents: vi.fn(),
     getClubTasks: vi.fn(),
+    createClubTask: vi.fn(),
   }
 })
 
@@ -411,6 +412,55 @@ describe('DashboardPage', () => {
 
     expect(await screen.findByTestId('kanban-empty-board')).toBeInTheDocument()
     expect(screen.getByTestId('kanban-column-todo')).toBeInTheDocument()
+    // INC-37: only Club Admins can create tasks.
+    expect(screen.queryByTestId('new-task-btn')).not.toBeInTheDocument()
+  })
+
+  it('lets a Club Admin create a task that then appears in To Do (INC-37)', async () => {
+    const user = userEvent.setup()
+    window.location.hash = '#dashboard/club-alpha/tasks'
+    const newTask: api.ClubTaskDto = {
+      id: 'task-new',
+      clubId: 'club-alpha',
+      title: 'Book the sports hall',
+      description: 'Reserve it for Demo Day',
+      status: 'todo',
+      assigneeMemberId: 'mem-200',
+      assigneeDisplayName: 'Sara Peeters',
+      createdAtUtc: '2026-12-04T10:00:00Z',
+    }
+    vi.mocked(api.getClubTasks).mockResolvedValueOnce([]).mockResolvedValue([newTask])
+    vi.mocked(api.getClubMembers).mockResolvedValue([
+      { memberId: 'mem-100', displayName: 'Alex Janssens', email: 'admin@example.com', role: 'Club Admin', joinedAtUtc: '2026-09-01T10:00:00Z' },
+      { memberId: 'mem-200', displayName: 'Sara Peeters', email: 'sara@example.com', role: 'Club Member', joinedAtUtc: '2026-09-03T10:00:00Z' },
+    ])
+    vi.mocked(api.createClubTask).mockResolvedValue(newTask)
+
+    renderDashboardPage({
+      member: dummyMember,
+      onLogout: vi.fn(),
+      onNavigateToLobby: vi.fn(),
+      initialClubs: [dummyClubAdmin],
+      initialActiveClubId: 'club-alpha',
+    })
+
+    await user.click(await screen.findByTestId('new-task-btn'))
+    await user.type(screen.getByTestId('new-task-title-input'), 'Book the sports hall')
+    await user.type(screen.getByTestId('new-task-description-input'), 'Reserve it for Demo Day')
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(3))
+    await user.selectOptions(screen.getByTestId('new-task-assignee-select'), 'mem-200')
+    await user.click(screen.getByTestId('new-task-submit-btn'))
+
+    expect(api.createClubTask).toHaveBeenCalledWith(
+      'club-alpha',
+      { title: 'Book the sports hall', description: 'Reserve it for Demo Day', assigneeMemberId: 'mem-200' },
+      dummyMember.token,
+    )
+    expect(await screen.findByTestId('task-created-notice')).toHaveTextContent('Book the sports hall')
+    expect(screen.queryByTestId('new-task-modal')).not.toBeInTheDocument()
+    const todoColumn = await screen.findByTestId('kanban-column-todo')
+    expect(await within(todoColumn).findByText('Book the sports hall')).toBeInTheDocument()
+    expect(within(todoColumn).getByText('Sara Peeters')).toBeInTheDocument()
   })
 
   it('allows regular Club Member to view calendar without access denied', async () => {

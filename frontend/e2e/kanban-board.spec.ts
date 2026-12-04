@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test'
 
 // INC-27: Kanban board with To Do / In Progress / Done columns.
-// Task creation arrives in INC-37, so these flows cover the board on a club without tasks,
-// plus the API's tenant isolation. Grouping and card contents are covered by component tests.
+// These flows cover the board on a club without tasks, plus the API's tenant isolation.
+// Creating tasks is covered in create-task.spec.ts (INC-37); grouping and card contents by component tests.
 test.describe('INC-27: Kanban Task Board', () => {
   const password = 'Passw0rd123!'
 
