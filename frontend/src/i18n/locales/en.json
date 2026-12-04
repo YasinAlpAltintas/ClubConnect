@@ -371,7 +371,8 @@
     "assignLabel": "Assignee for {{title}}",
     "assignError": "The assignee could not be changed. Please try again.",
     "statusLabel": "Status of {{title}}",
-    "statusError": "The status could not be changed. Please try again."
+    "statusError": "The status could not be changed. Please try again.",
+    "dragCard": "draggable task"
   },
   "onboarding": {
     "title": "Welcome to ClubConnect!",

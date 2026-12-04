@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type ClubMemberDto, type ClubTaskDto, type ClubTaskStatus } from '../lib/api'
 import { Badge, Button, Card, Spinner } from './ui'
@@ -23,8 +23,17 @@ interface TaskCardProps {
   canManage: boolean
   members: ClubMemberDto[]
   onAssign?: (taskId: string, assigneeMemberId: string | null) => Promise<void>
-  onStatusChange?: (taskId: string, status: ClubTaskStatus) => Promise<void>
+  /** Present when the member may change the status (dropdown and drag & drop). */
+  onStatusSelect?: (status: ClubTaskStatus) => void
+  isSavingStatus: boolean
+  statusError: string | null
+  isDragging: boolean
+  onDragStart?: () => void
+  onDragEnd?: () => void
 }
+
+// Drag & drop data type, so drops of other things (files, text) are ignored.
+const DRAG_TYPE = 'application/x-clubconnect-task'
 
 // Board column order: To Do → In Progress → Done.
 const COLUMNS: ClubTaskStatus[] = ['todo', 'in_progress', 'done']
@@ -35,27 +44,23 @@ const COLUMN_ACCENTS: Record<ClubTaskStatus, string> = {
   done: 'bg-aurora-secondary',
 }
 
-function TaskCard({ task, canManage, members, onAssign, onStatusChange }: TaskCardProps) {
+function TaskCard({
+  task,
+  canManage,
+  members,
+  onAssign,
+  onStatusSelect,
+  isSavingStatus,
+  statusError,
+  isDragging,
+  onDragStart,
+  onDragEnd,
+}: TaskCardProps) {
   const { t } = useTranslation()
   const assignee = task.assigneeDisplayName?.trim()
   const [isSaving, setIsSaving] = useState(false)
   const [assignError, setAssignError] = useState<string | null>(null)
-  const [isSavingStatus, setIsSavingStatus] = useState(false)
-  const [statusError, setStatusError] = useState<string | null>(null)
-
-  async function handleStatus(value: ClubTaskStatus) {
-    if (!onStatusChange || isSavingStatus || value === task.status) return
-    setStatusError(null)
-    setIsSavingStatus(true)
-    try {
-      await onStatusChange(task.id, value)
-    } catch {
-      // The select is controlled by the saved task, so it falls back to the saved status.
-      setStatusError(t('tasks.statusError'))
-    } finally {
-      setIsSavingStatus(false)
-    }
-  }
+  const canDrag = Boolean(onStatusSelect) && !isSavingStatus
 
   async function handleAssign(value: string) {
     if (!onAssign || isSaving) return
@@ -78,7 +83,27 @@ function TaskCard({ task, canManage, members, onAssign, onStatusChange }: TaskCa
       : members
 
   return (
-    <Card as="li" nested padding="sm" data-testid={`kanban-task-${task.id}`} className="shadow-aurora-1">
+    <Card
+      as="li"
+      nested
+      padding="sm"
+      data-testid={`kanban-task-${task.id}`}
+      draggable={canDrag}
+      aria-roledescription={onStatusSelect ? t('tasks.dragCard') : undefined}
+      onDragStart={
+        canDrag
+          ? (e: DragEvent<HTMLElement>) => {
+              e.dataTransfer.setData(DRAG_TYPE, task.id)
+              e.dataTransfer.effectAllowed = 'move'
+              onDragStart?.()
+            }
+          : undefined
+      }
+      onDragEnd={canDrag ? () => onDragEnd?.() : undefined}
+      className={`shadow-aurora-1 transition-opacity ${canDrag ? 'cursor-grab active:cursor-grabbing' : ''} ${
+        isDragging || isSavingStatus ? 'opacity-50' : ''
+      }`}
+    >
       <h4 data-testid="kanban-task-title" className="text-sm font-semibold text-aurora-text break-words">
         {task.title}
       </h4>
@@ -91,7 +116,7 @@ function TaskCard({ task, canManage, members, onAssign, onStatusChange }: TaskCa
           {task.description}
         </p>
       )}
-      {onStatusChange && (
+      {onStatusSelect && (
         <div className="mt-3 flex items-center gap-1.5">
           <label htmlFor={`kanban-task-status-select-${task.id}`} className="sr-only">
             {t('tasks.statusLabel', { title: task.title })}
@@ -101,7 +126,7 @@ function TaskCard({ task, canManage, members, onAssign, onStatusChange }: TaskCa
             data-testid="kanban-task-status-select"
             value={task.status}
             disabled={isSavingStatus}
-            onChange={(e) => void handleStatus(e.target.value as ClubTaskStatus)}
+            onChange={(e) => onStatusSelect(e.target.value as ClubTaskStatus)}
             className="cursor-pointer rounded-lg bg-aurora-elevated px-2 py-1 text-[11px] font-semibold text-aurora-text ring-1 ring-aurora-border hover:ring-aurora-primary/40 focus:ring-2 focus:ring-aurora-primary focus:outline-hidden disabled:cursor-wait disabled:opacity-60"
           >
             {COLUMNS.map((status) => (
@@ -174,6 +199,40 @@ export default function KanbanBoard({
   onStatusChange,
 }: KanbanBoardProps) {
   const { t } = useTranslation()
+  const [savingIds, setSavingIds] = useState<ReadonlySet<string>>(new Set())
+  const [statusErrors, setStatusErrors] = useState<Record<string, string>>({})
+  const [draggingId, setDraggingId] = useState<string | null>(null)
+  const [dragOver, setDragOver] = useState<ClubTaskStatus | null>(null)
+
+  // One save path for the dropdown (INC-35) and drag & drop (INC-36).
+  // The board shows the saved tasks, so a failed save leaves the card where it was.
+  async function changeStatus(task: ClubTaskDto, status: ClubTaskStatus) {
+    if (!onStatusChange || savingIds.has(task.id) || status === task.status) return
+    setStatusErrors((prev) => {
+      const next = { ...prev }
+      delete next[task.id]
+      return next
+    })
+    setSavingIds((prev) => new Set(prev).add(task.id))
+    try {
+      await onStatusChange(task.id, status)
+    } catch {
+      setStatusErrors((prev) => ({ ...prev, [task.id]: t('tasks.statusError') }))
+    } finally {
+      setSavingIds((prev) => {
+        const next = new Set(prev)
+        next.delete(task.id)
+        return next
+      })
+    }
+  }
+
+  const draggingTask = draggingId ? tasks.find((task) => task.id === draggingId) : undefined
+
+  function endDrag() {
+    setDraggingId(null)
+    setDragOver(null)
+  }
 
   if (isLoading) {
     return (
@@ -220,14 +279,51 @@ export default function KanbanBoard({
       >
         {COLUMNS.map((status) => {
           const columnTasks = tasks.filter((task) => task.status === status)
+          // While a card is dragged, every other column is a drop target.
+          const isDropTarget = Boolean(draggingTask) && draggingTask?.status !== status
+          const isDropHover = isDropTarget && dragOver === status
           return (
             <Card
               as="section"
               key={status}
               padding="md"
               data-testid={`kanban-column-${status}`}
+              data-drop-target={isDropTarget ? (isDropHover ? 'active' : 'available') : undefined}
               aria-labelledby={`kanban-column-heading-${status}`}
-              className="flex flex-col"
+              onDragOver={
+                onStatusChange
+                  ? (e: DragEvent<HTMLElement>) => {
+                      if (!isDropTarget || !e.dataTransfer.types.includes(DRAG_TYPE)) return
+                      e.preventDefault()
+                      e.dataTransfer.dropEffect = 'move'
+                      if (dragOver !== status) setDragOver(status)
+                    }
+                  : undefined
+              }
+              onDragLeave={
+                onStatusChange
+                  ? (e: DragEvent<HTMLElement>) => {
+                      if (!e.currentTarget.contains(e.relatedTarget as Node | null) && dragOver === status) setDragOver(null)
+                    }
+                  : undefined
+              }
+              onDrop={
+                onStatusChange
+                  ? (e: DragEvent<HTMLElement>) => {
+                      e.preventDefault()
+                      const task = tasks.find((x) => x.id === e.dataTransfer.getData(DRAG_TYPE))
+                      endDrag()
+                      if (task) void changeStatus(task, status)
+                    }
+                  : undefined
+              }
+              className={`flex flex-col transition-shadow ${
+                isDropHover
+                  ? 'ring-2 ring-aurora-primary'
+                  : isDropTarget
+                    ? 'outline-2 outline-offset-2 outline-dashed outline-aurora-primary/50'
+                    : ''
+              }`}
             >
               <header className="mb-3 flex items-center justify-between">
                 <h3
@@ -258,7 +354,12 @@ export default function KanbanBoard({
                       canManage={canManage}
                       members={members}
                       onAssign={onAssign}
-                      onStatusChange={onStatusChange}
+                      onStatusSelect={onStatusChange ? (value) => void changeStatus(task, value) : undefined}
+                      isSavingStatus={savingIds.has(task.id)}
+                      statusError={statusErrors[task.id] ?? null}
+                      isDragging={draggingId === task.id}
+                      onDragStart={() => setDraggingId(task.id)}
+                      onDragEnd={endDrag}
                     />
                   ))}
                 </ul>
