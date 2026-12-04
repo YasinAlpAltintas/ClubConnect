@@ -28,6 +28,8 @@ public class ClubConnectDbContext : DbContext
 
     public DbSet<ClubTask> Tasks => Set<ClubTask>();
 
+    public DbSet<TaskComment> TaskComments => Set<TaskComment>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // The Application layer canonicalizes e-mail (lower-cased, trimmed)
@@ -235,6 +237,34 @@ public class ClubConnectDbContext : DbContext
 
             entity.HasIndex(t => new { t.ClubId, t.Status })
                 .HasDatabaseName("IX_ClubTasks_ClubId_Status");
+        });
+
+        modelBuilder.Entity<TaskComment>(entity =>
+        {
+            entity.ToTable("TaskComments");
+
+            entity.HasKey(c => c.Id);
+
+            entity.Property(c => c.Body)
+                .IsRequired()
+                .HasMaxLength(TaskComment.MaxBodyLength);
+
+            entity.Property(c => c.CreatedAtUtc)
+                .IsRequired();
+
+            // Deleting a task deletes its discussion.
+            entity.HasOne(c => c.Task)
+                .WithMany(t => t.Comments)
+                .HasForeignKey(c => c.TaskId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(c => c.Author)
+                .WithMany()
+                .HasForeignKey(c => c.AuthorMemberId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(c => new { c.TaskId, c.CreatedAtUtc })
+                .HasDatabaseName("IX_TaskComments_TaskId_CreatedAtUtc");
         });
     }
 }

@@ -372,7 +372,15 @@
     "assignError": "De toewijzing kon niet gewijzigd worden. Probeer het opnieuw.",
     "statusLabel": "Status van {{title}}",
     "statusError": "De status kon niet gewijzigd worden. Probeer het opnieuw.",
-    "dragCard": "verplaatsbare taak"
+    "dragCard": "verplaatsbare taak",
+    "details": {
+      "close": "Sluiten",
+      "discussion": "Discussie",
+      "loading": "Reacties laden…",
+      "error": "De reacties konden niet geladen worden.",
+      "retry": "Opnieuw proberen",
+      "empty": "Nog geen reacties."
+    }
   },
   "onboarding": {
     "title": "Welkom bij ClubConnect!",

@@ -480,6 +480,30 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
         return task;
     }
 
+    public async Task<IReadOnlyList<TaskComment>?> GetTaskCommentsAsync(
+        Guid clubId,
+        Guid taskId,
+        CancellationToken cancellationToken)
+    {
+        var taskExists = await context.Tasks
+            .AsNoTracking()
+            .AnyAsync(t => t.Id == taskId && t.ClubId == clubId, cancellationToken)
+            .ConfigureAwait(false);
+        if (!taskExists)
+        {
+            return null;
+        }
+
+        return await context.TaskComments
+            .AsNoTracking()
+            .Include(c => c.Author)
+            .Where(c => c.TaskId == taskId)
+            .OrderBy(c => c.CreatedAtUtc)
+            .ThenBy(c => c.Id)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
     public async Task<ClubTask?> GetTaskByIdAsync(
         Guid clubId,
         Guid taskId,

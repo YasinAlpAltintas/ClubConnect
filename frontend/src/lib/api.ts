@@ -465,6 +465,40 @@ export async function getClubTasks(
   return (await res.json()) as ClubTaskDto[]
 }
 
+/** A comment in the discussion of a task (INC-39). */
+export interface TaskCommentDto {
+  id: string
+  taskId: string
+  authorMemberId: string
+  authorDisplayName: string
+  body: string
+  createdAtUtc: string
+}
+
+/** Reads the discussion of a task, oldest comment first (INC-39). Club members only. */
+export async function getTaskComments(
+  clubId: string,
+  taskId: string,
+  token?: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<TaskCommentDto[]> {
+  const res = await fetchFn(`/api/clubs/${clubId}/tasks/${taskId}/comments`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  })
+
+  if (!res.ok) {
+    const error = new Error(`Failed to fetch task comments (${res.status})`) as Error & { status?: number }
+    error.status = res.status
+    throw error
+  }
+
+  return (await res.json()) as TaskCommentDto[]
+}
+
 export interface CreateClubTaskPayload {
   title: string
   description?: string

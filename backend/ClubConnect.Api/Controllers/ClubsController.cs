@@ -27,7 +27,8 @@ public class ClubsController(
     GetClubTasksUseCase? getClubTasksUseCase = null,
     CreateClubTaskUseCase? createClubTaskUseCase = null,
     AssignClubTaskUseCase? assignClubTaskUseCase = null,
-    UpdateClubTaskStatusUseCase? updateClubTaskStatusUseCase = null) : ControllerBase
+    UpdateClubTaskStatusUseCase? updateClubTaskStatusUseCase = null,
+    GetTaskCommentsUseCase? getTaskCommentsUseCase = null) : ControllerBase
 {
     private readonly IJwtTokenService _jwtTokenService =
         jwtTokenService ?? new Infrastructure.Security.JwtTokenService(new ConfigurationBuilder().Build());
@@ -875,6 +876,81 @@ public class ClubsController(
             UpdateClubTaskStatusStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Violation }),
             UpdateClubTaskStatusStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
             _ => StatusCode(StatusCodes.Status500InternalServerError, new { error = "status_update_failed", detail = outcome.Violation })
+        };
+    }
+
+    /// <summary>Response item for <c>GET /api/clubs/{id}/tasks/{taskId}/comments</c> (INC-39).</summary>
+    public sealed record TaskCommentResponse(
+        Guid Id,
+        Guid TaskId,
+        Guid AuthorMemberId,
+        string AuthorDisplayName,
+        string Body,
+        DateTimeOffset CreatedAtUtc);
+
+    private static TaskCommentResponse MapToCommentResponse(TaskComment c)
+    {
+        // Fall back to the e-mail address when the author has no display name yet.
+        var authorName = c.Author is null
+            ? string.Empty
+            : string.IsNullOrWhiteSpace(c.Author.DisplayName) ? c.Author.Email : c.Author.DisplayName;
+
+        return new TaskCommentResponse(c.Id, c.TaskId, c.AuthorMemberId, authorName, c.Body, c.CreatedAtUtc);
+    }
+
+    /// <summary>
+    /// Reads the discussion of a task, oldest comment first (INC-39).
+    /// Only authenticated members of the club can read it.
+    /// 200 → comments · 401 → unauthenticated · 403 → not a club member · 404 → club or task not found.
+    /// </summary>
+    [HttpGet("{id:guid}/tasks/{taskId:guid}/comments")]
+    [ProducesResponseType(typeof(IEnumerable<TaskCommentResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetTaskComments(
+        [FromRoute] Guid id,
+        [FromRoute] Guid taskId,
+        CancellationToken cancellationToken)
+    {
+        var authHeader = Request?.Headers.Authorization.ToString();
+        if (string.IsNullOrWhiteSpace(authHeader) || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        {
+            return Unauthorized(new { error = "unauthorized", detail = "Authorization header is missing or malformed." });
+        }
+
+        var token = authHeader["Bearer ".Length..].Trim();
+        var validation = _jwtTokenService.ValidateToken(token);
+
+        if (validation.Status == JwtValidationStatus.Expired)
+        {
+            return Unauthorized(new { error = "token_expired", detail = "The session has expired. Please log in again." });
+        }
+
+        if (validation.Status != JwtValidationStatus.Valid || validation.MemberId is null)
+        {
+            return Unauthorized(new { error = "invalid_token", detail = "The provided token is invalid." });
+        }
+
+        if (getTaskCommentsUseCase is null)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "service_unavailable", detail = "Task comment service is unavailable." });
+        }
+
+        var outcome = await getTaskCommentsUseCase.ExecuteAsync(new GetTaskCommentsQuery
+        {
+            ClubId = id,
+            TaskId = taskId,
+            RequestingMemberId = validation.MemberId.Value
+        }, cancellationToken).ConfigureAwait(false);
+
+        return outcome.Status switch
+        {
+            GetTaskCommentsStatus.Success => Ok(outcome.Comments.Select(MapToCommentResponse)),
+            GetTaskCommentsStatus.NotFound => NotFound(new { error = "not_found", detail = outcome.Violation }),
+            GetTaskCommentsStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Violation }),
+            GetTaskCommentsStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
+            _ => StatusCode(StatusCodes.Status500InternalServerError, new { error = "retrieval_failed", detail = outcome.Violation })
         };
     }
 
