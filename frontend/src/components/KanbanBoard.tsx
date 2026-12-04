@@ -16,6 +16,8 @@ export interface KanbanBoardProps {
   onAssign?: (taskId: string, assigneeMemberId: string | null) => Promise<void>
   /** Moves a task to another column (INC-35); any club member. Rejects when the change was not saved. */
   onStatusChange?: (taskId: string, status: ClubTaskStatus) => Promise<void>
+  /** Opens a task with its discussion (INC-39). */
+  onOpenTask?: (taskId: string) => void
 }
 
 interface TaskCardProps {
@@ -30,6 +32,7 @@ interface TaskCardProps {
   isDragging: boolean
   onDragStart?: () => void
   onDragEnd?: () => void
+  onOpen?: () => void
 }
 
 // Drag & drop data type, so drops of other things (files, text) are ignored.
@@ -55,6 +58,7 @@ function TaskCard({
   isDragging,
   onDragStart,
   onDragEnd,
+  onOpen,
 }: TaskCardProps) {
   const { t } = useTranslation()
   const assignee = task.assigneeDisplayName?.trim()
@@ -105,7 +109,18 @@ function TaskCard({
       }`}
     >
       <h4 data-testid="kanban-task-title" className="text-sm font-semibold text-aurora-text break-words">
-        {task.title}
+        {onOpen ? (
+          <button
+            type="button"
+            data-testid="kanban-task-open"
+            onClick={onOpen}
+            className="cursor-pointer rounded text-left hover:text-aurora-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
+          >
+            {task.title}
+          </button>
+        ) : (
+          task.title
+        )}
       </h4>
       {task.description && (
         <p
@@ -197,6 +212,7 @@ export default function KanbanBoard({
   members = [],
   onAssign,
   onStatusChange,
+  onOpenTask,
 }: KanbanBoardProps) {
   const { t } = useTranslation()
   const [savingIds, setSavingIds] = useState<ReadonlySet<string>>(new Set())
@@ -360,6 +376,7 @@ export default function KanbanBoard({
                       isDragging={draggingId === task.id}
                       onDragStart={() => setDraggingId(task.id)}
                       onDragEnd={endDrag}
+                      onOpen={onOpenTask ? () => onOpenTask(task.id) : undefined}
                     />
                   ))}
                 </ul>

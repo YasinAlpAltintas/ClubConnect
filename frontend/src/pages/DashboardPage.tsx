@@ -9,6 +9,7 @@ import ClubMembersTable from '../components/ClubMembersTable'
 import ClubCalendarGrid from '../components/ClubCalendarGrid'
 import KanbanBoard from '../components/KanbanBoard'
 import CreateTaskModal from '../components/CreateTaskModal'
+import TaskDetailsModal from '../components/TaskDetailsModal'
 import { Alert, AppHeader, Badge, Button, Card, PageHeader, Spinner } from '../components/ui'
 import InviteCodeCard from '../components/InviteCodeCard'
 import ThemeToggle from '../components/ThemeToggle'
@@ -111,6 +112,8 @@ export default function DashboardPage({
   const [demotingMemberId, setDemotingMemberId] = useState<string | null>(null)
   const [demoteNotification, setDemoteNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
   const [isCreateTaskOpen, setIsCreateTaskOpen] = useState(false)
+  // Task opened with its discussion (INC-39).
+  const [openTaskId, setOpenTaskId] = useState<string | null>(null)
   const [taskCreatedNotice, setTaskCreatedNotice] = useState<string | null>(null)
 
   useEffect(() => {
@@ -228,6 +231,8 @@ export default function DashboardPage({
     enabled: !!targetClubId && !!member.token && subView === 'tasks',
     retry: false,
   })
+  // Always show the saved version of the opened task, so a status change on the board shows in the dialog too.
+  const openTask = openTaskId ? clubTasks.find((task) => task.id === openTaskId) : undefined
 
   useEffect(() => {
     if (tasksError) {
@@ -612,7 +617,16 @@ export default function DashboardPage({
               await updateClubTaskStatus(currentClub!.id, taskId, status, member.token)
               await refetchTasks()
             }}
+            onOpenTask={setOpenTaskId}
           />
+          {currentClub && openTask && (
+            <TaskDetailsModal
+              clubId={currentClub.id}
+              task={openTask}
+              token={member.token}
+              onClose={() => setOpenTaskId(null)}
+            />
+          )}
         </div>
       ) : (
         <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">

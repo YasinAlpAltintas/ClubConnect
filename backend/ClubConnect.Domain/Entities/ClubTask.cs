@@ -36,4 +36,7 @@ public class ClubTask
 
     /// <summary>Creation timestamp in UTC.</summary>
     public DateTimeOffset CreatedAtUtc { get; init; } = DateTimeOffset.UtcNow;
+
+    /// <summary>Discussion of the task (INC-39).</summary>
+    public ICollection<TaskComment> Comments { get; set; } = new List<TaskComment>();
 }

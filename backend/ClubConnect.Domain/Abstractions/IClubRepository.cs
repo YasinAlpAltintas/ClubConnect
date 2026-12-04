@@ -216,6 +216,15 @@ public interface IClubRepository
         CancellationToken cancellationToken);
 
     /// <summary>
+    /// Retrieves the comments of a task in a club, with their author, oldest first (INC-39).
+    /// Returns <c>null</c> if the task does not exist or belongs to another club.
+    /// </summary>
+    Task<IReadOnlyList<TaskComment>?> GetTaskCommentsAsync(
+        Guid clubId,
+        Guid taskId,
+        CancellationToken cancellationToken);
+
+    /// <summary>
     /// Adds a new scheduled event to a club workspace.
     /// </summary>
     Task<ClubEvent> CreateEventAsync(

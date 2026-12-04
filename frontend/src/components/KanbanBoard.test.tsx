@@ -299,4 +299,22 @@ describe('KanbanBoard', () => {
       expect(screen.getByLabelText('Status of Book the hall')).toBeInTheDocument()
     })
   })
+
+  describe('opening a task (INC-39)', () => {
+    it('opens the task when its title is clicked', () => {
+      const onOpenTask = vi.fn()
+      render(<KanbanBoard tasks={sampleTasks} onOpenTask={onOpenTask} />)
+
+      fireEvent.click(within(screen.getByTestId('kanban-task-a-t2')).getByRole('button', { name: 'Order new boards' }))
+
+      expect(onOpenTask).toHaveBeenCalledWith('a-t2')
+    })
+
+    it('shows the title as plain text when tasks cannot be opened', () => {
+      render(<KanbanBoard tasks={sampleTasks} />)
+
+      expect(screen.queryByTestId('kanban-task-open')).not.toBeInTheDocument()
+      expect(within(screen.getByTestId('kanban-task-a-t2')).getByTestId('kanban-task-title')).toHaveTextContent('Order new boards')
+    })
+  })
 })

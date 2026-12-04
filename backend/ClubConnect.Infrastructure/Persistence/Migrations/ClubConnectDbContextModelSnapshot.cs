@@ -258,6 +258,36 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
                     b.ToTable("Memberships", (string)null);
                 });
 
+            modelBuilder.Entity("ClubConnect.Domain.Entities.TaskComment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorMemberId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TaskId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorMemberId");
+
+                    b.HasIndex("TaskId", "CreatedAtUtc")
+                        .HasDatabaseName("IX_TaskComments_TaskId_CreatedAtUtc");
+
+                    b.ToTable("TaskComments", (string)null);
+                });
+
             modelBuilder.Entity("ClubConnect.Domain.Entities.ClubEvent", b =>
                 {
                     b.HasOne("ClubConnect.Domain.Entities.Club", "Club")
@@ -352,6 +382,25 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
                     b.Navigation("Member");
                 });
 
+            modelBuilder.Entity("ClubConnect.Domain.Entities.TaskComment", b =>
+                {
+                    b.HasOne("ClubConnect.Domain.Entities.Member", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorMemberId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ClubConnect.Domain.Entities.ClubTask", "Task")
+                        .WithMany("Comments")
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Author");
+
+                    b.Navigation("Task");
+                });
+
             modelBuilder.Entity("ClubConnect.Domain.Entities.Club", b =>
                 {
                     b.Navigation("Events");
@@ -366,6 +415,11 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ClubConnect.Domain.Entities.ClubEvent", b =>
                 {
                     b.Navigation("Attendees");
+                });
+
+            modelBuilder.Entity("ClubConnect.Domain.Entities.ClubTask", b =>
+                {
+                    b.Navigation("Comments");
                 });
 
             modelBuilder.Entity("ClubConnect.Domain.Entities.Member", b =>
