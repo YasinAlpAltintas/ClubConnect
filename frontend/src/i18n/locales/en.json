@@ -344,7 +344,30 @@
     "emptyBoardDesc": "This club has no tasks on its board yet.",
     "loading": "Loading tasks…",
     "errorMessage": "Failed to load the task board. Please try again.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "newTaskButton": "New task",
+    "created": "Task \"{{title}}\" was added to To Do.",
+    "newTask": {
+      "title": "New task",
+      "subtitle": "Add work to the board. New tasks start in To Do.",
+      "close": "Close",
+      "fields": {
+        "title": "Title",
+        "titlePlaceholder": "e.g. Book the sports hall",
+        "description": "Description",
+        "descriptionPlaceholder": "Optional details",
+        "assignee": "Assignee"
+      },
+      "cancel": "Cancel",
+      "submit": "Create task",
+      "submitting": "Creating…",
+      "errors": {
+        "titleRequired": "Task title is required.",
+        "titleTooLong": "Task title cannot exceed {{max}} characters.",
+        "descriptionTooLong": "Task description cannot exceed {{max}} characters.",
+        "generic": "The task could not be saved. Please try again."
+      }
+    }
   },
   "onboarding": {
     "title": "Welcome to ClubConnect!",

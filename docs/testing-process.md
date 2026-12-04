@@ -42,10 +42,12 @@ The next merge of `develop` into `main` deploys the newest version again automat
 
 ## Defects
 
-A failure in steps 7–10 or 12 is logged with the **Defect** issue template:
+A failure in steps 7–10 or 12 is logged as an issue in **Linear** (team Incorp), where the sprints are planned:
 
-- **Blocking** — fix now; the story goes back to step 4.
-- **Minor** — plan it for a later sprint.
+- Title `[Bug] …`, labels **Bug** plus the module's label, and a "related to" link to the story.
+- Description: the step where it was found, steps to reproduce, expected and actual result, environment and commit.
+- **Blocking** — priority Urgent, current sprint; fix now and the story goes back to step 4.
+- **Minor** — priority Low, in the backlog; plan it for a later sprint.
 
 ## One-time setup
 

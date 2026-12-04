@@ -8,6 +8,7 @@ import ClubSwitcherDropdown from '../components/ClubSwitcherDropdown'
 import ClubMembersTable from '../components/ClubMembersTable'
 import ClubCalendarGrid from '../components/ClubCalendarGrid'
 import KanbanBoard from '../components/KanbanBoard'
+import CreateTaskModal from '../components/CreateTaskModal'
 import { Alert, AppHeader, Badge, Button, Card, PageHeader, Spinner } from '../components/ui'
 import InviteCodeCard from '../components/InviteCodeCard'
 import ThemeToggle from '../components/ThemeToggle'
@@ -109,6 +110,8 @@ export default function DashboardPage({
   const [removeNotification, setRemoveNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
   const [demotingMemberId, setDemotingMemberId] = useState<string | null>(null)
   const [demoteNotification, setDemoteNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
+  const [isCreateTaskOpen, setIsCreateTaskOpen] = useState(false)
+  const [taskCreatedNotice, setTaskCreatedNotice] = useState<string | null>(null)
 
   useEffect(() => {
     function handleHashChange() {
@@ -175,7 +178,8 @@ export default function DashboardPage({
   } = useQuery({
     queryKey: ['clubMembers', targetClubId, member.token],
     queryFn: () => getClubMembers(targetClubId!, member.token),
-    enabled: !!targetClubId && !!member.token && subView === 'members' && isClubAdmin,
+    // Admins also need the member list on the task board, to pick an assignee (INC-37).
+    enabled: !!targetClubId && !!member.token && (subView === 'members' || subView === 'tasks') && isClubAdmin,
     retry: false,
   })
 
@@ -562,7 +566,36 @@ export default function DashboardPage({
             titleTestId="tasks-page-heading"
             subtitle={currentClub && t('tasks.subtitle', { clubName: currentClub.name })}
             subtitleTestId="tasks-page-subtitle"
+            actions={
+              isClubAdmin ? (
+                <Button data-testid="new-task-btn" onClick={() => setIsCreateTaskOpen(true)}>
+                  <span aria-hidden="true">+</span>
+                  <span>{t('tasks.newTaskButton')}</span>
+                </Button>
+              ) : undefined
+            }
           />
+
+          {taskCreatedNotice && (
+            <Alert tone="success" data-testid="task-created-notice" className="mb-4" role="status">
+              {taskCreatedNotice}
+            </Alert>
+          )}
+
+          {isCreateTaskOpen && currentClub && (
+            <CreateTaskModal
+              clubId={currentClub.id}
+              token={member.token}
+              members={clubMembers}
+              onClose={() => setIsCreateTaskOpen(false)}
+              onCreated={(task) => {
+                setIsCreateTaskOpen(false)
+                setTaskCreatedNotice(t('tasks.created', { title: task.title }))
+                setTimeout(() => setTaskCreatedNotice(null), 4000)
+                void refetchTasks()
+              }}
+            />
+          )}
 
           <KanbanBoard
             tasks={clubTasks}
