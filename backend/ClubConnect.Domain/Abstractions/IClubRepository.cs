@@ -179,6 +179,14 @@ public interface IClubRepository
         CancellationToken cancellationToken);
 
     /// <summary>
+    /// Adds a new task to a club's Kanban board (INC-37).
+    /// Returns the saved task with its assignee loaded, so the caller can show the assignee's name.
+    /// </summary>
+    Task<ClubTask> CreateTaskAsync(
+        ClubTask task,
+        CancellationToken cancellationToken);
+
+    /// <summary>
     /// Adds a new scheduled event to a club workspace.
     /// </summary>
     Task<ClubEvent> CreateEventAsync(

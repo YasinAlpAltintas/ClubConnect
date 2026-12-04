@@ -24,7 +24,8 @@ public class ClubsController(
     GetClubEventsUseCase? getClubEventsUseCase = null,
     CreateClubEventUseCase? createClubEventUseCase = null,
     UpdateClubEventUseCase? updateClubEventUseCase = null,
-    GetClubTasksUseCase? getClubTasksUseCase = null) : ControllerBase
+    GetClubTasksUseCase? getClubTasksUseCase = null,
+    CreateClubTaskUseCase? createClubTaskUseCase = null) : ControllerBase
 {
     private readonly IJwtTokenService _jwtTokenService =
         jwtTokenService ?? new Infrastructure.Security.JwtTokenService(new ConfigurationBuilder().Build());
@@ -662,6 +663,82 @@ public class ClubsController(
             GetClubTasksStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Violation }),
             GetClubTasksStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
             _ => StatusCode(StatusCodes.Status500InternalServerError, new { error = "retrieval_failed", detail = outcome.Violation })
+        };
+    }
+
+    /// <summary>Request body for <c>POST /api/clubs/{id}/tasks</c> (INC-37).</summary>
+    public sealed record CreateClubTaskRequest(
+        string? Title,
+        string? Description,
+        Guid? AssigneeMemberId);
+
+    /// <summary>
+    /// Creates a new task on the club's Kanban board (INC-37). The task starts in To Do.
+    /// Only authenticated Club Admins of the club can create tasks; the optional assignee must be a club member.
+    /// 201 → created task · 400 → invalid title, description or assignee · 401 → unauthenticated · 403 → forbidden · 404 → club not found.
+    /// </summary>
+    [HttpPost("{id:guid}/tasks")]
+    [ProducesResponseType(typeof(ClubTaskResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> CreateClubTask(
+        [FromRoute] Guid id,
+        [FromBody] CreateClubTaskRequest request,
+        CancellationToken cancellationToken)
+    {
+        var authHeader = Request?.Headers.Authorization.ToString();
+        if (string.IsNullOrWhiteSpace(authHeader) || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        {
+            return Unauthorized(new { error = "unauthorized", detail = "Authorization header is missing or malformed." });
+        }
+
+        var token = authHeader["Bearer ".Length..].Trim();
+        var validation = _jwtTokenService.ValidateToken(token);
+
+        if (validation.Status == JwtValidationStatus.Expired)
+        {
+            return Unauthorized(new { error = "token_expired", detail = "The session has expired. Please log in again." });
+        }
+
+        if (validation.Status != JwtValidationStatus.Valid || validation.MemberId is null)
+        {
+            return Unauthorized(new { error = "invalid_token", detail = "The provided token is invalid." });
+        }
+
+        if (createClubTaskUseCase is null)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "service_unavailable", detail = "Task creation service is unavailable." });
+        }
+
+        if (request is null)
+        {
+            return BadRequest(new { error = "invalid_input", detail = "Request body is required." });
+        }
+
+        // The creator always comes from the token, never from the request body.
+        var command = new CreateClubTaskCommand
+        {
+            ClubId = id,
+            AdminMemberId = validation.MemberId.Value,
+            Title = request.Title ?? string.Empty,
+            Description = request.Description,
+            AssigneeMemberId = request.AssigneeMemberId
+        };
+
+        var outcome = await createClubTaskUseCase.ExecuteAsync(command, cancellationToken).ConfigureAwait(false);
+
+        return outcome.Status switch
+        {
+            CreateClubTaskStatus.Success => CreatedAtAction(
+                nameof(GetClubTasks),
+                new { id = outcome.Task!.ClubId },
+                MapToTaskResponse(outcome.Task)),
+            CreateClubTaskStatus.NotFound => NotFound(new { error = "not_found", detail = outcome.Violation }),
+            CreateClubTaskStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Violation }),
+            CreateClubTaskStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
+            _ => StatusCode(StatusCodes.Status500InternalServerError, new { error = "creation_failed", detail = outcome.Violation })
         };
     }
 
