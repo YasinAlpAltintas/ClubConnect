@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<SetEventRsvpUseCase>();
         services.AddScoped<GetClubTasksUseCase>();
         services.AddScoped<CreateClubTaskUseCase>();
+        services.AddScoped<AssignClubTaskUseCase>();
         return services;
     }
 }

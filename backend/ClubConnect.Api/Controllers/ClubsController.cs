@@ -25,7 +25,8 @@ public class ClubsController(
     CreateClubEventUseCase? createClubEventUseCase = null,
     UpdateClubEventUseCase? updateClubEventUseCase = null,
     GetClubTasksUseCase? getClubTasksUseCase = null,
-    CreateClubTaskUseCase? createClubTaskUseCase = null) : ControllerBase
+    CreateClubTaskUseCase? createClubTaskUseCase = null,
+    AssignClubTaskUseCase? assignClubTaskUseCase = null) : ControllerBase
 {
     private readonly IJwtTokenService _jwtTokenService =
         jwtTokenService ?? new Infrastructure.Security.JwtTokenService(new ConfigurationBuilder().Build());
@@ -739,6 +740,73 @@ public class ClubsController(
             CreateClubTaskStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Violation }),
             CreateClubTaskStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
             _ => StatusCode(StatusCodes.Status500InternalServerError, new { error = "creation_failed", detail = outcome.Violation })
+        };
+    }
+
+    /// <summary>Request body for <c>PUT /api/clubs/{id}/tasks/{taskId}/assignee</c> (INC-38). <c>null</c> clears the assignee.</summary>
+    public sealed record AssignClubTaskRequest(Guid? AssigneeMemberId);
+
+    /// <summary>
+    /// Assigns, reassigns or clears the assignee of an existing task (INC-38).
+    /// Only authenticated Club Admins of the club can change assignments; the assignee must be a club member.
+    /// 200 → updated task · 400 → assignee not in club · 401 → unauthenticated · 403 → forbidden · 404 → club or task not found.
+    /// </summary>
+    [HttpPut("{id:guid}/tasks/{taskId:guid}/assignee")]
+    [ProducesResponseType(typeof(ClubTaskResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> AssignClubTask(
+        [FromRoute] Guid id,
+        [FromRoute] Guid taskId,
+        [FromBody] AssignClubTaskRequest request,
+        CancellationToken cancellationToken)
+    {
+        var authHeader = Request?.Headers.Authorization.ToString();
+        if (string.IsNullOrWhiteSpace(authHeader) || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        {
+            return Unauthorized(new { error = "unauthorized", detail = "Authorization header is missing or malformed." });
+        }
+
+        var token = authHeader["Bearer ".Length..].Trim();
+        var validation = _jwtTokenService.ValidateToken(token);
+
+        if (validation.Status == JwtValidationStatus.Expired)
+        {
+            return Unauthorized(new { error = "token_expired", detail = "The session has expired. Please log in again." });
+        }
+
+        if (validation.Status != JwtValidationStatus.Valid || validation.MemberId is null)
+        {
+            return Unauthorized(new { error = "invalid_token", detail = "The provided token is invalid." });
+        }
+
+        if (assignClubTaskUseCase is null)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "service_unavailable", detail = "Task assignment service is unavailable." });
+        }
+
+        if (request is null)
+        {
+            return BadRequest(new { error = "invalid_input", detail = "Request body is required." });
+        }
+
+        var outcome = await assignClubTaskUseCase.ExecuteAsync(new AssignClubTaskCommand
+        {
+            ClubId = id,
+            TaskId = taskId,
+            AdminMemberId = validation.MemberId.Value,
+            AssigneeMemberId = request.AssigneeMemberId
+        }, cancellationToken).ConfigureAwait(false);
+
+        return outcome.Status switch
+        {
+            AssignClubTaskStatus.Success => Ok(MapToTaskResponse(outcome.Task!)),
+            AssignClubTaskStatus.NotFound => NotFound(new { error = "not_found", detail = outcome.Violation }),
+            AssignClubTaskStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Violation }),
+            AssignClubTaskStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
+            _ => StatusCode(StatusCodes.Status500InternalServerError, new { error = "assignment_failed", detail = outcome.Violation })
         };
     }
 
