@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 test.describe('Member Login Flow', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/#register')
   })
 
   test('navigates from registration to login page', async ({ page }) => {

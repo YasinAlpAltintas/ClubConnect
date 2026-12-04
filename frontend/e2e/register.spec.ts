@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 test.describe('Member Registration Flow', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/#register')
   })
 
   test('successfully registers a new club member account', async ({ page }) => {
@@ -46,8 +46,8 @@ test.describe('Member Registration Flow', () => {
     await page.click('button[type="submit"]')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Account created|Account aangemaakt/)
 
-    // Attempt second registration with the same email
-    await page.goto('/')
+    // Attempt second registration with the same email (reload: the success view stays on #register)
+    await page.reload()
     await page.fill('#email', duplicateEmail)
     await page.fill('#password', validPassword)
     await page.click('button[type="submit"]')

@@ -28,7 +28,8 @@ function renderWithProviders() {
   })
   return render(
     <QueryClientProvider client={queryClient}>
-      <App />
+      {/* Visitors start on the landing page (INC-49), so open the register view directly. */}
+      <App initialView="register" />
     </QueryClientProvider>,
   )
 }

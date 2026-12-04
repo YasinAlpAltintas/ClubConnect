@@ -386,5 +386,61 @@
       "firstNameRequired": "Vul je voornaam in.",
       "lastNameRequired": "Vul je achternaam in."
     }
+  },
+  "landing": {
+    "nav": {
+      "login": "Inloggen"
+    },
+    "hero": {
+      "title": "Beheer je club op één plek.",
+      "subtitle": "Activiteiten, taken en leden van je club, gedeeld met iedereen die meehelpt.",
+      "getStarted": "Aan de slag",
+      "login": "Inloggen"
+    },
+    "previews": {
+      "tasks": "Voorbeeld van het takenbord",
+      "calendar": "Voorbeeld van de clubkalender",
+      "members": "Voorbeeld van de ledenlijst"
+    },
+    "features": {
+      "title": "Alles wat je club nodig heeft",
+      "tasks": {
+        "title": "Takenbord",
+        "text": "Verdeel het werk en zie wie wat doet.",
+        "detail": "Maak taken aan, wijs ze toe en verplaats ze van Te doen naar Klaar."
+      },
+      "calendar": {
+        "title": "Gedeelde kalender",
+        "text": "Plan activiteiten en zie wie er komt.",
+        "detail": "Elk lid ziet dezelfde maandweergave. Beheerders voegen activiteiten toe, leden laten weten of ze komen."
+      },
+      "members": {
+        "title": "Leden en rollen",
+        "text": "Nodig uit met een code en verdeel het beheer.",
+        "detail": "Nieuwe leden komen erbij met een uitnodigingscode van 6 cijfers. Beheerders kunnen leden promoveren, degraderen of verwijderen."
+      }
+    },
+    "how": {
+      "title": "Zo werkt het",
+      "step1": {
+        "title": "Maak je club aan",
+        "text": "Geef ze een naam. Jij wordt de eerste beheerder."
+      },
+      "step2": {
+        "title": "Deel de uitnodigingscode",
+        "text": "Leden komen erbij met de code van 6 cijfers van je club."
+      },
+      "step3": {
+        "title": "Plan samen",
+        "text": "Activiteiten, taken en leden, op één gedeelde plek."
+      }
+    },
+    "cta": {
+      "title": "Start de werkplek van je club",
+      "text": "Maak een gratis account aan en zet je club in een paar minuten op."
+    },
+    "footer": {
+      "rights": "© {{year}} ClubConnect"
+    }
   }
 }
