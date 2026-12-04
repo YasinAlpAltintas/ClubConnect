@@ -1,7 +1,7 @@
-import { render, screen, within, fireEvent } from '@testing-library/react'
+import { render, screen, within, fireEvent, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import KanbanBoard from './KanbanBoard'
-import { type ClubTaskDto } from '../lib/api'
+import { type ClubMemberDto, type ClubTaskDto } from '../lib/api'
 
 const task = (overrides: Partial<ClubTaskDto>): ClubTaskDto => ({
   id: 'task-id',
@@ -102,5 +102,55 @@ describe('KanbanBoard', () => {
 
     fireEvent.click(screen.getByTestId('kanban-retry-btn'))
     expect(onRetry).toHaveBeenCalledTimes(1)
+  })
+
+  describe('assigning tasks (INC-38)', () => {
+    const members: ClubMemberDto[] = [
+      { memberId: 'm-1', displayName: 'Alice Admin', email: 'alice@example.com', role: 'Club Admin', joinedAtUtc: '2026-09-01T10:00:00Z' },
+      { memberId: 'm-3', displayName: 'Carla', email: 'carla@example.com', role: 'Club Member', joinedAtUtc: '2026-09-02T10:00:00Z' },
+    ]
+
+    function selectFor(taskId: string) {
+      return within(screen.getByTestId(`kanban-task-${taskId}`)).getByTestId('kanban-task-assignee-select') as HTMLSelectElement
+    }
+
+    it('shows plain text, not a picker, to members who cannot manage tasks', () => {
+      render(<KanbanBoard tasks={sampleTasks} members={members} onAssign={vi.fn()} />)
+
+      expect(screen.queryByTestId('kanban-task-assignee-select')).not.toBeInTheDocument()
+      expect(screen.getAllByTestId('kanban-task-assignee')[0]).toHaveTextContent('Alice Admin')
+    })
+
+    it('lets an admin pick a club member, and shows the current assignee as selected (TC-38-01, TC-38-02)', async () => {
+      const onAssign = vi.fn().mockResolvedValue(undefined)
+      render(<KanbanBoard tasks={sampleTasks} canManage members={members} onAssign={onAssign} />)
+
+      const select = selectFor('a-t1')
+      expect(select.value).toBe('m-1')
+      expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['Unassigned', 'Alice Admin', 'Carla'])
+
+      fireEvent.change(select, { target: { value: 'm-3' } })
+
+      await waitFor(() => expect(onAssign).toHaveBeenCalledWith('a-t1', 'm-3'))
+    })
+
+    it('sends null when the admin picks Unassigned (TC-38-04)', async () => {
+      const onAssign = vi.fn().mockResolvedValue(undefined)
+      render(<KanbanBoard tasks={sampleTasks} canManage members={members} onAssign={onAssign} />)
+
+      fireEvent.change(selectFor('a-t1'), { target: { value: '' } })
+
+      await waitFor(() => expect(onAssign).toHaveBeenCalledWith('a-t1', null))
+    })
+
+    it('shows an error and keeps the previous assignee when saving fails (TC-38-05)', async () => {
+      const onAssign = vi.fn().mockRejectedValue(new Error('The selected assignee is not a member of this club.'))
+      render(<KanbanBoard tasks={sampleTasks} canManage members={members} onAssign={onAssign} />)
+
+      fireEvent.change(selectFor('a-t1'), { target: { value: 'm-3' } })
+
+      expect(await screen.findByTestId('kanban-task-assign-error')).toHaveTextContent('could not be changed')
+      expect(selectFor('a-t1').value).toBe('m-1')
+    })
   })
 })

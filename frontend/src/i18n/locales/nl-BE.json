@@ -367,7 +367,9 @@
         "descriptionTooLong": "De beschrijving mag niet langer zijn dan {{max}} tekens.",
         "generic": "De taak kon niet opgeslagen worden. Probeer het opnieuw."
       }
-    }
+    },
+    "assignLabel": "Toegewezen aan voor {{title}}",
+    "assignError": "De toewijzing kon niet gewijzigd worden. Probeer het opnieuw."
   },
   "onboarding": {
     "title": "Welkom bij ClubConnect!",

@@ -15,6 +15,7 @@ vi.mock('../lib/api', async () => {
     getClubEvents: vi.fn(),
     getClubTasks: vi.fn(),
     createClubTask: vi.fn(),
+    assignClubTask: vi.fn(),
   }
 })
 
@@ -414,6 +415,44 @@ describe('DashboardPage', () => {
     expect(screen.getByTestId('kanban-column-todo')).toBeInTheDocument()
     // INC-37: only Club Admins can create tasks.
     expect(screen.queryByTestId('new-task-btn')).not.toBeInTheDocument()
+  })
+
+  it('lets a Club Admin assign an existing task to a member and shows it after reload (INC-38)', async () => {
+    window.location.hash = '#dashboard/club-alpha/tasks'
+    const task: api.ClubTaskDto = {
+      id: 'task-1',
+      clubId: 'club-alpha',
+      title: 'Order servos',
+      description: null,
+      status: 'todo',
+      assigneeMemberId: null,
+      assigneeDisplayName: null,
+      createdAtUtc: '2026-12-04T10:00:00Z',
+    }
+    vi.mocked(api.getClubTasks)
+      .mockResolvedValueOnce([task])
+      .mockResolvedValue([{ ...task, assigneeMemberId: 'mem-200', assigneeDisplayName: 'Sara Peeters' }])
+    vi.mocked(api.getClubMembers).mockResolvedValue([
+      { memberId: 'mem-200', displayName: 'Sara Peeters', email: 'sara@example.com', role: 'Club Member', joinedAtUtc: '2026-09-03T10:00:00Z' },
+    ])
+    vi.mocked(api.assignClubTask).mockResolvedValue({ ...task, assigneeMemberId: 'mem-200', assigneeDisplayName: 'Sara Peeters' })
+    const user = userEvent.setup()
+
+    renderDashboardPage({
+      member: dummyMember,
+      onLogout: vi.fn(),
+      onNavigateToLobby: vi.fn(),
+      initialClubs: [dummyClubAdmin],
+      initialActiveClubId: 'club-alpha',
+    })
+
+    const select = (await screen.findByTestId('kanban-task-assignee-select')) as HTMLSelectElement
+    await waitFor(() => expect(within(select).getAllByRole('option')).toHaveLength(2))
+    await user.selectOptions(select, 'mem-200')
+
+    expect(api.assignClubTask).toHaveBeenCalledWith('club-alpha', 'task-1', 'mem-200', dummyMember.token)
+    await waitFor(() => expect((screen.getByTestId('kanban-task-assignee-select') as HTMLSelectElement).value).toBe('mem-200'))
+    expect(api.getClubTasks).toHaveBeenCalledTimes(2)
   })
 
   it('lets a Club Admin create a task that then appears in To Do (INC-37)', async () => {

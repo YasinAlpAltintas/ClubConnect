@@ -187,6 +187,25 @@ public interface IClubRepository
         CancellationToken cancellationToken);
 
     /// <summary>
+    /// Retrieves a task by its ID within a club (INC-38).
+    /// Returns <c>null</c> if the task does not exist or belongs to another club.
+    /// </summary>
+    Task<ClubTask?> GetTaskByIdAsync(
+        Guid clubId,
+        Guid taskId,
+        CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Sets or clears the assignee of a task in a club (INC-38).
+    /// Returns the updated task with its assignee loaded, or <c>null</c> if the task was not found in the club.
+    /// </summary>
+    Task<ClubTask?> UpdateTaskAssigneeAsync(
+        Guid clubId,
+        Guid taskId,
+        Guid? assigneeMemberId,
+        CancellationToken cancellationToken);
+
+    /// <summary>
     /// Adds a new scheduled event to a club workspace.
     /// </summary>
     Task<ClubEvent> CreateEventAsync(
