@@ -206,6 +206,16 @@ public interface IClubRepository
         CancellationToken cancellationToken);
 
     /// <summary>
+    /// Moves a task in a club to another status column (INC-35/INC-36).
+    /// Returns the updated task with its assignee loaded, or <c>null</c> if the task was not found in the club.
+    /// </summary>
+    Task<ClubTask?> UpdateTaskStatusAsync(
+        Guid clubId,
+        Guid taskId,
+        ClubTaskStatus status,
+        CancellationToken cancellationToken);
+
+    /// <summary>
     /// Adds a new scheduled event to a club workspace.
     /// </summary>
     Task<ClubEvent> CreateEventAsync(
