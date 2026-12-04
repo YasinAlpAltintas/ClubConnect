@@ -199,4 +199,104 @@ describe('KanbanBoard', () => {
       expect(within(screen.getByTestId('kanban-column-todo')).getByText('Book the hall')).toBeInTheDocument()
     })
   })
+
+  describe('dragging a task to another column (INC-36)', () => {
+    // A minimal DataTransfer, since jsdom does not provide one.
+    function makeDataTransfer() {
+      const data: Record<string, string> = {}
+      return {
+        get types() {
+          return Object.keys(data)
+        },
+        setData: (type: string, value: string) => {
+          data[type] = value
+        },
+        getData: (type: string) => data[type] ?? '',
+        effectAllowed: 'all',
+        dropEffect: 'none',
+      }
+    }
+
+    function drag(taskId: string, toStatus: string) {
+      const dataTransfer = makeDataTransfer()
+      const card = screen.getByTestId(`kanban-task-${taskId}`)
+      const column = screen.getByTestId(`kanban-column-${toStatus}`)
+      fireEvent.dragStart(card, { dataTransfer })
+      fireEvent.dragOver(column, { dataTransfer })
+      return { card, column, drop: () => fireEvent.drop(column, { dataTransfer }), dataTransfer }
+    }
+
+    it('makes cards draggable only when the status may be changed', () => {
+      const { unmount } = render(<KanbanBoard tasks={sampleTasks} />)
+      expect(screen.getByTestId('kanban-task-a-t1')).not.toHaveAttribute('draggable', 'true')
+      unmount()
+
+      render(<KanbanBoard tasks={sampleTasks} onStatusChange={vi.fn()} />)
+      expect(screen.getByTestId('kanban-task-a-t1')).toHaveAttribute('draggable', 'true')
+    })
+
+    it('marks the other columns as drop targets while dragging, and the hovered one as active (TC-36-01)', () => {
+      render(<KanbanBoard tasks={sampleTasks} onStatusChange={vi.fn()} />)
+
+      drag('a-t1', 'done')
+
+      expect(screen.getByTestId('kanban-column-todo')).not.toHaveAttribute('data-drop-target')
+      expect(screen.getByTestId('kanban-column-in_progress')).toHaveAttribute('data-drop-target', 'available')
+      expect(screen.getByTestId('kanban-column-done')).toHaveAttribute('data-drop-target', 'active')
+
+      fireEvent.dragEnd(screen.getByTestId('kanban-task-a-t1'))
+      expect(screen.getByTestId('kanban-column-done')).not.toHaveAttribute('data-drop-target')
+    })
+
+    it('saves the new status on drop, with the same call as the dropdown, including reopening (TC-36-02, TC-36-03)', async () => {
+      const onStatusChange = vi.fn().mockResolvedValue(undefined)
+      render(<KanbanBoard tasks={sampleTasks} onStatusChange={onStatusChange} />)
+
+      drag('a-t1', 'in_progress').drop()
+      await waitFor(() => expect(onStatusChange).toHaveBeenCalledWith('a-t1', 'in_progress'))
+
+      drag('a-t3', 'todo').drop()
+      await waitFor(() => expect(onStatusChange).toHaveBeenCalledWith('a-t3', 'todo'))
+      expect(onStatusChange).toHaveBeenCalledTimes(2)
+    })
+
+    it('ignores drops on the column the task is already in', () => {
+      const onStatusChange = vi.fn()
+      render(<KanbanBoard tasks={sampleTasks} onStatusChange={onStatusChange} />)
+
+      drag('a-t1', 'todo').drop()
+
+      expect(onStatusChange).not.toHaveBeenCalled()
+    })
+
+    it('ignores drops of something that is not a task', () => {
+      const onStatusChange = vi.fn()
+      render(<KanbanBoard tasks={sampleTasks} onStatusChange={onStatusChange} />)
+
+      const dataTransfer = makeDataTransfer()
+      dataTransfer.setData('text/plain', 'a-t1')
+      fireEvent.drop(screen.getByTestId('kanban-column-done'), { dataTransfer })
+
+      expect(onStatusChange).not.toHaveBeenCalled()
+    })
+
+    it('shows an error and keeps the card in its saved column when saving fails (TC-36-05)', async () => {
+      const onStatusChange = vi.fn().mockRejectedValue(new Error('boom'))
+      render(<KanbanBoard tasks={sampleTasks} onStatusChange={onStatusChange} />)
+
+      drag('a-t1', 'done').drop()
+
+      expect(await screen.findByTestId('kanban-task-status-error')).toHaveTextContent('could not be changed')
+      expect(within(screen.getByTestId('kanban-column-todo')).getByText('Book the hall')).toBeInTheDocument()
+      expect(
+        (within(screen.getByTestId('kanban-task-a-t1')).getByTestId('kanban-task-status-select') as HTMLSelectElement).value,
+      ).toBe('todo')
+    })
+
+    it('keeps the dropdown as the accessible alternative (TC-36-06)', () => {
+      render(<KanbanBoard tasks={sampleTasks} onStatusChange={vi.fn()} />)
+
+      expect(screen.getByLabelText('Status of Book the hall')).toBeInTheDocument()
+    })
+  })
 })
