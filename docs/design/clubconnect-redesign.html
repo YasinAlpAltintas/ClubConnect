@@ -355,7 +355,25 @@
   .auth-side li { display: flex; gap: 12px; color: var(--text-2); }
   .auth-side li b { color: var(--text); }
   .tick { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--success-soft); color: var(--success); font-size: 12px; flex: none; }
-  .quote { padding: 16px; border-radius: var(--radius); background: color-mix(in oklab, var(--surface) 70%, transparent); border: 1px solid var(--border); color: var(--text-2); font-size: 13px; max-width: 46ch; }
+  .auth-side .lead { margin-top: 12px; color: var(--text-2); max-width: 40ch; }
+  /* Login: a peek at the week the member is logging in to (replaces the boxed quote). */
+  .week { position: relative; isolation: isolate; margin-top: 28px; margin-bottom: 16px; max-width: 400px; }
+  .week::before, .week::after { content: ""; position: absolute; left: 16px; right: 16px; height: 100%; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
+  .week::before { top: 8px; opacity: 0.7; }
+  .week::after { top: 16px; left: 32px; right: 32px; opacity: 0.4; z-index: -1; }
+  .week-card { position: relative; z-index: 1; padding: 8px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-2); }
+  .week-card h3 { margin: 8px 12px 4px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .week-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: calc(var(--radius) - 4px); }
+  .week-row + .week-row { border-top: 1px solid var(--border); border-radius: 0; }
+  .week-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; }
+  .week-ico svg { width: 18px; height: 18px; }
+  .week-ico.ev { background: var(--primary-soft, color-mix(in oklab, var(--primary) 14%, transparent)); color: var(--primary); }
+  .week-ico.tk { background: var(--success-soft); color: var(--success); }
+  .week-ico.box { background: color-mix(in oklab, var(--secondary) 16%, transparent); color: var(--secondary); }
+  .week-row b { display: block; font-size: 14px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .week-row small { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 12px; color: var(--text-3); }
+  .week-row small .club-mark { width: 16px; height: 16px; border-radius: 4px; font-size: 8px; }
+  .week-row .badge { white-space: nowrap; }
   .auth-main { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 48px 24px; }
   .auth-box { width: 100%; max-width: 380px; }
   .auth-box h1 { font-size: 28px; letter-spacing: -0.02em; }
@@ -522,6 +540,9 @@
   .notif b { color: var(--text); font-weight: 600; }
   .notif small { display: block; color: var(--text-3); font-size: 12px; margin-top: 2px; }
   .notif .ico { width: 32px; height: 32px; }
+  /* Which club a notification belongs to, read first (INC-79). */
+  .notif-club { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; color: var(--text); font-size: 12px; font-weight: 600; }
+  .notif-club .club-mark { width: 18px; height: 18px; border-radius: 5px; font-size: 9px; }
 
   button.club-card { font: inherit; color: inherit; width: 100%; }
   button.event, button.task { width: calc(100% + 16px); border: 0; border-top: 1px solid var(--border); background: none; text-align: left; font: inherit; color: inherit; }
@@ -1695,7 +1716,12 @@
     </div>`,
     login: () => `<div class="auth">
       <aside class="auth-side"><a class="brand" href="#landing">${LOGO}<span>ClubConnect</span></a>
-        <div><h2>Your clubs are waiting for you.</h2><p class="quote" style="margin-top:20px">Log in to see this week’s events and the tasks assigned to you.</p></div><p class="muted" style="font-size:12px">© 2026 ClubConnect</p></aside>
+        <div><h2>Pick up where you left off.</h2><p class="lead">Your week is ready the moment you log in.</p>
+          <div class="week" aria-label="Example of your week"><div class="week-card"><h3>This week in your clubs</h3>
+            <div class="week-row"><span class="week-ico ev">${ICON.ev}</span><span><b>Demo Day</b><small>${clubMark(clubById('lr'))}Friday 18 December, 13:00</small></span><span class="badge live">Going</span></div>
+            <div class="week-row"><span class="week-ico tk">${ICON.tk}</span><span><b>Order 10 copies of Küçük Sözler</b><small>${clubMark(clubById('rn'))}Due Wednesday 9 December</small></span><span class="badge">To do</span></div>
+            <div class="week-row"><span class="week-ico box">${ICON.box}</span><span><b>Key, lab 2</b><small>${clubMark(clubById('lr'))}At the key box at reception</small></span><span class="badge">Available</span></div>
+          </div></div></div><p class="muted" style="font-size:12px">© 2026 ClubConnect</p></aside>
       <main class="auth-main"><form class="auth-box noted" data-form="login" novalidate>${N('INC-68 login looks different from sign up', 'right: 0; top: -18px;')}
         <h1>Welcome back</h1><p>Log in to continue to your clubs.</p>
         <div class="field"><label for="login-email">Email</label><input id="login-email" name="email" type="email" value="${esc(S.people[S.me].email)}" autocomplete="email"><span class="err" hidden></span></div>
@@ -2194,7 +2220,7 @@
       <button type="button" class="avatar-btn" id="avatar-btn" data-act="avatar" aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu"><span class="avatar">${esc(initialsOf(name))}</span><span class="who">${esc(name)}</span>${ICON.chev.replace('<svg', '<svg width="14" height="14"')}</button>
       <div class="notif-panel" id="notif-panel" hidden>
         <header><h2>${t('notifications')}</h2>${unread ? `<button type="button" class="linkish" data-act="mark-all">${t('markAll')}</button>` : ''}</header>
-        <div class="notif-list">${list.slice(0, 12).map((n) => `<button type="button" class="notif${n.read ? '' : ' unread'}" data-act="notif" data-id="${n.id}"><span class="ico ${tico[n.type][0]}">${tico[n.type][1]}</span><span>${n.html}<small>${esc(clubById(n.club).name)}, ${relTime(n.at)}</small></span></button>`).join('') || '<p class="empty">No notifications yet.</p>'}</div>
+        <div class="notif-list">${list.slice(0, 12).map((n) => `<button type="button" class="notif${n.read ? '' : ' unread'}" data-act="notif" data-id="${n.id}"><span class="ico ${tico[n.type][0]}">${tico[n.type][1]}</span><span><span class="notif-club">${clubMark(clubById(n.club))}${esc(clubById(n.club).name)}</span>${n.html}<small>${relTime(n.at)}</small></span></button>`).join('') || '<p class="empty">No notifications yet.</p>'}</div>
         <footer><a class="linkish" href="#settings/notifications">${t('notifSettings')}</a></footer>
       </div>
       <div class="menu" id="user-menu" role="menu" hidden>
