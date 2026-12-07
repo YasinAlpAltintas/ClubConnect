@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { type AuthenticatedMember } from './LobbyPage'
-import { type ClubDto, type InventoryItemDto, getMemberClubs, getClubDetails, getClubMembers, updateMemberRole, removeClubMember, getClubEvents, getClubTasks, assignClubTask, updateClubTaskStatus, getClubInventory } from '../lib/api'
+import { type ClubDto, type InventoryItemDto, getMemberClubs, getClubDetails, getClubMembers, updateMemberRole, removeClubMember, getClubEvents, getClubTasks, assignClubTask, updateClubTaskStatus, getClubInventory, returnInventoryItem } from '../lib/api'
 import { useActiveClub } from '../lib/useActiveClub'
 import ClubSwitcherDropdown from '../components/ClubSwitcherDropdown'
 import ClubMembersTable from '../components/ClubMembersTable'
@@ -661,6 +661,21 @@ export default function DashboardPage({
             onRetry={() => void refetchInventory()}
             currentMemberId={member.memberId}
             onBorrow={setBorrowingItem}
+            canReturnAll={isClubAdmin}
+            onReturn={async (item) => {
+              try {
+                await returnInventoryItem(currentClub!.id, item.id, member.token)
+                setItemAddedNotice(t('inventory.return.returned', { name: item.name }))
+                setTimeout(() => setItemAddedNotice(null), 4000)
+              } catch (err) {
+                if ((err as { status?: number }).status === 409) {
+                  throw new Error(t('inventory.return.notBorrowed'))
+                }
+                throw err
+              } finally {
+                void refetchInventory()
+              }
+            }}
           />
         </div>
       ) : subView === 'tasks' ? (

@@ -33,6 +33,7 @@ public static class DependencyInjection
         services.AddScoped<GetClubInventoryUseCase>();
         services.AddScoped<AddInventoryItemUseCase>();
         services.AddScoped<BorrowInventoryItemUseCase>();
+        services.AddScoped<ReturnInventoryItemUseCase>();
         return services;
     }
 }

@@ -533,6 +533,15 @@
     },
     "borrowedByYou": "You have this item.",
     "backBy": "Back by {{date}}",
-    "borrowedBy": "Borrowed by {{name}}."
+    "borrowedBy": "Borrowed by {{name}}.",
+    "return": {
+      "button": "Return",
+      "buttonLabel": "Return {{name}}",
+      "returned": "“{{name}}” is back and available again.",
+      "returnedBy": "Last returned by {{name}}.",
+      "returnedFor": "Returned by {{returner}} for {{borrower}}.",
+      "notBorrowed": "This item was already returned.",
+      "error": "The item could not be returned. Please try again."
+    }
   }
 }

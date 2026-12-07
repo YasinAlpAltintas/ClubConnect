@@ -127,4 +127,42 @@ test.describe('INC-43/44: Borrow an item with a return date', () => {
     await expect(rows.nth(1).getByTestId('inventory-item-borrower')).toHaveCount(0)
     await expect(rows.nth(1).getByTestId('inventory-borrow-btn')).toBeVisible()
   })
+
+  test('UI: the borrower returns the item; it is Available again for everyone (TC-34-01, TC-34-02)', async ({ page, request }) => {
+    const { admin, member, club, item, auth } = await setUp(request, 'return-ui')
+    await request.post(`/api/clubs/${club.id}/inventory/${item.id}/borrow`, { headers: auth(member.token), data: { expectedReturnDate: day(3) } })
+
+    await openInventory(page, member.email, club.id)
+    const row = page.getByTestId('inventory-item')
+    await expect(row.getByTestId('inventory-item-status')).toHaveAttribute('data-status', 'borrowed')
+    await row.getByTestId('inventory-return-btn').click()
+
+    await expect(row.getByTestId('inventory-item-status')).toHaveAttribute('data-status', 'available')
+    await expect(row.getByTestId('inventory-return-btn')).toHaveCount(0)
+    await expect(row.getByTestId('inventory-borrow-btn')).toBeVisible()
+    await expect(row.getByTestId('inventory-item-last-return')).toBeVisible()
+
+    const list = await (await request.get(`/api/clubs/${club.id}/inventory`, { headers: auth(admin.token) })).json()
+    expect(list[0].status).toBe('available')
+    // Returning again is refused without changes.
+    const again = await request.post(`/api/clubs/${club.id}/inventory/${item.id}/return`, { headers: auth(member.token) })
+    expect(again.status()).toBe(409)
+  })
+
+  test('UI and API: an admin returns an item for a member; other members cannot (TC-34-03)', async ({ page, request }) => {
+    const { admin, member, club, item, auth } = await setUp(request, 'return-admin')
+    const other = await registerAndLogin(request, 'return-admin-other')
+    await request.post('/api/clubs/join', { headers: auth(other.token), data: { code: club.inviteCode } })
+    await request.patch('/api/auth/me', { headers: auth(member.token), data: { displayName: 'Sara Peeters' } })
+    await request.post(`/api/clubs/${club.id}/inventory/${item.id}/borrow`, { headers: auth(member.token), data: { expectedReturnDate: day(3) } })
+
+    const refused = await request.post(`/api/clubs/${club.id}/inventory/${item.id}/return`, { headers: auth(other.token) })
+    expect(refused.status()).toBe(403)
+
+    await openInventory(page, admin.email, club.id)
+    const row = page.getByTestId('inventory-item')
+    await row.getByTestId('inventory-return-btn').click()
+    await expect(row.getByTestId('inventory-item-status')).toHaveAttribute('data-status', 'available')
+    await expect(row.getByTestId('inventory-item-last-return')).toContainText('Sara Peeters')
+  })
 })

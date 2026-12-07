@@ -32,7 +32,8 @@ public class ClubsController(
     AddTaskCommentUseCase? addTaskCommentUseCase = null,
     GetClubInventoryUseCase? getClubInventoryUseCase = null,
     AddInventoryItemUseCase? addInventoryItemUseCase = null,
-    BorrowInventoryItemUseCase? borrowInventoryItemUseCase = null) : ControllerBase
+    BorrowInventoryItemUseCase? borrowInventoryItemUseCase = null,
+    ReturnInventoryItemUseCase? returnInventoryItemUseCase = null) : ControllerBase
 {
     private readonly IJwtTokenService _jwtTokenService =
         jwtTokenService ?? new Infrastructure.Security.JwtTokenService(new ConfigurationBuilder().Build());
@@ -1038,7 +1039,20 @@ public class ClubsController(
         string? Description,
         string Status,
         DateTimeOffset CreatedAtUtc,
-        ItemLoanResponse? CurrentLoan);
+        ItemLoanResponse? CurrentLoan,
+        ItemReturnResponse? LastReturn);
+
+    /// <summary>The last return of an available item: who borrowed it and who pressed Return (INC-34); <c>null</c> when never borrowed.</summary>
+    public sealed record ItemReturnResponse(
+        Guid BorrowerMemberId,
+        string? BorrowerDisplayName,
+        Guid? ReturnedByMemberId,
+        string? ReturnedByDisplayName,
+        DateTimeOffset ReturnedAtUtc);
+
+    /// <summary>Display name of a member, or their e-mail address when they have none yet.</summary>
+    private static string? NameOf(Member? member) =>
+        member is null ? null : string.IsNullOrWhiteSpace(member.DisplayName) ? member.Email : member.DisplayName;
 
     /// <summary>
     /// The open loan of a borrowed item (INC-43, INC-44); <c>null</c> for available items.
@@ -1053,6 +1067,9 @@ public class ClubsController(
     private static InventoryItemResponse MapToInventoryResponse(InventoryItem item)
     {
         var openLoan = item.Loans.FirstOrDefault(l => l.ReturnedAtUtc is null);
+        var lastReturn = openLoan is null
+            ? item.Loans.Where(l => l.ReturnedAtUtc is not null).OrderByDescending(l => l.ReturnedAtUtc).FirstOrDefault()
+            : null;
         return new InventoryItemResponse(
             item.Id,
             item.ClubId,
@@ -1064,11 +1081,17 @@ public class ClubsController(
                 ? null
                 : new ItemLoanResponse(
                     openLoan.BorrowerMemberId,
-                    openLoan.Borrower is null
-                        ? null
-                        : string.IsNullOrWhiteSpace(openLoan.Borrower.DisplayName) ? openLoan.Borrower.Email : openLoan.Borrower.DisplayName,
+                    NameOf(openLoan.Borrower),
                     openLoan.BorrowedAtUtc,
-                    openLoan.ExpectedReturnDate));
+                    openLoan.ExpectedReturnDate),
+            lastReturn is null
+                ? null
+                : new ItemReturnResponse(
+                    lastReturn.BorrowerMemberId,
+                    NameOf(lastReturn.Borrower),
+                    lastReturn.ReturnedByMemberId,
+                    NameOf(lastReturn.ReturnedBy),
+                    lastReturn.ReturnedAtUtc!.Value));
     }
 
     /// <summary>
@@ -1259,6 +1282,64 @@ public class ClubsController(
             BorrowInventoryItemStatus.Conflict => Conflict(new { error = "already_borrowed", detail = outcome.Violation }),
             BorrowInventoryItemStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
             _ => StatusCode(StatusCodes.Status500InternalServerError, new { error = "borrow_failed", detail = outcome.Violation })
+        };
+    }
+
+    /// <summary>
+    /// Returns a borrowed item (INC-34): the borrower, or a Club Admin of the club on their behalf.
+    /// 200 → the item, now available · 401 → unauthenticated · 403 → not a club member, or neither borrower nor admin ·
+    /// 404 → club or item not found · 409 → the item is not borrowed.
+    /// </summary>
+    [HttpPost("{id:guid}/inventory/{itemId:guid}/return")]
+    [ProducesResponseType(typeof(InventoryItemResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ReturnInventoryItem(
+        [FromRoute] Guid id,
+        [FromRoute] Guid itemId,
+        CancellationToken cancellationToken)
+    {
+        var authHeader = Request?.Headers.Authorization.ToString();
+        if (string.IsNullOrWhiteSpace(authHeader) || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        {
+            return Unauthorized(new { error = "unauthorized", detail = "Authorization header is missing or malformed." });
+        }
+
+        var token = authHeader["Bearer ".Length..].Trim();
+        var validation = _jwtTokenService.ValidateToken(token);
+
+        if (validation.Status == JwtValidationStatus.Expired)
+        {
+            return Unauthorized(new { error = "token_expired", detail = "The session has expired. Please log in again." });
+        }
+
+        if (validation.Status != JwtValidationStatus.Valid || validation.MemberId is null)
+        {
+            return Unauthorized(new { error = "invalid_token", detail = "The provided token is invalid." });
+        }
+
+        if (returnInventoryItemUseCase is null)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "service_unavailable", detail = "Inventory service is unavailable." });
+        }
+
+        var outcome = await returnInventoryItemUseCase.ExecuteAsync(new ReturnInventoryItemCommand
+        {
+            ClubId = id,
+            ItemId = itemId,
+            MemberId = validation.MemberId.Value
+        }, cancellationToken).ConfigureAwait(false);
+
+        return outcome.Status switch
+        {
+            ReturnInventoryItemStatus.Success => Ok(MapToInventoryResponse(outcome.Item!)),
+            ReturnInventoryItemStatus.NotFound => NotFound(new { error = "not_found", detail = outcome.Violation }),
+            ReturnInventoryItemStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Violation }),
+            ReturnInventoryItemStatus.Conflict => Conflict(new { error = "not_borrowed", detail = outcome.Violation }),
+            ReturnInventoryItemStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
+            _ => StatusCode(StatusCodes.Status500InternalServerError, new { error = "return_failed", detail = outcome.Violation })
         };
     }
 

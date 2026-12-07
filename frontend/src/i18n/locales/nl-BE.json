@@ -533,6 +533,15 @@
     },
     "borrowedByYou": "Jij hebt dit item.",
     "backBy": "Terug tegen {{date}}",
-    "borrowedBy": "Geleend door {{name}}."
+    "borrowedBy": "Geleend door {{name}}.",
+    "return": {
+      "button": "Terugbrengen",
+      "buttonLabel": "{{name}} terugbrengen",
+      "returned": "“{{name}}” is terug en weer beschikbaar.",
+      "returnedBy": "Laatst teruggebracht door {{name}}.",
+      "returnedFor": "Teruggebracht door {{returner}} voor {{borrower}}.",
+      "notBorrowed": "Dit item was al teruggebracht.",
+      "error": "Het item kon niet teruggebracht worden. Probeer het opnieuw."
+    }
   }
 }

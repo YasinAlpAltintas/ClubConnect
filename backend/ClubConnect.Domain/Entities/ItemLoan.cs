@@ -28,4 +28,10 @@ public class ItemLoan
 
     /// <summary>When the item was returned, in UTC; <c>null</c> while the loan is open.</summary>
     public DateTimeOffset? ReturnedAtUtc { get; set; }
+
+    /// <summary>ID of the member who pressed Return: the borrower, or a Club Admin on their behalf (INC-34).</summary>
+    public Guid? ReturnedByMemberId { get; set; }
+
+    /// <summary>Member who returned the item.</summary>
+    public Member? ReturnedBy { get; set; }
 }

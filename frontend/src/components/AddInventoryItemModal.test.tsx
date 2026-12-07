@@ -13,6 +13,7 @@ const savedItem: InventoryItemDto = {
   status: 'available',
   createdAtUtc: '2026-12-07T10:00:00Z',
   currentLoan: null,
+  lastReturn: null,
 }
 
 function renderModal(addItemFn = vi.fn<AddItem>().mockResolvedValue(savedItem)) {

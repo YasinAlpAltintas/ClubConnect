@@ -244,6 +244,9 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("ReturnedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("ReturnedByMemberId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("BorrowerMemberId");
@@ -252,6 +255,8 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("IX_ItemLoans_ItemId_Open")
                         .HasFilter("\"ReturnedAtUtc\" IS NULL");
+
+                    b.HasIndex("ReturnedByMemberId");
 
                     b.ToTable("ItemLoans", (string)null);
                 });
@@ -450,9 +455,16 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("ClubConnect.Domain.Entities.Member", "ReturnedBy")
+                        .WithMany()
+                        .HasForeignKey("ReturnedByMemberId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Borrower");
 
                     b.Navigation("Item");
+
+                    b.Navigation("ReturnedBy");
                 });
 
             modelBuilder.Entity("ClubConnect.Domain.Entities.Membership", b =>

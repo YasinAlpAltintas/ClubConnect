@@ -16,6 +16,7 @@ const beamer: InventoryItemDto = {
   status: 'available',
   createdAtUtc: '2026-11-01T10:00:00Z',
   currentLoan: null,
+  lastReturn: null,
 }
 
 const borrowed: InventoryItemDto = {
