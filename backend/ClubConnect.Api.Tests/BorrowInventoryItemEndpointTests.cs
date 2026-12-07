@@ -18,7 +18,7 @@ public class BorrowInventoryItemEndpointTests : IClassFixture<ApiTestFixture>
         _fixture = fixture;
     }
 
-    private sealed record TestMember(Guid Id, string Token);
+    private sealed record TestMember(Guid Id, string Token, string Email = "");
 
     private static string Day(int daysFromToday) =>
         DateOnly.FromDateTime(DateTime.UtcNow.AddDays(daysFromToday)).ToString("yyyy-MM-dd");
@@ -31,7 +31,7 @@ public class BorrowInventoryItemEndpointTests : IClassFixture<ApiTestFixture>
         var loginRes = await _fixture.Client.PostAsJsonAsync("/api/auth/login", new { email, password });
         loginRes.EnsureSuccessStatusCode();
         var body = await loginRes.Content.ReadFromJsonAsync<JsonElement>();
-        return new TestMember(Guid.Parse(body.GetProperty("memberId").GetString()!), body.GetProperty("token").GetString()!);
+        return new TestMember(Guid.Parse(body.GetProperty("memberId").GetString()!), body.GetProperty("token").GetString()!, email);
     }
 
     private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string url, string? token, object? body = null)
@@ -151,5 +151,20 @@ public class BorrowInventoryItemEndpointTests : IClassFixture<ApiTestFixture>
         using var res = await BorrowAsync(Guid.NewGuid(), Guid.NewGuid(), null, Day(1));
 
         Assert.Equal(HttpStatusCode.Unauthorized, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task Inventory_ShowsTheBorrowersName_OrTheirEmailWithoutAName_INC42()
+    {
+        var (clubId, itemId, admin, member) = await CreateClubWithItemAsync("borrower-name");
+        (await BorrowAsync(clubId, itemId, member.Token, Day(2))).Dispose();
+
+        var withoutName = (await GetOnlyItemAsync(clubId, admin.Token)).GetProperty("currentLoan");
+        Assert.Equal(member.Email, withoutName.GetProperty("borrowerDisplayName").GetString());
+
+        (await SendAsync(HttpMethod.Patch, "/api/auth/me", member.Token, new { displayName = "Sara Peeters" })).Dispose();
+
+        var withName = (await GetOnlyItemAsync(clubId, admin.Token)).GetProperty("currentLoan");
+        Assert.Equal("Sara Peeters", withName.GetProperty("borrowerDisplayName").GetString());
     }
 }

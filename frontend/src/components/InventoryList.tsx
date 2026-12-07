@@ -85,10 +85,16 @@ export default function InventoryList({
               )}
               {item.currentLoan && (
                 <p data-testid="inventory-item-loan" className="mt-1 text-xs text-aurora-text-secondary">
-                  {item.currentLoan.borrowerMemberId === currentMemberId && (
+                  {item.currentLoan.borrowerMemberId === currentMemberId ? (
                     <span data-testid="inventory-item-yours" className="font-semibold text-aurora-text">
                       {t('inventory.borrowedByYou')}{' '}
                     </span>
+                  ) : (
+                    item.currentLoan.borrowerDisplayName && (
+                      <span data-testid="inventory-item-borrower" className="font-semibold text-aurora-text">
+                        {t('inventory.borrowedBy', { name: item.currentLoan.borrowerDisplayName })}{' '}
+                      </span>
+                    )
                   )}
                   <span data-testid="inventory-item-return-date">
                     {t('inventory.backBy', { date: formatDateOnly(item.currentLoan.expectedReturnDate, i18n.language) })}

@@ -532,6 +532,7 @@
       }
     },
     "borrowedByYou": "You have this item.",
-    "backBy": "Back by {{date}}"
+    "backBy": "Back by {{date}}",
+    "borrowedBy": "Borrowed by {{name}}."
   }
 }
