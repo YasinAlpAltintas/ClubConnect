@@ -2,7 +2,7 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
 import TaskDetailsModal from './TaskDetailsModal'
-import { type ClubTaskDto, type TaskCommentDto } from '../lib/api'
+import { type ClubTaskDto, type TaskCommentDto, type getTaskComments } from '../lib/api'
 
 const task: ClubTaskDto = {
   id: 't-1',
@@ -24,7 +24,9 @@ const comment = (id: string, author: string, body: string, createdAtUtc: string)
   createdAtUtc,
 })
 
-function renderModal(getCommentsFn: ReturnType<typeof vi.fn>, onClose = vi.fn()) {
+type GetComments = typeof getTaskComments
+
+function renderModal(getCommentsFn: GetComments, onClose = vi.fn()) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={client}>
@@ -36,7 +38,7 @@ function renderModal(getCommentsFn: ReturnType<typeof vi.fn>, onClose = vi.fn())
 
 describe('TaskDetailsModal (INC-39)', () => {
   it('shows the task and its comments with author and content, in the order the API returns them (TC-39-01)', async () => {
-    const getCommentsFn = vi.fn().mockResolvedValue([
+    const getCommentsFn = vi.fn<GetComments>().mockResolvedValue([
       comment('1', 'Alex Janssens', 'Who can call the hall?', '2026-12-01T09:00:00Z'),
       comment('2', 'Sara Peeters', 'Booked for Friday.', '2026-12-01T10:00:00Z'),
     ])
@@ -56,14 +58,14 @@ describe('TaskDetailsModal (INC-39)', () => {
   })
 
   it('shows an empty state when there are no comments (TC-39-02)', async () => {
-    renderModal(vi.fn().mockResolvedValue([]))
+    renderModal(vi.fn<GetComments>().mockResolvedValue([]))
 
     expect(await screen.findByTestId('task-comments-empty')).toHaveTextContent('No comments yet.')
   })
 
   it('shows an error and loads again with Try again (TC-39-03)', async () => {
     const getCommentsFn = vi
-      .fn()
+      .fn<GetComments>()
       .mockRejectedValueOnce(new Error('boom'))
       .mockResolvedValueOnce([comment('1', 'Alex Janssens', 'Second try works', '2026-12-01T09:00:00Z')])
     renderModal(getCommentsFn)
@@ -76,7 +78,7 @@ describe('TaskDetailsModal (INC-39)', () => {
   })
 
   it('closes with the Close button and with Escape', async () => {
-    const { onClose } = renderModal(vi.fn().mockResolvedValue([]))
+    const { onClose } = renderModal(vi.fn<GetComments>().mockResolvedValue([]))
 
     fireEvent.click(screen.getByTestId('task-details-close'))
     fireEvent.keyDown(document, { key: 'Escape' })
