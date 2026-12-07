@@ -11,6 +11,7 @@ import KanbanBoard from '../components/KanbanBoard'
 import CreateTaskModal from '../components/CreateTaskModal'
 import TaskDetailsModal from '../components/TaskDetailsModal'
 import MyTasksWidget from '../components/MyTasksWidget'
+import NextEventsWidget from '../components/NextEventsWidget'
 import { Alert, AppHeader, Badge, Button, Card, PageHeader, Spinner } from '../components/ui'
 import InviteCodeCard from '../components/InviteCodeCard'
 import ThemeToggle from '../components/ThemeToggle'
@@ -115,6 +116,8 @@ export default function DashboardPage({
   const [isCreateTaskOpen, setIsCreateTaskOpen] = useState(false)
   // Task opened with its discussion (INC-39).
   const [openTaskId, setOpenTaskId] = useState<string | null>(null)
+  // Month the calendar opens at when an event is picked in the Next events widget (INC-21).
+  const [calendarFocusDate, setCalendarFocusDate] = useState<Date | undefined>(undefined)
   const [taskCreatedNotice, setTaskCreatedNotice] = useState<string | null>(null)
 
   useEffect(() => {
@@ -206,7 +209,8 @@ export default function DashboardPage({
   } = useQuery({
     queryKey: ['clubEvents', targetClubId, member.token],
     queryFn: () => getClubEvents(targetClubId!, undefined, member.token),
-    enabled: !!targetClubId && !!member.token && subView === 'calendar',
+    // The calendar and the Next events widget on the overview (INC-21) use the same list.
+    enabled: !!targetClubId && !!member.token && (subView === 'calendar' || subView === 'overview'),
     retry: false,
   })
 
@@ -552,6 +556,8 @@ export default function DashboardPage({
           />
 
           <ClubCalendarGrid
+            key={calendarFocusDate?.toISOString() ?? 'today'}
+            initialDate={calendarFocusDate}
             events={clubEvents}
             isLoading={isLoadingEvents}
             isError={isEventsError}
@@ -674,7 +680,7 @@ export default function DashboardPage({
             </Card>
           )}
 
-          {/* Personal widgets (INC-20) */}
+          {/* Personal widgets (INC-20, INC-21) */}
           {currentClub && (
             <section aria-label={t('widgets.title')} className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-2">
               <MyTasksWidget
@@ -685,6 +691,20 @@ export default function DashboardPage({
                 onRetry={() => void refetchTasks()}
                 onOpenTask={setOpenTaskId}
                 onOpenBoard={() => navigateToSubView('tasks')}
+              />
+              <NextEventsWidget
+                events={clubEvents}
+                isLoading={isLoadingEvents}
+                isError={isEventsError}
+                onRetry={() => void refetchEvents()}
+                onOpenEvent={(event) => {
+                  setCalendarFocusDate(new Date(event.startTimeUtc))
+                  navigateToSubView('calendar')
+                }}
+                onOpenCalendar={() => {
+                  setCalendarFocusDate(undefined)
+                  navigateToSubView('calendar')
+                }}
               />
             </section>
           )}
@@ -706,8 +726,14 @@ export default function DashboardPage({
                 icon="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"
                 title={t('dashboard.modules.calendarTitle')}
                 description={t('dashboard.modules.calendarDesc')}
-                badge={t('dashboard.modules.comingSoon')}
-                action={{ label: t('calendar.openCalendar'), testId: 'dashboard-calendar-btn', onClick: () => navigateToSubView('calendar') }}
+                action={{
+                  label: t('calendar.openCalendar'),
+                  testId: 'dashboard-calendar-btn',
+                  onClick: () => {
+                    setCalendarFocusDate(undefined)
+                    navigateToSubView('calendar')
+                  },
+                }}
               />
               <ModuleCard
                 accent="secondary"

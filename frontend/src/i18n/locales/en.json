@@ -467,6 +467,13 @@
       "error": "Your tasks could not be loaded.",
       "empty": "No open tasks for you. Nice!",
       "openBoard": "Open task board"
+    },
+    "nextEvents": {
+      "title": "Next events",
+      "loading": "Loading events…",
+      "error": "The events could not be loaded.",
+      "empty": "No upcoming events.",
+      "openCalendar": "Open calendar"
     }
   }
 }
