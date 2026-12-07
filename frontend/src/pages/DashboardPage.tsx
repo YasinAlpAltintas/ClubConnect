@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { type AuthenticatedMember } from './LobbyPage'
-import { type ClubDto, getMemberClubs, getClubDetails, getClubMembers, updateMemberRole, removeClubMember, getClubEvents, getClubTasks, assignClubTask, updateClubTaskStatus } from '../lib/api'
+import { type ClubDto, getMemberClubs, getClubDetails, getClubMembers, updateMemberRole, removeClubMember, getClubEvents, getClubTasks, assignClubTask, updateClubTaskStatus, getClubInventory } from '../lib/api'
 import { useActiveClub } from '../lib/useActiveClub'
 import ClubSwitcherDropdown from '../components/ClubSwitcherDropdown'
 import ClubMembersTable from '../components/ClubMembersTable'
@@ -12,12 +12,13 @@ import CreateTaskModal from '../components/CreateTaskModal'
 import TaskDetailsModal from '../components/TaskDetailsModal'
 import MyTasksWidget from '../components/MyTasksWidget'
 import NextEventsWidget from '../components/NextEventsWidget'
+import InventoryList from '../components/InventoryList'
 import { Alert, AppHeader, Badge, Button, Card, PageHeader, Spinner } from '../components/ui'
 import InviteCodeCard from '../components/InviteCodeCard'
 import ThemeToggle from '../components/ThemeToggle'
 import LanguageToggle from '../components/LanguageToggle'
 
-type DashboardSubView = 'overview' | 'members' | 'calendar' | 'tasks'
+type DashboardSubView = 'overview' | 'members' | 'calendar' | 'tasks' | 'inventory'
 
 const MODULE_ACCENTS = {
   primary: 'bg-aurora-primary/10 text-aurora-primary ring-aurora-primary/20',
@@ -101,6 +102,9 @@ export default function DashboardPage({
       }
       if (window.location.hash.includes('/tasks')) {
         return 'tasks'
+      }
+      if (window.location.hash.includes('/inventory')) {
+        return 'inventory'
       }
     }
     return 'overview'
@@ -237,6 +241,25 @@ export default function DashboardPage({
     enabled: !!targetClubId && !!member.token && (subView === 'tasks' || subView === 'overview'),
     retry: false,
   })
+  const {
+    data: inventoryItems = [],
+    isLoading: isLoadingInventory,
+    isError: isInventoryError,
+    error: inventoryError,
+    refetch: refetchInventory,
+  } = useQuery({
+    queryKey: ['clubInventory', targetClubId, member.token],
+    queryFn: () => getClubInventory(targetClubId!, member.token),
+    enabled: !!targetClubId && !!member.token && subView === 'inventory',
+    retry: false,
+  })
+
+  useEffect(() => {
+    if (inventoryError && (inventoryError as { status?: number }).status === 401) {
+      onSessionExpired?.()
+    }
+  }, [inventoryError, onSessionExpired])
+
   // Always show the saved version of the opened task, so a status change on the board shows in the dialog too.
   const openTask = openTaskId ? clubTasks.find((task) => task.id === openTaskId) : undefined
 
@@ -425,7 +448,8 @@ export default function DashboardPage({
     )
   }
 
-  const subViewTitleKey = subView === 'members' ? 'members' : subView === 'calendar' ? 'calendar' : 'tasks'
+  const subViewTitleKey =
+    subView === 'members' ? 'members' : subView === 'calendar' ? 'calendar' : subView === 'inventory' ? 'inventory' : 'tasks'
 
   return (
     <main className="flex min-h-screen flex-col bg-aurora-bg text-aurora-text" data-testid="club-dashboard-page">
@@ -569,6 +593,21 @@ export default function DashboardPage({
             isAdmin={currentClub?.role === 'Club Admin'}
             onEventCreated={() => void refetchEvents()}
             onEventUpdated={() => void refetchEvents()}
+          />
+        </div>
+      ) : subView === 'inventory' ? (
+        <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6" data-testid="inventory-page">
+          <PageHeader
+            back={{ label: t('inventory.backToDashboard'), onClick: () => navigateToSubView('overview'), testId: 'inventory-back-to-dashboard-link' }}
+            title={t('inventory.title')}
+            titleTestId="inventory-page-heading"
+            subtitle={currentClub && t('inventory.subtitle', { clubName: currentClub.name })}
+          />
+          <InventoryList
+            items={inventoryItems}
+            isLoading={isLoadingInventory}
+            isError={isInventoryError}
+            onRetry={() => void refetchInventory()}
           />
         </div>
       ) : subView === 'tasks' ? (
@@ -747,7 +786,7 @@ export default function DashboardPage({
                 icon="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0l-3-3m3 3l3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"
                 title={t('dashboard.modules.logisticsTitle')}
                 description={t('dashboard.modules.logisticsDesc')}
-                badge={t('dashboard.modules.comingSoon')}
+                action={{ label: t('inventory.open'), testId: 'dashboard-inventory-btn', onClick: () => navigateToSubView('inventory') }}
               />
             </div>
           </section>

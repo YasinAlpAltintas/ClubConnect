@@ -194,6 +194,68 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
                     b.ToTable("ClubTasks", (string)null);
                 });
 
+            modelBuilder.Entity("ClubConnect.Domain.Entities.InventoryItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ClubId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClubId")
+                        .HasDatabaseName("IX_InventoryItems_ClubId");
+
+                    b.ToTable("InventoryItems", (string)null);
+                });
+
+            modelBuilder.Entity("ClubConnect.Domain.Entities.ItemLoan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("BorrowedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("BorrowerMemberId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("ExpectedReturnDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("ItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ReturnedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BorrowerMemberId");
+
+                    b.HasIndex("ItemId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_ItemLoans_ItemId_Open")
+                        .HasFilter("\"ReturnedAtUtc\" IS NULL");
+
+                    b.ToTable("ItemLoans", (string)null);
+                });
+
             modelBuilder.Entity("ClubConnect.Domain.Entities.Member", b =>
                 {
                     b.Property<Guid>("Id")
@@ -363,6 +425,36 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
                     b.Navigation("CreatedByMember");
                 });
 
+            modelBuilder.Entity("ClubConnect.Domain.Entities.InventoryItem", b =>
+                {
+                    b.HasOne("ClubConnect.Domain.Entities.Club", "Club")
+                        .WithMany("InventoryItems")
+                        .HasForeignKey("ClubId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Club");
+                });
+
+            modelBuilder.Entity("ClubConnect.Domain.Entities.ItemLoan", b =>
+                {
+                    b.HasOne("ClubConnect.Domain.Entities.Member", "Borrower")
+                        .WithMany()
+                        .HasForeignKey("BorrowerMemberId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ClubConnect.Domain.Entities.InventoryItem", "Item")
+                        .WithMany("Loans")
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Borrower");
+
+                    b.Navigation("Item");
+                });
+
             modelBuilder.Entity("ClubConnect.Domain.Entities.Membership", b =>
                 {
                     b.HasOne("ClubConnect.Domain.Entities.Club", "Club")
@@ -405,6 +497,8 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
                 {
                     b.Navigation("Events");
 
+                    b.Navigation("InventoryItems");
+
                     b.Navigation("Invites");
 
                     b.Navigation("Memberships");
@@ -420,6 +514,11 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ClubConnect.Domain.Entities.ClubTask", b =>
                 {
                     b.Navigation("Comments");
+                });
+
+            modelBuilder.Entity("ClubConnect.Domain.Entities.InventoryItem", b =>
+                {
+                    b.Navigation("Loans");
                 });
 
             modelBuilder.Entity("ClubConnect.Domain.Entities.Member", b =>

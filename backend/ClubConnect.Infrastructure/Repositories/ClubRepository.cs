@@ -514,6 +514,22 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
         return comment;
     }
 
+    public async Task<IReadOnlyList<InventoryItem>> GetInventoryForClubAsync(
+        Guid clubId,
+        CancellationToken cancellationToken)
+    {
+        // Only the open loan is loaded: it decides the status and the current borrower.
+        return await context.InventoryItems
+            .AsNoTracking()
+            .Where(i => i.ClubId == clubId)
+            .Include(i => i.Loans.Where(l => l.ReturnedAtUtc == null))
+                .ThenInclude(l => l.Borrower)
+            .OrderBy(i => i.Name)
+            .ThenBy(i => i.CreatedAtUtc)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
     public async Task<ClubTask?> GetTaskByIdAsync(
         Guid clubId,
         Guid taskId,

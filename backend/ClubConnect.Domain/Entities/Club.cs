@@ -28,4 +28,7 @@ public class Club
 
     /// <summary>Kanban tasks belonging to this club (INC-27).</summary>
     public ICollection<ClubTask> Tasks { get; set; } = new List<ClubTask>();
+
+    /// <summary>Equipment of the club (INC-41).</summary>
+    public ICollection<InventoryItem> InventoryItems { get; set; } = new List<InventoryItem>();
 }

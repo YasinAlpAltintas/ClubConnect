@@ -475,5 +475,22 @@
       "empty": "No upcoming events.",
       "openCalendar": "Open calendar"
     }
+  },
+  "inventory": {
+    "title": "Inventory",
+    "subtitle": "Equipment of {{clubName}} and whether it is available.",
+    "backToDashboard": "Back to Dashboard",
+    "open": "Open inventory",
+    "loading": "Loading the inventory…",
+    "error": "The inventory could not be loaded.",
+    "retry": "Try again",
+    "emptyTitle": "No items yet",
+    "emptyText": "Equipment the club adds, like a beamer or the keys, will show up here.",
+    "listTitle": "All items",
+    "availableCount": "{{available}} of {{total}} available",
+    "status": {
+      "available": "Available",
+      "borrowed": "Borrowed"
+    }
   }
 }

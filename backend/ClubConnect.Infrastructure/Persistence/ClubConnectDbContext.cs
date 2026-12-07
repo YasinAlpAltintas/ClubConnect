@@ -30,6 +30,10 @@ public class ClubConnectDbContext : DbContext
 
     public DbSet<TaskComment> TaskComments => Set<TaskComment>();
 
+    public DbSet<InventoryItem> InventoryItems => Set<InventoryItem>();
+
+    public DbSet<ItemLoan> ItemLoans => Set<ItemLoan>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // The Application layer canonicalizes e-mail (lower-cased, trimmed)
@@ -265,6 +269,61 @@ public class ClubConnectDbContext : DbContext
 
             entity.HasIndex(c => new { c.TaskId, c.CreatedAtUtc })
                 .HasDatabaseName("IX_TaskComments_TaskId_CreatedAtUtc");
+        });
+
+        modelBuilder.Entity<InventoryItem>(entity =>
+        {
+            entity.ToTable("InventoryItems");
+
+            entity.HasKey(i => i.Id);
+
+            entity.Property(i => i.Name)
+                .IsRequired()
+                .HasMaxLength(InventoryItem.MaxNameLength);
+
+            entity.Property(i => i.Description)
+                .HasMaxLength(InventoryItem.MaxDescriptionLength);
+
+            entity.Property(i => i.CreatedAtUtc)
+                .IsRequired();
+
+            entity.HasOne(i => i.Club)
+                .WithMany(c => c.InventoryItems)
+                .HasForeignKey(i => i.ClubId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(i => i.ClubId)
+                .HasDatabaseName("IX_InventoryItems_ClubId");
+        });
+
+        modelBuilder.Entity<ItemLoan>(entity =>
+        {
+            entity.ToTable("ItemLoans");
+
+            entity.HasKey(l => l.Id);
+
+            entity.Property(l => l.BorrowedAtUtc)
+                .IsRequired();
+
+            entity.Property(l => l.ExpectedReturnDate)
+                .IsRequired();
+
+            // Deleting an item deletes its borrowing history.
+            entity.HasOne(l => l.Item)
+                .WithMany(i => i.Loans)
+                .HasForeignKey(l => l.ItemId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(l => l.Borrower)
+                .WithMany()
+                .HasForeignKey(l => l.BorrowerMemberId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // At most one open loan per item: the database refuses a second borrower at the same time.
+            entity.HasIndex(l => l.ItemId)
+                .IsUnique()
+                .HasFilter("\"ReturnedAtUtc\" IS NULL")
+                .HasDatabaseName("IX_ItemLoans_ItemId_Open");
         });
     }
 }
