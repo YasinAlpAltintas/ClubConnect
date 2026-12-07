@@ -458,5 +458,15 @@
     "footer": {
       "rights": "© {{year}} ClubConnect"
     }
+  },
+  "widgets": {
+    "title": "Your overview",
+    "myTasks": {
+      "title": "My tasks",
+      "loading": "Loading your tasks…",
+      "error": "Your tasks could not be loaded.",
+      "empty": "No open tasks for you. Nice!",
+      "openBoard": "Open task board"
+    }
   }
 }
