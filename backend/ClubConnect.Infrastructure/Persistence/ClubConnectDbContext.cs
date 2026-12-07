@@ -284,6 +284,13 @@ public class ClubConnectDbContext : DbContext
             entity.Property(i => i.Description)
                 .HasMaxLength(InventoryItem.MaxDescriptionLength);
 
+            entity.Property(i => i.Category)
+                .IsRequired()
+                .HasMaxLength(30);
+
+            entity.Property(i => i.Location)
+                .HasMaxLength(InventoryItem.MaxLocationLength);
+
             entity.Property(i => i.CreatedAtUtc)
                 .IsRequired();
 

@@ -27,14 +27,14 @@ public class BorrowInventoryItemUseCaseTests
     private BorrowInventoryItemCommand Command(DateOnly? returnDate) =>
         new() { ClubId = _clubId, ItemId = _itemId, BorrowerMemberId = _memberId, ExpectedReturnDate = returnDate };
 
-    private void Setup(bool clubExists = true, bool isMember = true, bool itemExists = true, bool alreadyBorrowed = false, bool saveConflicts = false)
+    private void Setup(bool clubExists = true, bool isMember = true, bool itemExists = true, bool alreadyBorrowed = false, bool saveConflicts = false, bool canBeBorrowed = true, int maxLoanDays = 14)
     {
         _clubRepoMock.Setup(r => r.GetByIdAsync(_clubId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(clubExists ? new Club { Id = _clubId, Name = "Robotics" } : null);
         _clubRepoMock.Setup(r => r.GetClubMemberAsync(_clubId, _memberId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(isMember ? new ClubMemberDetail(_memberId, "Tom", "tom@example.com", "Club Member", DateTimeOffset.UtcNow) : null);
 
-        var item = new InventoryItem { Id = _itemId, ClubId = _clubId, Name = "Beamer" };
+        var item = new InventoryItem { Id = _itemId, ClubId = _clubId, Name = "Beamer", CanBeBorrowed = canBeBorrowed, MaxLoanDays = maxLoanDays };
         if (alreadyBorrowed)
         {
             item.Loans.Add(new ItemLoan { ItemId = _itemId, BorrowerMemberId = Guid.NewGuid(), ExpectedReturnDate = new DateOnly(2026, 12, 10) });
@@ -154,5 +154,30 @@ public class BorrowInventoryItemUseCaseTests
     public void EarliestReturnDate_IsTodayInTheEarliestTimeZone()
     {
         Assert.Equal(new DateOnly(2026, 12, 6), CreateUseCase().EarliestReturnDate());
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ItemThatStaysAtTheClub_IsRefused_INC92()
+    {
+        Setup(canBeBorrowed: false);
+
+        var outcome = await CreateUseCase().ExecuteAsync(Command(new DateOnly(2026, 12, 10)));
+
+        Assert.Equal(BorrowInventoryItemStatus.InvalidInput, outcome.Status);
+        Assert.Equal("This item stays at the club and cannot be borrowed.", outcome.Violation);
+        _clubRepoMock.Verify(r => r.BorrowItemAsync(It.IsAny<ItemLoan>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ReturnDateUpToTheLongestLoan_IsAllowed_ButLaterIsRefused_INC92()
+    {
+        // Now is 7 Dec 10:00 UTC, so the latest "today" (UTC+14) is 8 Dec; a 7-day item may go until 15 Dec.
+        Setup(maxLoanDays: 7);
+        Assert.Equal(BorrowInventoryItemStatus.Success, (await CreateUseCase().ExecuteAsync(Command(new DateOnly(2026, 12, 15)))).Status);
+
+        Setup(maxLoanDays: 7);
+        var tooLate = await CreateUseCase().ExecuteAsync(Command(new DateOnly(2026, 12, 16)));
+        Assert.Equal(BorrowInventoryItemStatus.InvalidInput, tooLate.Status);
+        Assert.Equal("This item can be borrowed for at most 7 days.", tooLate.Violation);
     }
 }

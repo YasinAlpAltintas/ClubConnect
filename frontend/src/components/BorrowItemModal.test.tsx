@@ -13,6 +13,10 @@ const beamer: InventoryItemDto = {
   clubId: 'club-a',
   name: 'Beamer',
   description: null,
+  category: 'audio_video',
+  location: null,
+  canBeBorrowed: true,
+  maxLoanDays: 14,
   status: 'available',
   createdAtUtc: '2026-11-01T10:00:00Z',
   currentLoan: null,
@@ -25,14 +29,14 @@ const borrowed: InventoryItemDto = {
   currentLoan: { borrowerMemberId: 'me', borrowerDisplayName: 'Me', borrowedAtUtc: '2026-12-07T10:00:00Z', expectedReturnDate: '2026-12-14' },
 }
 
-function renderModal(borrowFn = vi.fn<Borrow>().mockResolvedValue(borrowed)) {
+function renderModal(borrowFn = vi.fn<Borrow>().mockResolvedValue(borrowed), item: InventoryItemDto = beamer) {
   const onBorrowed = vi.fn()
   const onConflict = vi.fn()
   const onClose = vi.fn()
   render(
     <BorrowItemModal
       clubId="club-a"
-      item={beamer}
+      item={item}
       token="tok"
       now={now}
       onClose={onClose}
@@ -113,5 +117,23 @@ describe('BorrowItemModal (INC-43, INC-44)', () => {
     expect(await screen.findByTestId('borrow-item-error')).toHaveTextContent('Server error')
     expect(screen.getByTestId('borrow-return-date-input')).toHaveValue('2026-12-20')
     expect(onBorrowed).not.toHaveBeenCalled()
+  })
+
+  it('limits the return date to the longest loan of the item (TC-92-03)', () => {
+    const { borrowFn } = renderModal(undefined, { ...beamer, maxLoanDays: 7 })
+
+    const input = screen.getByTestId('borrow-return-date-input')
+    expect(input).toHaveAttribute('max', '2026-12-14')
+    fireEvent.change(input, { target: { value: '2026-12-15' } })
+    fireEvent.click(screen.getByTestId('borrow-item-submit-btn'))
+
+    expect(screen.getByTestId('borrow-item-error')).toHaveTextContent('This item can be borrowed for at most 7 days.')
+    expect(borrowFn).not.toHaveBeenCalled()
+  })
+
+  it('keeps the default return date within the longest loan', () => {
+    renderModal(undefined, { ...beamer, maxLoanDays: 7 })
+
+    expect(screen.getByTestId('borrow-return-date-input')).toHaveValue('2026-12-14')
   })
 })

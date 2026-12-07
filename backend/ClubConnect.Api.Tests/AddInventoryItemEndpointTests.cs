@@ -58,7 +58,7 @@ public class AddInventoryItemEndpointTests : IClassFixture<ApiTestFixture>
         using var res = await SendAsync(HttpMethod.Post, $"/api/clubs/{clubId}/inventory", admin, new { name = "  Beamer ", description = "Epson" });
 
         Assert.Equal(HttpStatusCode.Created, res.StatusCode);
-        var created = await res.Content.ReadFromJsonAsync<JsonElement>();
+        var created = Assert.Single((await res.Content.ReadFromJsonAsync<JsonElement>()).EnumerateArray());
         Assert.Equal("Beamer", created.GetProperty("name").GetString());
         Assert.Equal("available", created.GetProperty("status").GetString());
 
@@ -125,5 +125,46 @@ public class AddInventoryItemEndpointTests : IClassFixture<ApiTestFixture>
         using var res = await SendAsync(HttpMethod.Post, $"/api/clubs/{Guid.NewGuid()}/inventory", admin, new { name = "Beamer" });
 
         Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task AddItem_WithDetailsAndQuantity_ListsNumberedItemsWithTheirRules_INC92()
+    {
+        var admin = await RegisterAndLoginAsync("add-item-details");
+        var (clubId, _) = await CreateClubAsync(admin);
+
+        using var res = await SendAsync(HttpMethod.Post, $"/api/clubs/{clubId}/inventory", admin, new
+        {
+            name = "Walkie-talkie",
+            category = "audio_video",
+            location = "Lab 2",
+            canBeBorrowed = true,
+            maxLoanDays = 7,
+            quantity = 3
+        });
+
+        Assert.Equal(HttpStatusCode.Created, res.StatusCode);
+        var items = await GetInventoryAsync(clubId, admin);
+        Assert.Equal(new[] { "Walkie-talkie 1", "Walkie-talkie 2", "Walkie-talkie 3" }, items.Select(i => i.GetProperty("name").GetString()));
+        Assert.All(items, i =>
+        {
+            Assert.Equal("audio_video", i.GetProperty("category").GetString());
+            Assert.Equal("Lab 2", i.GetProperty("location").GetString());
+            Assert.True(i.GetProperty("canBeBorrowed").GetBoolean());
+            Assert.Equal(7, i.GetProperty("maxLoanDays").GetInt32());
+            Assert.Equal("available", i.GetProperty("status").GetString());
+        });
+    }
+
+    [Fact]
+    public async Task AddItem_WithUnknownCategory_Returns400_AndNothingIsSaved_INC92()
+    {
+        var admin = await RegisterAndLoginAsync("add-item-category");
+        var (clubId, _) = await CreateClubAsync(admin);
+
+        using var res = await SendAsync(HttpMethod.Post, $"/api/clubs/{clubId}/inventory", admin, new { name = "Drill", category = "weapons" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        Assert.Empty(await GetInventoryAsync(clubId, admin));
     }
 }

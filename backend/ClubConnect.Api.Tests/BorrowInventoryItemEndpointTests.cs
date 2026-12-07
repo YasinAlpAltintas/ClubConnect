@@ -52,7 +52,7 @@ public class BorrowInventoryItemEndpointTests : IClassFixture<ApiTestFixture>
         var clubId = Guid.Parse(club.GetProperty("id").GetString()!);
         (await SendAsync(HttpMethod.Post, "/api/clubs/join", member.Token, new { code = club.GetProperty("inviteCode").GetString() })).Dispose();
         using var itemRes = await SendAsync(HttpMethod.Post, $"/api/clubs/{clubId}/inventory", admin.Token, new { name = "Beamer" });
-        var item = await itemRes.Content.ReadFromJsonAsync<JsonElement>();
+        var item = (await itemRes.Content.ReadFromJsonAsync<JsonElement>())[0];
         return (clubId, Guid.Parse(item.GetProperty("id").GetString()!), admin, member);
     }
 
@@ -166,5 +166,25 @@ public class BorrowInventoryItemEndpointTests : IClassFixture<ApiTestFixture>
 
         var withName = (await GetOnlyItemAsync(clubId, admin.Token)).GetProperty("currentLoan");
         Assert.Equal("Sara Peeters", withName.GetProperty("borrowerDisplayName").GetString());
+    }
+
+    [Fact]
+    public async Task Borrow_RespectsTheItemsLoanRules_INC92()
+    {
+        var (clubId, _, admin, member) = await CreateClubWithItemAsync("borrow-rules");
+        using var weekRes = await SendAsync(HttpMethod.Post, $"/api/clubs/{clubId}/inventory", admin.Token, new { name = "Drill", maxLoanDays = 7 });
+        var weekItem = Guid.Parse((await weekRes.Content.ReadFromJsonAsync<JsonElement>())[0].GetProperty("id").GetString()!);
+        using var staysRes = await SendAsync(HttpMethod.Post, $"/api/clubs/{clubId}/inventory", admin.Token, new { name = "Piano", canBeBorrowed = false });
+        var staysItem = Guid.Parse((await staysRes.Content.ReadFromJsonAsync<JsonElement>())[0].GetProperty("id").GetString()!);
+
+        using var tooLong = await BorrowAsync(clubId, weekItem, member.Token, Day(9));
+        using var stays = await BorrowAsync(clubId, staysItem, member.Token, Day(1));
+        using var ok = await BorrowAsync(clubId, weekItem, member.Token, Day(7));
+
+        Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
+        Assert.Contains("at most 7 days", await tooLong.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.BadRequest, stays.StatusCode);
+        Assert.Contains("stays at the club", await stays.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
     }
 }

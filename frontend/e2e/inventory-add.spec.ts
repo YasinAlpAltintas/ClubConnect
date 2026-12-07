@@ -80,4 +80,62 @@ test.describe('INC-32: Add an inventory item', () => {
     await expect(page.getByTestId('inventory-item-name')).toHaveText(['Walkie-talkie'])
     await expect(page.getByTestId('add-item-btn')).toHaveCount(0)
   })
+
+  test('UI and API: an admin adds numbered items with loan rules and an item that stays at the club (TC-92-01..05)', async ({
+    page,
+    request,
+  }) => {
+    const admin = await registerAndLogin(request, 'inventory-rules-admin')
+    const member = await registerAndLogin(request, 'inventory-rules-member')
+    const auth = (token: string) => ({ Authorization: `Bearer ${token}` })
+    const club = await (await request.post('/api/clubs', { headers: auth(admin.token), data: { name: 'Gear Club' } })).json()
+    await request.post('/api/clubs/join', { headers: auth(member.token), data: { code: club.inviteCode } })
+
+    await openInventory(page, admin.email, club.id)
+    await expect(page.getByTestId('inventory-members-hint')).toHaveCount(0)
+
+    await page.getByTestId('add-item-btn').click()
+    await page.getByTestId('add-item-name-input').fill('Walkie-talkie')
+    await page.getByTestId('add-item-category-select').selectOption('audio_video')
+    await page.getByTestId('add-item-location-input').fill('Lab 2')
+    await page.getByTestId('add-item-max-loan-select').selectOption('7')
+    await page.getByTestId('add-item-quantity-input').fill('3')
+    await page.getByTestId('add-item-submit-btn').click()
+    await expect(page.getByTestId('item-added-notice')).toContainText(/3 items|3 items toegevoegd/)
+
+    await page.getByTestId('add-item-btn').click()
+    await page.getByTestId('add-item-name-input').fill('Piano')
+    await page.getByTestId('add-item-lend-no').check()
+    await page.getByTestId('add-item-submit-btn').click()
+
+    await expect(page.getByTestId('inventory-item-name')).toHaveText(['Piano', 'Walkie-talkie 1', 'Walkie-talkie 2', 'Walkie-talkie 3'])
+    const rows = page.getByTestId('inventory-item')
+    await expect(rows.nth(0).getByTestId('inventory-item-stays')).toBeVisible()
+    await expect(rows.nth(1).getByTestId('inventory-item-details')).toContainText('Lab 2')
+
+    // A member sees the hint, no Borrow on the piano, and gets refused past the longest loan.
+    const list = await (await request.get(`/api/clubs/${club.id}/inventory`, { headers: auth(member.token) })).json()
+    const piano = list.find((i: { name: string }) => i.name === 'Piano')
+    const walkie = list.find((i: { name: string }) => i.name === 'Walkie-talkie 1')
+    expect(piano.canBeBorrowed).toBe(false)
+    expect(walkie.maxLoanDays).toBe(7)
+    const later = new Date()
+    later.setDate(later.getDate() + 10)
+    const tooLong = await request.post(`/api/clubs/${club.id}/inventory/${walkie.id}/borrow`, {
+      headers: auth(member.token),
+      data: { expectedReturnDate: later.toISOString().slice(0, 10) },
+    })
+    expect(tooLong.status()).toBe(400)
+    const stays = await request.post(`/api/clubs/${club.id}/inventory/${piano.id}/borrow`, {
+      headers: auth(member.token),
+      data: { expectedReturnDate: new Date().toISOString().slice(0, 10) },
+    })
+    expect(stays.status()).toBe(400)
+
+    await page.getByTestId('dashboard-logout-btn').click()
+    await openInventory(page, member.email, club.id)
+    await expect(page.getByTestId('inventory-members-hint')).toBeVisible()
+    await expect(page.getByTestId('inventory-item').nth(0).getByTestId('inventory-borrow-btn')).toHaveCount(0)
+    await expect(page.getByTestId('inventory-item').nth(1).getByTestId('inventory-borrow-btn')).toBeVisible()
+  })
 })

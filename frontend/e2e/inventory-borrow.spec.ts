@@ -25,7 +25,8 @@ test.describe('INC-43/44: Borrow an item with a return date', () => {
     const auth = (token: string) => ({ Authorization: `Bearer ${token}` })
     const club = await (await request.post('/api/clubs', { headers: auth(admin.token), data: { name: 'Gear Club' } })).json()
     await request.post('/api/clubs/join', { headers: auth(member.token), data: { code: club.inviteCode } })
-    const item = await (
+    // Adding returns the added items (INC-92).
+    const [item] = await (
       await request.post(`/api/clubs/${club.id}/inventory`, { headers: auth(admin.token), data: { name: 'Beamer' } })
     ).json()
     return { admin, member, club, item, auth }

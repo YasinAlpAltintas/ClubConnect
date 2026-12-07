@@ -537,12 +537,26 @@ export interface InventoryLoanDto {
   expectedReturnDate: string
 }
 
+/** Item categories (INC-92). */
+export const INVENTORY_CATEGORIES = ['audio_video', 'books', 'keys', 'tools', 'kits', 'kitchen', 'furniture', 'supplies', 'other'] as const
+export type InventoryCategory = (typeof INVENTORY_CATEGORIES)[number]
+
+/** Longest-loan choices in days: 1 week, 2 weeks, 1 month, 2 months (INC-92). */
+export const MAX_LOAN_DAY_OPTIONS = [7, 14, 30, 60] as const
+
 /** An item in a club's inventory (INC-41). */
 export interface InventoryItemDto {
   id: string
   clubId: string
   name: string
   description: string | null
+  category: InventoryCategory
+  /** Where the item is kept (INC-92). */
+  location: string | null
+  /** False when the item stays at the club (INC-92). */
+  canBeBorrowed: boolean
+  /** The longest a member may borrow it, in days (INC-92). */
+  maxLoanDays: number
   status: InventoryItemStatus
   createdAtUtc: string
   /** Set while the item is borrowed, otherwise null. */
@@ -653,19 +667,25 @@ export async function getClubInventory(
   return (await res.json()) as InventoryItemDto[]
 }
 
-/** Body for adding an inventory item (INC-32). */
+/** Body for adding inventory items (INC-32, INC-92). */
 export interface AddInventoryItemPayload {
   name: string
   description?: string
+  category?: InventoryCategory
+  location?: string
+  canBeBorrowed?: boolean
+  maxLoanDays?: number
+  /** More than one adds numbered items, e.g. "Walkie-talkie 1, 2, 3". */
+  quantity?: number
 }
 
-/** Adds an item to the club's inventory (INC-32). Club Admins only; the new item is Available. */
+/** Adds items to the club's inventory (INC-32, INC-92). Club Admins only; new items are Available. Returns the added items. */
 export async function addInventoryItem(
   clubId: string,
   payload: AddInventoryItemPayload,
   token?: string,
   fetchFn: typeof fetch = fetch,
-): Promise<InventoryItemDto> {
+): Promise<InventoryItemDto[]> {
   const res = await fetchFn(`/api/clubs/${clubId}/inventory`, {
     method: 'POST',
     headers: {
@@ -688,7 +708,7 @@ export async function addInventoryItem(
     throw error
   }
 
-  return (await res.json()) as InventoryItemDto
+  return (await res.json()) as InventoryItemDto[]
 }
 
 export interface CreateClubTaskPayload {

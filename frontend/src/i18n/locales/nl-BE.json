@@ -501,7 +501,16 @@
         "name": "Naam",
         "namePlaceholder": "bv. Beamer",
         "description": "Beschrijving",
-        "descriptionPlaceholder": "Optionele details, zoals het merk of waar het ligt"
+        "descriptionPlaceholder": "Optionele details, zoals het merk of waar het ligt",
+        "category": "Categorie",
+        "location": "Waar ligt het?",
+        "locationPlaceholder": "bv. kast in labo 2",
+        "canBeBorrowed": "Mogen leden het lenen?",
+        "lendYes": "Ja, leden mogen het lenen",
+        "lendNo": "Nee, het blijft in de club",
+        "maxLoan": "Langste uitlening",
+        "quantity": "Hoeveel?",
+        "quantityHint": "Elk exemplaar krijgt een eigen rij en status."
       },
       "cancel": "Annuleren",
       "submit": "Item toevoegen",
@@ -511,8 +520,10 @@
         "nameRequired": "De naam van het item is verplicht.",
         "nameTooLong": "De naam mag niet langer zijn dan {{max}} tekens.",
         "descriptionTooLong": "De beschrijving mag niet langer zijn dan {{max}} tekens.",
-        "generic": "Het item kon niet opgeslagen worden. Probeer het opnieuw."
-      }
+        "generic": "Het item kon niet opgeslagen worden. Probeer het opnieuw.",
+        "quantity": "Voeg 1 tot {{max}} items tegelijk toe."
+      },
+      "addedMany": "{{count}} items toegevoegd."
     },
     "borrow": {
       "button": "Lenen",
@@ -528,8 +539,10 @@
         "dateRequired": "Kies een terugbrengdatum.",
         "datePast": "De terugbrengdatum kan niet in het verleden liggen.",
         "alreadyBorrowed": "Iemand anders heeft dit item net geleend.",
-        "generic": "Het item kon niet geleend worden. Probeer het opnieuw."
-      }
+        "generic": "Het item kon niet geleend worden. Probeer het opnieuw.",
+        "tooLong": "Dit item mag maximaal {{days}} dagen geleend worden."
+      },
+      "maxHint": "Je mag het tot {{days}} dagen houden."
     },
     "borrowedByYou": "Jij hebt dit item.",
     "backBy": "Terug tegen {{date}}",
@@ -542,6 +555,29 @@
       "returnedFor": "Teruggebracht door {{returner}} voor {{borrower}}.",
       "notBorrowed": "Dit item was al teruggebracht.",
       "error": "Het item kon niet teruggebracht worden. Probeer het opnieuw."
-    }
+    },
+    "categories": {
+      "audio_video": "Audio en video",
+      "books": "Boeken",
+      "keys": "Sleutels",
+      "tools": "Gereedschap",
+      "kits": "Kits",
+      "kitchen": "Keuken",
+      "furniture": "Meubels",
+      "supplies": "Benodigdheden",
+      "other": "Andere"
+    },
+    "loanLength": {
+      "7": "1 week",
+      "14": "2 weken",
+      "30": "1 maand",
+      "60": "2 maanden"
+    },
+    "days_one": "{{count}} dag",
+    "days_other": "{{count}} dagen",
+    "keptIn": "ligt in {{place}}",
+    "upTo": "tot {{length}}",
+    "staysAtClub": "Blijft in de club",
+    "membersHint": "Clubbeheerders voegen items toe aan de inventaris."
   }
 }
