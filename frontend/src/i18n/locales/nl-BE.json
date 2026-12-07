@@ -475,5 +475,22 @@
       "empty": "Geen komende activiteiten.",
       "openCalendar": "Kalender openen"
     }
+  },
+  "inventory": {
+    "title": "Inventaris",
+    "subtitle": "Materiaal van {{clubName}} en of het beschikbaar is.",
+    "backToDashboard": "Terug naar dashboard",
+    "open": "Inventaris openen",
+    "loading": "Inventaris laden…",
+    "error": "De inventaris kon niet geladen worden.",
+    "retry": "Opnieuw proberen",
+    "emptyTitle": "Nog geen items",
+    "emptyText": "Materiaal dat de club toevoegt, zoals een beamer of de sleutels, verschijnt hier.",
+    "listTitle": "Alle items",
+    "availableCount": "{{available}} van {{total}} beschikbaar",
+    "status": {
+      "available": "Beschikbaar",
+      "borrowed": "Uitgeleend"
+    }
   }
 }

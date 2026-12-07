@@ -525,6 +525,42 @@ export async function addTaskComment(
   return (await res.json()) as TaskCommentDto
 }
 
+/** Status of an inventory item (INC-41): borrowed while someone has it, otherwise available. */
+export type InventoryItemStatus = 'available' | 'borrowed'
+
+/** An item in a club's inventory (INC-41). */
+export interface InventoryItemDto {
+  id: string
+  clubId: string
+  name: string
+  description: string | null
+  status: InventoryItemStatus
+  createdAtUtc: string
+}
+
+/** Lists the inventory of a club with each item's status, ordered by name (INC-41). Club members only. */
+export async function getClubInventory(
+  clubId: string,
+  token?: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<InventoryItemDto[]> {
+  const res = await fetchFn(`/api/clubs/${clubId}/inventory`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  })
+
+  if (!res.ok) {
+    const error = new Error(`Failed to fetch club inventory (${res.status})`) as Error & { status?: number }
+    error.status = res.status
+    throw error
+  }
+
+  return (await res.json()) as InventoryItemDto[]
+}
+
 export interface CreateClubTaskPayload {
   title: string
   description?: string

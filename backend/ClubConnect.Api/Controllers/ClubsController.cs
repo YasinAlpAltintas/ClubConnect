@@ -29,7 +29,8 @@ public class ClubsController(
     AssignClubTaskUseCase? assignClubTaskUseCase = null,
     UpdateClubTaskStatusUseCase? updateClubTaskStatusUseCase = null,
     GetTaskCommentsUseCase? getTaskCommentsUseCase = null,
-    AddTaskCommentUseCase? addTaskCommentUseCase = null) : ControllerBase
+    AddTaskCommentUseCase? addTaskCommentUseCase = null,
+    GetClubInventoryUseCase? getClubInventoryUseCase = null) : ControllerBase
 {
     private readonly IJwtTokenService _jwtTokenService =
         jwtTokenService ?? new Infrastructure.Security.JwtTokenService(new ConfigurationBuilder().Build());
@@ -1024,6 +1025,81 @@ public class ClubsController(
             AddTaskCommentStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Violation }),
             AddTaskCommentStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
             _ => StatusCode(StatusCodes.Status500InternalServerError, new { error = "comment_failed", detail = outcome.Violation })
+        };
+    }
+
+    /// <summary>Response item for <c>GET /api/clubs/{id}/inventory</c> (INC-41). Status is "available" or "borrowed".</summary>
+    public sealed record InventoryItemResponse(
+        Guid Id,
+        Guid ClubId,
+        string Name,
+        string? Description,
+        string Status,
+        DateTimeOffset CreatedAtUtc);
+
+    private static InventoryItemResponse MapToInventoryResponse(InventoryItem item)
+    {
+        var isBorrowed = item.Loans.Any(l => l.ReturnedAtUtc is null);
+        return new InventoryItemResponse(
+            item.Id,
+            item.ClubId,
+            item.Name,
+            item.Description,
+            isBorrowed ? "borrowed" : "available",
+            item.CreatedAtUtc);
+    }
+
+    /// <summary>
+    /// Lists the inventory of a club with each item's status, ordered by name (INC-41).
+    /// Only authenticated members of the club can see it.
+    /// 200 → items · 401 → unauthenticated · 403 → not a club member · 404 → club not found.
+    /// </summary>
+    [HttpGet("{id:guid}/inventory")]
+    [ProducesResponseType(typeof(IEnumerable<InventoryItemResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetClubInventory(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
+    {
+        var authHeader = Request?.Headers.Authorization.ToString();
+        if (string.IsNullOrWhiteSpace(authHeader) || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        {
+            return Unauthorized(new { error = "unauthorized", detail = "Authorization header is missing or malformed." });
+        }
+
+        var token = authHeader["Bearer ".Length..].Trim();
+        var validation = _jwtTokenService.ValidateToken(token);
+
+        if (validation.Status == JwtValidationStatus.Expired)
+        {
+            return Unauthorized(new { error = "token_expired", detail = "The session has expired. Please log in again." });
+        }
+
+        if (validation.Status != JwtValidationStatus.Valid || validation.MemberId is null)
+        {
+            return Unauthorized(new { error = "invalid_token", detail = "The provided token is invalid." });
+        }
+
+        if (getClubInventoryUseCase is null)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "service_unavailable", detail = "Inventory service is unavailable." });
+        }
+
+        var outcome = await getClubInventoryUseCase.ExecuteAsync(new GetClubInventoryQuery
+        {
+            ClubId = id,
+            RequestingMemberId = validation.MemberId.Value
+        }, cancellationToken).ConfigureAwait(false);
+
+        return outcome.Status switch
+        {
+            GetClubInventoryStatus.Success => Ok(outcome.Items.Select(MapToInventoryResponse)),
+            GetClubInventoryStatus.NotFound => NotFound(new { error = "not_found", detail = outcome.Violation }),
+            GetClubInventoryStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Violation }),
+            GetClubInventoryStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
+            _ => StatusCode(StatusCodes.Status500InternalServerError, new { error = "retrieval_failed", detail = outcome.Violation })
         };
     }
 

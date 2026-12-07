@@ -233,6 +233,13 @@ public interface IClubRepository
         CancellationToken cancellationToken);
 
     /// <summary>
+    /// Retrieves the inventory of a club with each item's open loan (if any) and its borrower, ordered by name (INC-41).
+    /// </summary>
+    Task<IReadOnlyList<InventoryItem>> GetInventoryForClubAsync(
+        Guid clubId,
+        CancellationToken cancellationToken);
+
+    /// <summary>
     /// Adds a new scheduled event to a club workspace.
     /// </summary>
     Task<ClubEvent> CreateEventAsync(
