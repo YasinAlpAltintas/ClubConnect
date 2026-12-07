@@ -225,6 +225,14 @@ public interface IClubRepository
         CancellationToken cancellationToken);
 
     /// <summary>
+    /// Saves a new comment on a task (INC-40) and returns it with its author loaded.
+    /// The caller checks club membership and that the task belongs to the club.
+    /// </summary>
+    Task<TaskComment> AddTaskCommentAsync(
+        TaskComment comment,
+        CancellationToken cancellationToken);
+
+    /// <summary>
     /// Adds a new scheduled event to a club workspace.
     /// </summary>
     Task<ClubEvent> CreateEventAsync(

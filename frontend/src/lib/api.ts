@@ -499,6 +499,32 @@ export async function getTaskComments(
   return (await res.json()) as TaskCommentDto[]
 }
 
+/** Adds a comment to a task (INC-40). Any club member; the author is the logged-in member. */
+export async function addTaskComment(
+  clubId: string,
+  taskId: string,
+  body: string,
+  token?: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<TaskCommentDto> {
+  const res = await fetchFn(`/api/clubs/${clubId}/tasks/${taskId}/comments`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ body }),
+  })
+
+  if (!res.ok) {
+    const error = new Error(`Failed to add task comment (${res.status})`) as Error & { status?: number }
+    error.status = res.status
+    throw error
+  }
+
+  return (await res.json()) as TaskCommentDto
+}
+
 export interface CreateClubTaskPayload {
   title: string
   description?: string
