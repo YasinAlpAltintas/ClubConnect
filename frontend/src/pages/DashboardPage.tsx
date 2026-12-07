@@ -10,6 +10,7 @@ import ClubCalendarGrid from '../components/ClubCalendarGrid'
 import KanbanBoard from '../components/KanbanBoard'
 import CreateTaskModal from '../components/CreateTaskModal'
 import TaskDetailsModal from '../components/TaskDetailsModal'
+import MyTasksWidget from '../components/MyTasksWidget'
 import { Alert, AppHeader, Badge, Button, Card, PageHeader, Spinner } from '../components/ui'
 import InviteCodeCard from '../components/InviteCodeCard'
 import ThemeToggle from '../components/ThemeToggle'
@@ -228,7 +229,8 @@ export default function DashboardPage({
   } = useQuery({
     queryKey: ['clubTasks', targetClubId, member.token],
     queryFn: () => getClubTasks(targetClubId!, member.token),
-    enabled: !!targetClubId && !!member.token && subView === 'tasks',
+    // The board and the My tasks widget on the overview (INC-20) use the same list.
+    enabled: !!targetClubId && !!member.token && (subView === 'tasks' || subView === 'overview'),
     retry: false,
   })
   // Always show the saved version of the opened task, so a status change on the board shows in the dialog too.
@@ -619,14 +621,6 @@ export default function DashboardPage({
             }}
             onOpenTask={setOpenTaskId}
           />
-          {currentClub && openTask && (
-            <TaskDetailsModal
-              clubId={currentClub.id}
-              task={openTask}
-              token={member.token}
-              onClose={() => setOpenTaskId(null)}
-            />
-          )}
         </div>
       ) : (
         <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
@@ -680,6 +674,21 @@ export default function DashboardPage({
             </Card>
           )}
 
+          {/* Personal widgets (INC-20) */}
+          {currentClub && (
+            <section aria-label={t('widgets.title')} className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+              <MyTasksWidget
+                tasks={clubTasks}
+                memberId={member.memberId}
+                isLoading={isLoadingTasks}
+                isError={isTasksError}
+                onRetry={() => void refetchTasks()}
+                onOpenTask={setOpenTaskId}
+                onOpenBoard={() => navigateToSubView('tasks')}
+              />
+            </section>
+          )}
+
           {/* Modules Section */}
           <section aria-label="Club Modules" className="space-y-4">
             <div>
@@ -717,6 +726,16 @@ export default function DashboardPage({
             </div>
           </section>
         </div>
+      )}
+
+      {/* Task window with its discussion (INC-39), opened from the board or from My tasks (INC-20). */}
+      {currentClub && openTask && (subView === 'tasks' || subView === 'overview') && (
+        <TaskDetailsModal
+          clubId={currentClub.id}
+          task={openTask}
+          token={member.token}
+          onClose={() => setOpenTaskId(null)}
+        />
       )}
     </main>
   )

@@ -458,5 +458,15 @@
     "footer": {
       "rights": "© {{year}} ClubConnect"
     }
+  },
+  "widgets": {
+    "title": "Jouw overzicht",
+    "myTasks": {
+      "title": "Mijn taken",
+      "loading": "Je taken laden…",
+      "error": "Je taken konden niet geladen worden.",
+      "empty": "Geen openstaande taken voor jou. Top!",
+      "openBoard": "Takenbord openen"
+    }
   }
 }
