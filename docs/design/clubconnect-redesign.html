@@ -619,6 +619,7 @@
   .col { min-height: 240px; transition: background-color 150ms ease; outline: 2px dashed transparent; outline-offset: -4px; }
   .col.drop { outline-color: var(--primary); background: var(--primary-soft); }
   .tcard { cursor: grab; }
+  .tcard.locked { cursor: pointer; }
   .tcard.dragging { opacity: 0.45; }
   .tmeta { display: flex; align-items: center; gap: 12px; margin-top: 12px; color: var(--text-3); font-size: 12px; }
   .tmeta .avatar { margin-left: auto; width: 22px; height: 22px; font-size: 9px; }
@@ -1179,6 +1180,8 @@
   const roleIn = (c) => (c?.members.find((m) => m[0] === S.me) || [])[1]
   const isAdminIn = (id) => roleIn(clubById(id)) === 'Club Admin'
   const isAdmin = () => isAdminIn(S.current)
+  // Who may change a task's status: the people it is assigned to, and Club Admins (decision 2026-12-07).
+  const canMoveTask = (x) => isAdminIn(x.club) || (x.assignees || []).includes(S.me)
   const myClubs = () => S.clubs.filter((c) => roleIn(c))
   const fullName = (id) => { const p = S.people[id]; return p ? `${p.first} ${p.last}`.trim() : 'Unassigned' }
   const initialsOf = (txt) => txt.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('')
@@ -1545,7 +1548,7 @@
       const list = S.tasks.filter((x) => x.club === S.current && (S.boardFilter === 'all' || x.assignees.includes(S.me)))
       const card = (x) => {
         const ev = x.event && evAt(x.event)
-        return `<article class="card tcard${x.assignees.includes(S.me) ? ' mine' : ''}" draggable="true" tabindex="0" role="button" data-act="open-task" data-id="${x.id}" aria-label="${esc(x.title)}, ${statusLabel(x.status)}">
+        return `<article class="card tcard${x.assignees.includes(S.me) ? ' mine' : ''}${canMoveTask(x) ? '' : ' locked'}" draggable="${canMoveTask(x)}" tabindex="0" role="button" data-act="open-task" data-id="${x.id}" aria-label="${esc(x.title)}, ${statusLabel(x.status)}">
           <h3>${esc(x.title)}</h3>${x.desc ? `<p>${esc(x.desc)}</p>` : ''}
           ${ev ? `<span class="ev-chip" data-act="open-event" data-id="${ev.id}" title="Open event">${ICON.ev}<span>${esc(ev.title)}, ${dayLabel(ev.date)}</span></span>` : ''}${x.meeting && meetingById(x.meeting) ? `<span class="ev-chip mt-chip" data-act="open-meeting" data-id="${x.meeting}" title="Made from a decision">${ICON.meet}<span>From the ${esc(meetOne(club()).toLowerCase())}</span></span>` : ''}
           <div class="tmeta">${x.due ? `<span class="${x.due < TODAY && x.status !== 'done' ? 'late' : ''}">${dayLabel(x.due)}</span>` : ''}${x.repeat ? `<span title="${repeatText(x.repeat, x.due)}">${ICON.repeat} ${repeatShort[x.repeat]}</span>` : ''}${x.comments.length ? `<span>${ICON.chat} ${x.comments.length}</span>` : ''}${avatars(x)}</div>
@@ -2048,6 +2051,7 @@
       const task = id ? S.tasks.find((x) => x.id === id) : { title: o.title || '', desc: '', status: 'todo', assignees: [], meeting: o.meeting || '', due: o.event ? evAt(o.event).date : '', event: o.event || '', comments: [] }
       if (!task) return `${X}<h2 id="sheet-title">This task no longer exists</h2>`
       const admin = isAdminIn(task.club || S.current), dis = admin ? '' : 'disabled'
+      const mover = !id || canMoveTask({ ...task, club: task.club || S.current })
       const c = clubById(task.club || S.current)
       const evs = S.events.filter((e) => e.club === c.id).map(nextOf).filter((e) => e.date >= TODAY || e.id === task.event).sort(byDate)
       const ev = task.event && evAt(task.event)
@@ -2057,7 +2061,7 @@
         ${field('tk-title', 'Title', `<input id="tk-title" name="title" value="${esc(task.title)}" ${dis}>`)}
         ${field('tk-desc', 'Description', `<textarea id="tk-desc" name="desc" ${dis}>${esc(task.desc)}</textarea>`)}
         <div class="field-row">
-          ${field('tk-status', 'Status', `<select id="tk-status" name="status">${['todo', 'in_progress', 'done'].map((s) => `<option value="${s}" ${task.status === s ? 'selected' : ''}>${statusLabel(s)}</option>`).join('')}</select>`)}
+          ${field('tk-status', 'Status', `<select id="tk-status" name="status" ${mover ? '' : 'disabled'}>${['todo', 'in_progress', 'done'].map((s) => `<option value="${s}" ${task.status === s ? 'selected' : ''}>${statusLabel(s)}</option>`).join('')}</select>`)}
           <span></span>
         </div>
         <div class="field noted">${N('INC-89 up to 5 assignees', 'right: 0; top: -14px;')}<span class="field-label" id="tk-who-l">Assignees <span class="muted" style="font-weight:400">(up to 5)</span></span>
@@ -2069,9 +2073,9 @@
           ${field('tk-due', 'Due date', `<input id="tk-due" name="due" type="date" value="${task.due}" ${dis}>`, '<span class="hint" id="tk-hint" hidden>Set to the event date. You can change it.</span>')}
         </div>
         <div class="field-row">${field('tk-repeat', 'Repeat', repeatSelect('tk-repeat', task.repeat, dis))}<span></span></div>
-        ${admin ? '' : '<p class="muted" style="font-size:12px">Only admins can change the details. You can change the status.</p>'}
+        ${admin ? '' : mover ? '<p class="muted" style="font-size:12px">Only admins can change the details. You can change the status, because this task is assigned to you.</p>' : '<p class="muted" style="font-size:12px">Only the people assigned to this task and admins can change it. You can still comment.</p>'}
         <div class="dialog-actions">${id && admin ? `<button type="button" class="btn btn-danger" data-act="delete-task" data-id="${id}">Delete</button>` : '<span></span>'}
-          <span style="display:flex;gap:8px"><button type="button" class="btn btn-secondary" data-close>Cancel</button><button class="btn btn-primary">${id ? 'Save' : 'Create task'}</button></span></div>
+          <span style="display:flex;gap:8px"><button type="button" class="btn btn-secondary" data-close>${admin || mover ? 'Cancel' : 'Close'}</button>${admin || mover ? `<button class="btn btn-primary">${id ? 'Save' : 'Create task'}</button>` : ''}</span></div>
       </form>
       ${id ? `<section class="noted" style="margin-top:8px">${N('INC-39 read, INC-40 add comments', 'right: 0; top: 16px;')}
         <div class="section-h"><h3>${sm(ICON.chat)} Comments <span class="muted num">${task.comments.length}</span></h3></div>
@@ -2605,6 +2609,8 @@
   let dragId = null
   document.addEventListener('dragstart', (e) => {
     const card = e.target.closest?.('.tcard'); if (!card) return
+    const t0 = S.tasks.find((x) => x.id === card.dataset.id)
+    if (t0 && !canMoveTask(t0)) { e.preventDefault(); toast('Only the people assigned to this task and admins can move it.'); return }
     dragId = card.dataset.id; card.classList.add('dragging')
     e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId)
   })
@@ -2614,6 +2620,7 @@
     const col = e.target.closest?.('.col'); if (!col || !dragId) return
     e.preventDefault()
     const task = S.tasks.find((x) => x.id === dragId)
+    if (task && !canMoveTask(task)) return
     if (task && task.status !== col.dataset.col) { task.status = col.dataset.col; const rolled = rollRecurring(task); refresh(); toast(rolled ? `${task.title} is done.${rolled}` : `${task.title} moved to ${statusLabel(task.status)}.`) }
   })
 
