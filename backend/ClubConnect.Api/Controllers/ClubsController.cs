@@ -31,7 +31,8 @@ public class ClubsController(
     GetTaskCommentsUseCase? getTaskCommentsUseCase = null,
     AddTaskCommentUseCase? addTaskCommentUseCase = null,
     GetClubInventoryUseCase? getClubInventoryUseCase = null,
-    AddInventoryItemUseCase? addInventoryItemUseCase = null) : ControllerBase
+    AddInventoryItemUseCase? addInventoryItemUseCase = null,
+    BorrowInventoryItemUseCase? borrowInventoryItemUseCase = null) : ControllerBase
 {
     private readonly IJwtTokenService _jwtTokenService =
         jwtTokenService ?? new Infrastructure.Security.JwtTokenService(new ConfigurationBuilder().Build());
@@ -1036,18 +1037,33 @@ public class ClubsController(
         string Name,
         string? Description,
         string Status,
-        DateTimeOffset CreatedAtUtc);
+        DateTimeOffset CreatedAtUtc,
+        ItemLoanResponse? CurrentLoan);
+
+    /// <summary>The open loan of a borrowed item (INC-43, INC-44); <c>null</c> for available items.</summary>
+    public sealed record ItemLoanResponse(
+        Guid BorrowerMemberId,
+        string? BorrowerDisplayName,
+        DateTimeOffset BorrowedAtUtc,
+        DateOnly ExpectedReturnDate);
 
     private static InventoryItemResponse MapToInventoryResponse(InventoryItem item)
     {
-        var isBorrowed = item.Loans.Any(l => l.ReturnedAtUtc is null);
+        var openLoan = item.Loans.FirstOrDefault(l => l.ReturnedAtUtc is null);
         return new InventoryItemResponse(
             item.Id,
             item.ClubId,
             item.Name,
             item.Description,
-            isBorrowed ? "borrowed" : "available",
-            item.CreatedAtUtc);
+            openLoan is null ? "available" : "borrowed",
+            item.CreatedAtUtc,
+            openLoan is null
+                ? null
+                : new ItemLoanResponse(
+                    openLoan.BorrowerMemberId,
+                    openLoan.Borrower?.DisplayName,
+                    openLoan.BorrowedAtUtc,
+                    openLoan.ExpectedReturnDate));
     }
 
     /// <summary>
@@ -1169,6 +1185,75 @@ public class ClubsController(
             AddInventoryItemStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Violation }),
             AddInventoryItemStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
             _ => StatusCode(StatusCodes.Status500InternalServerError, new { error = "creation_failed", detail = outcome.Violation })
+        };
+    }
+
+    /// <summary>Request body for <c>POST /api/clubs/{id}/inventory/{itemId}/borrow</c> (INC-43, INC-44). Date as yyyy-MM-dd.</summary>
+    public sealed record BorrowInventoryItemRequest(DateOnly? ExpectedReturnDate);
+
+    /// <summary>
+    /// Borrows an available item for the authenticated member until the expected return date (INC-43, INC-44).
+    /// 200 → the item, now borrowed · 400 → missing or past return date · 401 → unauthenticated ·
+    /// 403 → not a club member · 404 → club or item not found · 409 → the item is already borrowed.
+    /// </summary>
+    [HttpPost("{id:guid}/inventory/{itemId:guid}/borrow")]
+    [ProducesResponseType(typeof(InventoryItemResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> BorrowInventoryItem(
+        [FromRoute] Guid id,
+        [FromRoute] Guid itemId,
+        [FromBody] BorrowInventoryItemRequest request,
+        CancellationToken cancellationToken)
+    {
+        var authHeader = Request?.Headers.Authorization.ToString();
+        if (string.IsNullOrWhiteSpace(authHeader) || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        {
+            return Unauthorized(new { error = "unauthorized", detail = "Authorization header is missing or malformed." });
+        }
+
+        var token = authHeader["Bearer ".Length..].Trim();
+        var validation = _jwtTokenService.ValidateToken(token);
+
+        if (validation.Status == JwtValidationStatus.Expired)
+        {
+            return Unauthorized(new { error = "token_expired", detail = "The session has expired. Please log in again." });
+        }
+
+        if (validation.Status != JwtValidationStatus.Valid || validation.MemberId is null)
+        {
+            return Unauthorized(new { error = "invalid_token", detail = "The provided token is invalid." });
+        }
+
+        if (borrowInventoryItemUseCase is null)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "service_unavailable", detail = "Inventory service is unavailable." });
+        }
+
+        if (request is null)
+        {
+            return BadRequest(new { error = "invalid_input", detail = "Request body is required." });
+        }
+
+        var outcome = await borrowInventoryItemUseCase.ExecuteAsync(new BorrowInventoryItemCommand
+        {
+            ClubId = id,
+            ItemId = itemId,
+            BorrowerMemberId = validation.MemberId.Value,
+            ExpectedReturnDate = request.ExpectedReturnDate
+        }, cancellationToken).ConfigureAwait(false);
+
+        return outcome.Status switch
+        {
+            BorrowInventoryItemStatus.Success => Ok(MapToInventoryResponse(outcome.Item!)),
+            BorrowInventoryItemStatus.NotFound => NotFound(new { error = "not_found", detail = outcome.Violation }),
+            BorrowInventoryItemStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Violation }),
+            BorrowInventoryItemStatus.Conflict => Conflict(new { error = "already_borrowed", detail = outcome.Violation }),
+            BorrowInventoryItemStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
+            _ => StatusCode(StatusCodes.Status500InternalServerError, new { error = "borrow_failed", detail = outcome.Violation })
         };
     }
 

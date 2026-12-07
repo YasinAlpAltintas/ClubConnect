@@ -528,6 +528,15 @@ export async function addTaskComment(
 /** Status of an inventory item (INC-41): borrowed while someone has it, otherwise available. */
 export type InventoryItemStatus = 'available' | 'borrowed'
 
+/** The open loan of a borrowed item (INC-43, INC-44). */
+export interface InventoryLoanDto {
+  borrowerMemberId: string
+  borrowerDisplayName: string | null
+  borrowedAtUtc: string
+  /** Day the borrower expects to bring the item back, as yyyy-MM-dd. */
+  expectedReturnDate: string
+}
+
 /** An item in a club's inventory (INC-41). */
 export interface InventoryItemDto {
   id: string
@@ -536,6 +545,44 @@ export interface InventoryItemDto {
   description: string | null
   status: InventoryItemStatus
   createdAtUtc: string
+  /** Set while the item is borrowed, otherwise null. */
+  currentLoan: InventoryLoanDto | null
+}
+
+/**
+ * Borrows an available item until the expected return date, given as yyyy-MM-dd (INC-43, INC-44).
+ * Fails with status 409 when someone else already borrowed the item.
+ */
+export async function borrowInventoryItem(
+  clubId: string,
+  itemId: string,
+  expectedReturnDate: string,
+  token?: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<InventoryItemDto> {
+  const res = await fetchFn(`/api/clubs/${clubId}/inventory/${itemId}/borrow`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ expectedReturnDate }),
+  })
+
+  if (!res.ok) {
+    let errorDetail = `Failed to borrow item (${res.status})`
+    try {
+      const data = await res.json()
+      if (data?.detail) errorDetail = data.detail
+    } catch {
+      // ignore
+    }
+    const error = new Error(errorDetail) as Error & { status?: number }
+    error.status = res.status
+    throw error
+  }
+
+  return (await res.json()) as InventoryItemDto
 }
 
 /** Lists the inventory of a club with each item's status, ordered by name (INC-41). Club members only. */

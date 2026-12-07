@@ -12,6 +12,7 @@ const savedItem: InventoryItemDto = {
   description: 'Epson',
   status: 'available',
   createdAtUtc: '2026-12-07T10:00:00Z',
+  currentLoan: null,
 }
 
 function renderModal(addItemFn = vi.fn<AddItem>().mockResolvedValue(savedItem)) {

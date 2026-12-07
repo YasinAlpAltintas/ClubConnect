@@ -513,6 +513,25 @@
         "descriptionTooLong": "De beschrijving mag niet langer zijn dan {{max}} tekens.",
         "generic": "Het item kon niet opgeslagen worden. Probeer het opnieuw."
       }
-    }
+    },
+    "borrow": {
+      "button": "Lenen",
+      "buttonLabel": "{{name}} lenen",
+      "title": "{{name}} lenen",
+      "subtitle": "Kies de dag waarop je het terugbrengt.",
+      "returnDate": "Terugbrengdatum",
+      "cancel": "Annuleren",
+      "submit": "Lenen",
+      "submitting": "Lenen…",
+      "borrowed": "Je hebt “{{name}}” geleend.",
+      "errors": {
+        "dateRequired": "Kies een terugbrengdatum.",
+        "datePast": "De terugbrengdatum kan niet in het verleden liggen.",
+        "alreadyBorrowed": "Iemand anders heeft dit item net geleend.",
+        "generic": "Het item kon niet geleend worden. Probeer het opnieuw."
+      }
+    },
+    "borrowedByYou": "Jij hebt dit item.",
+    "backBy": "Terug tegen {{date}}"
   }
 }

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { type AuthenticatedMember } from './LobbyPage'
-import { type ClubDto, getMemberClubs, getClubDetails, getClubMembers, updateMemberRole, removeClubMember, getClubEvents, getClubTasks, assignClubTask, updateClubTaskStatus, getClubInventory } from '../lib/api'
+import { type ClubDto, type InventoryItemDto, getMemberClubs, getClubDetails, getClubMembers, updateMemberRole, removeClubMember, getClubEvents, getClubTasks, assignClubTask, updateClubTaskStatus, getClubInventory } from '../lib/api'
 import { useActiveClub } from '../lib/useActiveClub'
 import ClubSwitcherDropdown from '../components/ClubSwitcherDropdown'
 import ClubMembersTable from '../components/ClubMembersTable'
@@ -14,6 +14,7 @@ import MyTasksWidget from '../components/MyTasksWidget'
 import NextEventsWidget from '../components/NextEventsWidget'
 import InventoryList from '../components/InventoryList'
 import AddInventoryItemModal from '../components/AddInventoryItemModal'
+import BorrowItemModal from '../components/BorrowItemModal'
 import { Alert, AppHeader, Badge, Button, Card, PageHeader, Spinner } from '../components/ui'
 import InviteCodeCard from '../components/InviteCodeCard'
 import ThemeToggle from '../components/ThemeToggle'
@@ -126,6 +127,8 @@ export default function DashboardPage({
   const [taskCreatedNotice, setTaskCreatedNotice] = useState<string | null>(null)
   const [isAddItemOpen, setIsAddItemOpen] = useState(false)
   const [itemAddedNotice, setItemAddedNotice] = useState<string | null>(null)
+  // Item the member is borrowing (INC-43).
+  const [borrowingItem, setBorrowingItem] = useState<InventoryItemDto | null>(null)
 
   useEffect(() => {
     function handleHashChange() {
@@ -635,11 +638,29 @@ export default function DashboardPage({
             />
           )}
 
+          {borrowingItem && currentClub && (
+            <BorrowItemModal
+              clubId={currentClub.id}
+              item={borrowingItem}
+              token={member.token}
+              onClose={() => setBorrowingItem(null)}
+              onBorrowed={(item) => {
+                setBorrowingItem(null)
+                setItemAddedNotice(t('inventory.borrow.borrowed', { name: item.name }))
+                setTimeout(() => setItemAddedNotice(null), 4000)
+                void refetchInventory()
+              }}
+              onConflict={() => void refetchInventory()}
+            />
+          )}
+
           <InventoryList
             items={inventoryItems}
             isLoading={isLoadingInventory}
             isError={isInventoryError}
             onRetry={() => void refetchInventory()}
+            currentMemberId={member.memberId}
+            onBorrow={setBorrowingItem}
           />
         </div>
       ) : subView === 'tasks' ? (

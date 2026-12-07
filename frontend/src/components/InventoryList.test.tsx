@@ -3,6 +3,13 @@ import { describe, expect, it, vi } from 'vitest'
 import InventoryList from './InventoryList'
 import { type InventoryItemDto } from '../lib/api'
 
+const loan = (borrowerMemberId: string, expectedReturnDate: string) => ({
+  borrowerMemberId,
+  borrowerDisplayName: null,
+  borrowedAtUtc: '2026-12-07T10:00:00Z',
+  expectedReturnDate,
+})
+
 const item = (id: string, name: string, status: InventoryItemDto['status'], description: string | null = null): InventoryItemDto => ({
   id,
   clubId: 'club-a',
@@ -10,6 +17,7 @@ const item = (id: string, name: string, status: InventoryItemDto['status'], desc
   description,
   status,
   createdAtUtc: '2026-11-01T10:00:00Z',
+  currentLoan: status === 'borrowed' ? loan('someone-else', '2026-12-14') : null,
 })
 
 const items: InventoryItemDto[] = [
@@ -55,5 +63,33 @@ describe('InventoryList (INC-41)', () => {
     expect(screen.getByTestId('inventory-error')).toHaveTextContent('could not be loaded')
     fireEvent.click(screen.getByTestId('inventory-retry'))
     expect(onRetry).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows a Borrow button only on available items and passes the item on (TC-43-01)', () => {
+    const onBorrow = vi.fn()
+    render(<InventoryList items={items} onBorrow={onBorrow} currentMemberId="me" />)
+
+    const rows = screen.getAllByTestId('inventory-item')
+    expect(within(rows[0]).queryByTestId('inventory-borrow-btn')).not.toBeInTheDocument()
+    expect(within(rows[1]).getByTestId('inventory-borrow-btn')).toHaveAccessibleName('Borrow Keys')
+    fireEvent.click(within(rows[1]).getByTestId('inventory-borrow-btn'))
+    expect(onBorrow).toHaveBeenCalledWith(items[1])
+  })
+
+  it('shows no Borrow buttons without a borrow handler', () => {
+    render(<InventoryList items={items} />)
+
+    expect(screen.queryByTestId('inventory-borrow-btn')).not.toBeInTheDocument()
+  })
+
+  it('shows the return date of a borrowed item, and marks items I borrowed (TC-44-03)', () => {
+    const mine = { ...item('i4', 'Drill', 'borrowed'), currentLoan: loan('me', '2026-12-20') }
+    render(<InventoryList items={[items[0], mine]} currentMemberId="me" />)
+
+    const rows = screen.getAllByTestId('inventory-item')
+    expect(within(rows[0]).getByTestId('inventory-item-return-date')).toHaveTextContent(/Back by .*14.*2026/)
+    expect(within(rows[0]).queryByTestId('inventory-item-yours')).not.toBeInTheDocument()
+    expect(within(rows[1]).getByTestId('inventory-item-yours')).toHaveTextContent('You have this item.')
+    expect(within(rows[1]).getByTestId('inventory-item-return-date')).toHaveTextContent(/Back by .*20.*2026/)
   })
 })
