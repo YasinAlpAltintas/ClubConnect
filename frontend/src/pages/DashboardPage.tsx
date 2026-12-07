@@ -618,6 +618,12 @@ export default function DashboardPage({
             }
           />
 
+          {!isClubAdmin && (
+            <p data-testid="inventory-members-hint" className="mb-4 text-xs text-aurora-text-secondary">
+              {t('inventory.membersHint')}
+            </p>
+          )}
+
           {itemAddedNotice && (
             <Alert tone="success" data-testid="item-added-notice" className="mb-4" role="status">
               {itemAddedNotice}
@@ -629,9 +635,11 @@ export default function DashboardPage({
               clubId={currentClub.id}
               token={member.token}
               onClose={() => setIsAddItemOpen(false)}
-              onAdded={(item) => {
+              onAdded={(items) => {
                 setIsAddItemOpen(false)
-                setItemAddedNotice(t('inventory.add.added', { name: item.name }))
+                setItemAddedNotice(
+                  items.length > 1 ? t('inventory.add.addedMany', { count: items.length }) : t('inventory.add.added', { name: items[0]?.name }),
+                )
                 setTimeout(() => setItemAddedNotice(null), 4000)
                 void refetchInventory()
               }}

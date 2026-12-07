@@ -105,6 +105,15 @@ export default function InventoryList({
               <p data-testid="inventory-item-name" className="truncate text-sm font-semibold text-aurora-text">
                 {item.name}
               </p>
+              <p data-testid="inventory-item-details" className="mt-0.5 text-xs text-aurora-text-muted">
+                {[
+                  t(`inventory.categories.${item.category}`),
+                  item.location ? t('inventory.keptIn', { place: item.location }) : null,
+                  item.canBeBorrowed ? t('inventory.upTo', { length: t(`inventory.loanLength.${item.maxLoanDays}`, { defaultValue: t('inventory.days', { count: item.maxLoanDays }) }) }) : null,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
+              </p>
               {item.description && (
                 <p data-testid="inventory-item-description" className="mt-0.5 line-clamp-2 text-xs break-words text-aurora-text-secondary">
                   {item.description}
@@ -145,15 +154,21 @@ export default function InventoryList({
               )}
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <Badge
-                size="sm"
-                tone={item.status === 'available' ? 'success' : 'warning'}
-                data-testid="inventory-item-status"
-                data-status={item.status}
-              >
-                {t(`inventory.status.${item.status}`)}
-              </Badge>
-              {item.status === 'available' && onBorrow && (
+              {item.canBeBorrowed ? (
+                <Badge
+                  size="sm"
+                  tone={item.status === 'available' ? 'success' : 'warning'}
+                  data-testid="inventory-item-status"
+                  data-status={item.status}
+                >
+                  {t(`inventory.status.${item.status}`)}
+                </Badge>
+              ) : (
+                <Badge size="sm" tone="muted" data-testid="inventory-item-stays">
+                  {t('inventory.staysAtClub')}
+                </Badge>
+              )}
+              {item.status === 'available' && item.canBeBorrowed && onBorrow && (
                 <Button
                   size="sm"
                   variant="secondary"

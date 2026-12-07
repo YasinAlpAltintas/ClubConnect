@@ -15,6 +15,10 @@ const item = (id: string, name: string, status: InventoryItemDto['status'], desc
   clubId: 'club-a',
   name,
   description,
+  category: 'tools',
+  location: null,
+  canBeBorrowed: true,
+  maxLoanDays: 14,
   status,
   createdAtUtc: '2026-11-01T10:00:00Z',
   currentLoan: status === 'borrowed' ? loan('someone-else', '2026-12-14') : null,
@@ -162,6 +166,23 @@ describe('InventoryList (INC-41)', () => {
       expect(within(rows[0]).getByTestId('inventory-item-last-return')).toHaveTextContent('Last returned by Sara.')
       expect(within(rows[1]).getByTestId('inventory-item-last-return')).toHaveTextContent('Returned by Alex for Sara.')
       expect(within(rows[2]).queryByTestId('inventory-item-last-return')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('loan rules (INC-92)', () => {
+    it('shows category, place and longest loan', () => {
+      render(<InventoryList items={[{ ...items[1], category: 'keys', location: 'the office', maxLoanDays: 7 }]} />)
+
+      expect(screen.getByTestId('inventory-item-details')).toHaveTextContent('Keys, kept in the office, up to 1 week')
+    })
+
+    it('shows "Stays at the club" and no Borrow button for items that cannot be borrowed (TC-92-02)', () => {
+      render(<InventoryList items={[{ ...items[1], canBeBorrowed: false }]} onBorrow={vi.fn()} />)
+
+      expect(screen.getByTestId('inventory-item-stays')).toHaveTextContent('Stays at the club')
+      expect(screen.queryByTestId('inventory-item-status')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('inventory-borrow-btn')).not.toBeInTheDocument()
+      expect(screen.getByTestId('inventory-item-details')).not.toHaveTextContent('up to')
     })
   })
 })

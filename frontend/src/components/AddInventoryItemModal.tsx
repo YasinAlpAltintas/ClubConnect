@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type InventoryItemDto, addInventoryItem } from '../lib/api'
+import { type InventoryCategory, type InventoryItemDto, INVENTORY_CATEGORIES, MAX_LOAN_DAY_OPTIONS, addInventoryItem } from '../lib/api'
 import { Alert, Button, Modal } from './ui'
 
 const FIELD_CLASS =
@@ -9,18 +9,23 @@ const LABEL_CLASS = 'block text-xs font-semibold text-aurora-text mb-1'
 
 export const MAX_ITEM_NAME_LENGTH = 100
 export const MAX_ITEM_DESCRIPTION_LENGTH = 500
+export const MAX_ITEM_LOCATION_LENGTH = 100
+export const MAX_ITEM_QUANTITY = 20
 
 export interface AddInventoryItemModalProps {
   clubId: string
   token?: string
   onClose: () => void
-  onAdded: (item: InventoryItemDto) => void
+  /** Called with the added items: one, or several numbered ones. */
+  onAdded: (items: InventoryItemDto[]) => void
   addItemFn?: typeof addInventoryItem
 }
 
 /**
  * Dialog for Club Admins to add an item to the inventory (INC-32).
  * The name is required, the description optional. A new item is Available.
+ * The admin also picks the category, where it is kept, whether members can borrow it, the longest loan
+ * and how many there are; more than one adds numbered items (INC-92).
  * On a failed save the dialog stays open with the typed values, so nothing is lost and no false item appears.
  */
 export default function AddInventoryItemModal({
@@ -33,6 +38,11 @@ export default function AddInventoryItemModal({
   const { t } = useTranslation()
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
+  const [category, setCategory] = useState<InventoryCategory>('other')
+  const [location, setLocation] = useState('')
+  const [canBeBorrowed, setCanBeBorrowed] = useState(true)
+  const [maxLoanDays, setMaxLoanDays] = useState(14)
+  const [quantity, setQuantity] = useState('1')
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -55,10 +65,27 @@ export default function AddInventoryItemModal({
       setError(t('inventory.add.errors.descriptionTooLong', { max: MAX_ITEM_DESCRIPTION_LENGTH }))
       return
     }
+    const count = Number(quantity)
+    if (!Number.isInteger(count) || count < 1 || count > MAX_ITEM_QUANTITY) {
+      setError(t('inventory.add.errors.quantity', { max: MAX_ITEM_QUANTITY }))
+      return
+    }
 
     setIsSubmitting(true)
     try {
-      const added = await addItemFn(clubId, { name: trimmedName, description: description.trim() || undefined }, token)
+      const added = await addItemFn(
+        clubId,
+        {
+          name: trimmedName,
+          description: description.trim() || undefined,
+          category,
+          location: location.trim() || undefined,
+          canBeBorrowed,
+          maxLoanDays,
+          quantity: count,
+        },
+        token,
+      )
       onAdded(added)
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : t('inventory.add.errors.generic'))
@@ -133,6 +160,108 @@ export default function AddInventoryItemModal({
             onChange={(e) => setDescription(e.target.value)}
             className={`${FIELD_CLASS} resize-y`}
           />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="add-item-category-select" className={LABEL_CLASS}>
+              {t('inventory.add.fields.category')}
+            </label>
+            <select
+              id="add-item-category-select"
+              data-testid="add-item-category-select"
+              value={category}
+              onChange={(e) => setCategory(e.target.value as InventoryCategory)}
+              className={FIELD_CLASS}
+            >
+              {INVENTORY_CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {t(`inventory.categories.${c}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="add-item-location-input" className={LABEL_CLASS}>
+              {t('inventory.add.fields.location')}
+            </label>
+            <input
+              id="add-item-location-input"
+              data-testid="add-item-location-input"
+              type="text"
+              maxLength={MAX_ITEM_LOCATION_LENGTH}
+              placeholder={t('inventory.add.fields.locationPlaceholder')}
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              className={FIELD_CLASS}
+            />
+          </div>
+        </div>
+
+        <fieldset>
+          <legend className={LABEL_CLASS}>{t('inventory.add.fields.canBeBorrowed')}</legend>
+          <div className="flex flex-wrap gap-2">
+            {[true, false].map((value) => (
+              <label
+                key={String(value)}
+                className={`flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs ring-1 ${
+                  canBeBorrowed === value ? 'bg-aurora-primary/10 ring-aurora-primary text-aurora-text' : 'ring-aurora-border text-aurora-text-secondary'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="add-item-lend"
+                  data-testid={value ? 'add-item-lend-yes' : 'add-item-lend-no'}
+                  checked={canBeBorrowed === value}
+                  onChange={() => setCanBeBorrowed(value)}
+                  className="accent-aurora-primary"
+                />
+                {value ? t('inventory.add.fields.lendYes') : t('inventory.add.fields.lendNo')}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          {canBeBorrowed && (
+            <div>
+              <label htmlFor="add-item-max-loan-select" className={LABEL_CLASS}>
+                {t('inventory.add.fields.maxLoan')}
+              </label>
+              <select
+                id="add-item-max-loan-select"
+                data-testid="add-item-max-loan-select"
+                value={maxLoanDays}
+                onChange={(e) => setMaxLoanDays(Number(e.target.value))}
+                className={FIELD_CLASS}
+              >
+                {MAX_LOAN_DAY_OPTIONS.map((days) => (
+                  <option key={days} value={days}>
+                    {t(`inventory.loanLength.${days}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          <div>
+            <label htmlFor="add-item-quantity-input" className={LABEL_CLASS}>
+              {t('inventory.add.fields.quantity')}
+            </label>
+            <input
+              id="add-item-quantity-input"
+              data-testid="add-item-quantity-input"
+              type="number"
+              min={1}
+              max={MAX_ITEM_QUANTITY}
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+              aria-describedby="add-item-quantity-hint"
+              className={FIELD_CLASS}
+            />
+            <p id="add-item-quantity-hint" className="mt-1 text-xs text-aurora-text-muted">
+              {t('inventory.add.fields.quantityHint')}
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-aurora-border/60 pt-4">

@@ -501,7 +501,16 @@
         "name": "Name",
         "namePlaceholder": "e.g. Beamer",
         "description": "Description",
-        "descriptionPlaceholder": "Optional details, like the brand or where it is kept"
+        "descriptionPlaceholder": "Optional details, like the brand or where it is kept",
+        "category": "Category",
+        "location": "Where is it kept?",
+        "locationPlaceholder": "e.g. cupboard in lab 2",
+        "canBeBorrowed": "Can members borrow it?",
+        "lendYes": "Yes, members can borrow it",
+        "lendNo": "No, it stays at the club",
+        "maxLoan": "Longest loan",
+        "quantity": "How many?",
+        "quantityHint": "Each one gets its own row and status."
       },
       "cancel": "Cancel",
       "submit": "Add item",
@@ -511,8 +520,10 @@
         "nameRequired": "Item name is required.",
         "nameTooLong": "Item name cannot exceed {{max}} characters.",
         "descriptionTooLong": "Item description cannot exceed {{max}} characters.",
-        "generic": "The item could not be saved. Please try again."
-      }
+        "generic": "The item could not be saved. Please try again.",
+        "quantity": "Add 1 to {{max}} items at once."
+      },
+      "addedMany": "{{count}} items added."
     },
     "borrow": {
       "button": "Borrow",
@@ -528,8 +539,10 @@
         "dateRequired": "Pick a return date.",
         "datePast": "The return date cannot be in the past.",
         "alreadyBorrowed": "Someone else just borrowed this item.",
-        "generic": "The item could not be borrowed. Please try again."
-      }
+        "generic": "The item could not be borrowed. Please try again.",
+        "tooLong": "This item can be borrowed for at most {{days}} days."
+      },
+      "maxHint": "You can keep it for up to {{days}} days."
     },
     "borrowedByYou": "You have this item.",
     "backBy": "Back by {{date}}",
@@ -542,6 +555,29 @@
       "returnedFor": "Returned by {{returner}} for {{borrower}}.",
       "notBorrowed": "This item was already returned.",
       "error": "The item could not be returned. Please try again."
-    }
+    },
+    "categories": {
+      "audio_video": "Audio and video",
+      "books": "Books",
+      "keys": "Keys",
+      "tools": "Tools",
+      "kits": "Kits",
+      "kitchen": "Kitchen",
+      "furniture": "Furniture",
+      "supplies": "Supplies",
+      "other": "Other"
+    },
+    "loanLength": {
+      "7": "1 week",
+      "14": "2 weeks",
+      "30": "1 month",
+      "60": "2 months"
+    },
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "keptIn": "kept in {{place}}",
+    "upTo": "up to {{length}}",
+    "staysAtClub": "Stays at the club",
+    "membersHint": "Club Admins add items to the inventory."
   }
 }

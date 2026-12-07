@@ -21,12 +21,13 @@ public sealed record AddInventoryItemOutcome
 {
     public AddInventoryItemStatus Status { get; init; }
 
-    public InventoryItem? Item { get; init; }
+    /// <summary>The added items: one, or several numbered ones.</summary>
+    public IReadOnlyList<InventoryItem> Items { get; init; } = Array.Empty<InventoryItem>();
 
     public string? Violation { get; init; }
 
-    public static AddInventoryItemOutcome Success(InventoryItem item) =>
-        new() { Status = AddInventoryItemStatus.Success, Item = item };
+    public static AddInventoryItemOutcome Success(IReadOnlyList<InventoryItem> items) =>
+        new() { Status = AddInventoryItemStatus.Success, Items = items };
 
     public static AddInventoryItemOutcome InvalidInput(string violation) =>
         new() { Status = AddInventoryItemStatus.InvalidInput, Violation = violation };

@@ -39,7 +39,9 @@ export default function BorrowItemModal({
 }: BorrowItemModalProps) {
   const { t } = useTranslation()
   const today = toDateOnly(now)
-  const [returnDate, setReturnDate] = useState(() => addDays(now, DEFAULT_LOAN_DAYS))
+  // The item's longest loan (INC-92) sets the latest return date.
+  const latest = addDays(now, item.maxLoanDays)
+  const [returnDate, setReturnDate] = useState(() => addDays(now, Math.min(DEFAULT_LOAN_DAYS, item.maxLoanDays)))
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -55,6 +57,10 @@ export default function BorrowItemModal({
     // yyyy-MM-dd strings compare in date order.
     if (returnDate < today) {
       setError(t('inventory.borrow.errors.datePast'))
+      return
+    }
+    if (returnDate > latest) {
+      setError(t('inventory.borrow.errors.tooLong', { days: item.maxLoanDays }))
       return
     }
 
@@ -105,10 +111,15 @@ export default function BorrowItemModal({
             type="date"
             required
             min={today}
+            max={latest}
+            aria-describedby="borrow-return-date-hint"
             value={returnDate}
             onChange={(e) => setReturnDate(e.target.value)}
             className={FIELD_CLASS}
           />
+          <p id="borrow-return-date-hint" className="mt-1 text-xs text-aurora-text-muted">
+            {t('inventory.borrow.maxHint', { days: item.maxLoanDays })}
+          </p>
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-aurora-border/60 pt-4">

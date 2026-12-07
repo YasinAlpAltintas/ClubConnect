@@ -534,13 +534,14 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
             .ConfigureAwait(false);
     }
 
-    public async Task<InventoryItem> AddInventoryItemAsync(
-        InventoryItem item,
+    public async Task<IReadOnlyList<InventoryItem>> AddInventoryItemsAsync(
+        IReadOnlyList<InventoryItem> items,
         CancellationToken cancellationToken)
     {
-        await context.InventoryItems.AddAsync(item, cancellationToken).ConfigureAwait(false);
+        // One save: either all numbered items are added, or none.
+        await context.InventoryItems.AddRangeAsync(items, cancellationToken).ConfigureAwait(false);
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return item;
+        return items;
     }
 
     public async Task<InventoryItem?> GetInventoryItemAsync(

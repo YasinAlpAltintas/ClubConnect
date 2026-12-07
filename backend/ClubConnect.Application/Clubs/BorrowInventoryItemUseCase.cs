@@ -19,6 +19,13 @@ public class BorrowInventoryItemUseCase(IClubRepository clubRepository, TimeProv
     public DateOnly EarliestReturnDate() =>
         DateOnly.FromDateTime(_time.GetUtcNow().AddHours(-12).UtcDateTime);
 
+    /// <summary>
+    /// The latest allowed return date for an item's longest loan (INC-92), counted from the latest "today"
+    /// on earth (UTC+14), so a member anywhere can pick the full loan length.
+    /// </summary>
+    public DateOnly LatestReturnDate(int maxLoanDays) =>
+        DateOnly.FromDateTime(_time.GetUtcNow().AddHours(14).UtcDateTime).AddDays(maxLoanDays);
+
     public async Task<BorrowInventoryItemOutcome> ExecuteAsync(
         BorrowInventoryItemCommand command,
         CancellationToken cancellationToken = default)
@@ -61,9 +68,19 @@ public class BorrowInventoryItemUseCase(IClubRepository clubRepository, TimeProv
             return BorrowInventoryItemOutcome.NotFound("Item not found.");
         }
 
+        if (!item.CanBeBorrowed)
+        {
+            return BorrowInventoryItemOutcome.InvalidInput("This item stays at the club and cannot be borrowed.");
+        }
+
         if (item.Loans.Any(l => l.ReturnedAtUtc is null))
         {
             return BorrowInventoryItemOutcome.Conflict();
+        }
+
+        if (returnDate > LatestReturnDate(item.MaxLoanDays))
+        {
+            return BorrowInventoryItemOutcome.InvalidInput($"This item can be borrowed for at most {item.MaxLoanDays} days.");
         }
 
         var loan = new ItemLoan

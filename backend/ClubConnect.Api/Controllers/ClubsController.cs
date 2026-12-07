@@ -1037,6 +1037,10 @@ public class ClubsController(
         Guid ClubId,
         string Name,
         string? Description,
+        string Category,
+        string? Location,
+        bool CanBeBorrowed,
+        int MaxLoanDays,
         string Status,
         DateTimeOffset CreatedAtUtc,
         ItemLoanResponse? CurrentLoan,
@@ -1075,6 +1079,10 @@ public class ClubsController(
             item.ClubId,
             item.Name,
             item.Description,
+            item.Category,
+            item.Location,
+            item.CanBeBorrowed,
+            item.MaxLoanDays,
             openLoan is null ? "available" : "borrowed",
             item.CreatedAtUtc,
             openLoan is null
@@ -1148,15 +1156,26 @@ public class ClubsController(
         };
     }
 
-    /// <summary>Request body for <c>POST /api/clubs/{id}/inventory</c> (INC-32).</summary>
-    public sealed record AddInventoryItemRequest(string? Name, string? Description);
+    /// <summary>
+    /// Request body for <c>POST /api/clubs/{id}/inventory</c> (INC-32). Category, location, whether it can be borrowed,
+    /// longest loan in days and quantity are optional (INC-92): defaults are "other", none, yes, 14 days and 1.
+    /// </summary>
+    public sealed record AddInventoryItemRequest(
+        string? Name,
+        string? Description,
+        string? Category = null,
+        string? Location = null,
+        bool? CanBeBorrowed = null,
+        int? MaxLoanDays = null,
+        int? Quantity = null);
 
     /// <summary>
-    /// Adds an item to the club's inventory (INC-32). Only authenticated Club Admins of the club can add items.
-    /// 201 → created item (Available) · 400 → blank or too long name/description · 401 → unauthenticated · 403 → not a Club Admin · 404 → club not found.
+    /// Adds items to the club's inventory (INC-32, INC-92). Only authenticated Club Admins of the club can add items.
+    /// 201 → the created items, all Available (several numbered items when quantity &gt; 1) ·
+    /// 400 → invalid name, description, category, location, longest loan or quantity · 401 → unauthenticated · 403 → not a Club Admin · 404 → club not found.
     /// </summary>
     [HttpPost("{id:guid}/inventory")]
-    [ProducesResponseType(typeof(InventoryItemResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(IEnumerable<InventoryItemResponse>), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -1200,15 +1219,20 @@ public class ClubsController(
             ClubId = id,
             AdminMemberId = validation.MemberId.Value,
             Name = request.Name ?? string.Empty,
-            Description = request.Description
+            Description = request.Description,
+            Category = request.Category,
+            Location = request.Location,
+            CanBeBorrowed = request.CanBeBorrowed ?? true,
+            MaxLoanDays = request.MaxLoanDays,
+            Quantity = request.Quantity ?? 1
         }, cancellationToken).ConfigureAwait(false);
 
         return outcome.Status switch
         {
             AddInventoryItemStatus.Success => CreatedAtAction(
                 nameof(GetClubInventory),
-                new { id = outcome.Item!.ClubId },
-                MapToInventoryResponse(outcome.Item)),
+                new { id },
+                outcome.Items.Select(MapToInventoryResponse)),
             AddInventoryItemStatus.NotFound => NotFound(new { error = "not_found", detail = outcome.Violation }),
             AddInventoryItemStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Violation }),
             AddInventoryItemStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),

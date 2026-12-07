@@ -55,7 +55,7 @@ public class ReturnInventoryItemEndpointTests : IClassFixture<ApiTestFixture>
         (await SendAsync(HttpMethod.Post, "/api/clubs/join", borrower.Token, new { code })).Dispose();
         (await SendAsync(HttpMethod.Post, "/api/clubs/join", other.Token, new { code })).Dispose();
         using var itemRes = await SendAsync(HttpMethod.Post, $"/api/clubs/{clubId}/inventory", admin.Token, new { name = "Beamer" });
-        var itemId = Guid.Parse((await itemRes.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!);
+        var itemId = Guid.Parse((await itemRes.Content.ReadFromJsonAsync<JsonElement>())[0].GetProperty("id").GetString()!);
         (await SendAsync(HttpMethod.Post, $"/api/clubs/{clubId}/inventory/{itemId}/borrow", borrower.Token, new { expectedReturnDate = Day(5) })).EnsureSuccessStatusCode();
         return (clubId, itemId, admin, borrower, other);
     }
