@@ -240,6 +240,13 @@ public interface IClubRepository
         CancellationToken cancellationToken);
 
     /// <summary>
+    /// Adds a new item to a club's inventory (INC-32) and returns the saved item.
+    /// </summary>
+    Task<InventoryItem> AddInventoryItemAsync(
+        InventoryItem item,
+        CancellationToken cancellationToken);
+
+    /// <summary>
     /// Adds a new scheduled event to a club workspace.
     /// </summary>
     Task<ClubEvent> CreateEventAsync(

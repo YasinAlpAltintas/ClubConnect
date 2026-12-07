@@ -13,6 +13,7 @@ import TaskDetailsModal from '../components/TaskDetailsModal'
 import MyTasksWidget from '../components/MyTasksWidget'
 import NextEventsWidget from '../components/NextEventsWidget'
 import InventoryList from '../components/InventoryList'
+import AddInventoryItemModal from '../components/AddInventoryItemModal'
 import { Alert, AppHeader, Badge, Button, Card, PageHeader, Spinner } from '../components/ui'
 import InviteCodeCard from '../components/InviteCodeCard'
 import ThemeToggle from '../components/ThemeToggle'
@@ -123,6 +124,8 @@ export default function DashboardPage({
   // Month the calendar opens at when an event is picked in the Next events widget (INC-21).
   const [calendarFocusDate, setCalendarFocusDate] = useState<Date | undefined>(undefined)
   const [taskCreatedNotice, setTaskCreatedNotice] = useState<string | null>(null)
+  const [isAddItemOpen, setIsAddItemOpen] = useState(false)
+  const [itemAddedNotice, setItemAddedNotice] = useState<string | null>(null)
 
   useEffect(() => {
     function handleHashChange() {
@@ -602,7 +605,36 @@ export default function DashboardPage({
             title={t('inventory.title')}
             titleTestId="inventory-page-heading"
             subtitle={currentClub && t('inventory.subtitle', { clubName: currentClub.name })}
+            actions={
+              isClubAdmin ? (
+                <Button data-testid="add-item-btn" onClick={() => setIsAddItemOpen(true)}>
+                  <span aria-hidden="true">+</span>
+                  <span>{t('inventory.add.button')}</span>
+                </Button>
+              ) : undefined
+            }
           />
+
+          {itemAddedNotice && (
+            <Alert tone="success" data-testid="item-added-notice" className="mb-4" role="status">
+              {itemAddedNotice}
+            </Alert>
+          )}
+
+          {isAddItemOpen && currentClub && (
+            <AddInventoryItemModal
+              clubId={currentClub.id}
+              token={member.token}
+              onClose={() => setIsAddItemOpen(false)}
+              onAdded={(item) => {
+                setIsAddItemOpen(false)
+                setItemAddedNotice(t('inventory.add.added', { name: item.name }))
+                setTimeout(() => setItemAddedNotice(null), 4000)
+                void refetchInventory()
+              }}
+            />
+          )}
+
           <InventoryList
             items={inventoryItems}
             isLoading={isLoadingInventory}

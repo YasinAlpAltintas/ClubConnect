@@ -491,6 +491,28 @@
     "status": {
       "available": "Beschikbaar",
       "borrowed": "Uitgeleend"
+    },
+    "add": {
+      "button": "Item toevoegen",
+      "title": "Item toevoegen",
+      "subtitle": "Registreer nieuw materiaal. Nieuwe items zijn beschikbaar.",
+      "close": "Sluiten",
+      "fields": {
+        "name": "Naam",
+        "namePlaceholder": "bv. Beamer",
+        "description": "Beschrijving",
+        "descriptionPlaceholder": "Optionele details, zoals het merk of waar het ligt"
+      },
+      "cancel": "Annuleren",
+      "submit": "Item toevoegen",
+      "submitting": "Toevoegen…",
+      "added": "“{{name}}” is toegevoegd aan de inventaris.",
+      "errors": {
+        "nameRequired": "De naam van het item is verplicht.",
+        "nameTooLong": "De naam mag niet langer zijn dan {{max}} tekens.",
+        "descriptionTooLong": "De beschrijving mag niet langer zijn dan {{max}} tekens.",
+        "generic": "Het item kon niet opgeslagen worden. Probeer het opnieuw."
+      }
     }
   }
 }
