@@ -1,3 +1,4 @@
+using Npgsql;
 using System.Security.Cryptography;
 using ClubConnect.Domain.Abstractions;
 using ClubConnect.Domain.Entities;
@@ -537,6 +538,47 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
         await context.InventoryItems.AddAsync(item, cancellationToken).ConfigureAwait(false);
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return item;
+    }
+
+    public async Task<InventoryItem?> GetInventoryItemAsync(
+        Guid clubId,
+        Guid itemId,
+        CancellationToken cancellationToken)
+    {
+        return await context.InventoryItems
+            .AsNoTracking()
+            .Where(i => i.ClubId == clubId && i.Id == itemId)
+            .Include(i => i.Loans.Where(l => l.ReturnedAtUtc == null))
+                .ThenInclude(l => l.Borrower)
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    public async Task<ItemLoan?> BorrowItemAsync(
+        ItemLoan loan,
+        CancellationToken cancellationToken)
+    {
+        var alreadyBorrowed = await context.ItemLoans
+            .AnyAsync(l => l.ItemId == loan.ItemId && l.ReturnedAtUtc == null, cancellationToken)
+            .ConfigureAwait(false);
+        if (alreadyBorrowed)
+        {
+            return null;
+        }
+
+        await context.ItemLoans.AddAsync(loan, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            // Another member borrowed the item at the same moment: the unique index on open loans refused this one.
+            context.Entry(loan).State = EntityState.Detached;
+            return null;
+        }
+
+        return loan;
     }
 
     public async Task<ClubTask?> GetTaskByIdAsync(

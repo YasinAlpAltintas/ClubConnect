@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { type InventoryItemDto } from '../lib/api'
+import { formatDateOnly } from '../lib/dateOnly'
 import { Badge, Button, Card, Spinner } from './ui'
 
 export interface InventoryListProps {
@@ -7,14 +8,25 @@ export interface InventoryListProps {
   isLoading?: boolean
   isError?: boolean
   onRetry?: () => void
+  /** The signed-in member, to mark items they borrowed. */
+  currentMemberId?: string
+  /** Opens the borrow dialog for an available item (INC-43); without it no Borrow buttons show. */
+  onBorrow?: (item: InventoryItemDto) => void
 }
 
 /**
  * The inventory of a club with each item's status (INC-41): Available or Borrowed.
  * Items come sorted by name from the API.
  */
-export default function InventoryList({ items, isLoading = false, isError = false, onRetry }: InventoryListProps) {
-  const { t } = useTranslation()
+export default function InventoryList({
+  items,
+  isLoading = false,
+  isError = false,
+  onRetry,
+  currentMemberId,
+  onBorrow,
+}: InventoryListProps) {
+  const { t, i18n } = useTranslation()
 
   if (isLoading) {
     return (
@@ -71,15 +83,40 @@ export default function InventoryList({ items, isLoading = false, isError = fals
                   {item.description}
                 </p>
               )}
+              {item.currentLoan && (
+                <p data-testid="inventory-item-loan" className="mt-1 text-xs text-aurora-text-secondary">
+                  {item.currentLoan.borrowerMemberId === currentMemberId && (
+                    <span data-testid="inventory-item-yours" className="font-semibold text-aurora-text">
+                      {t('inventory.borrowedByYou')}{' '}
+                    </span>
+                  )}
+                  <span data-testid="inventory-item-return-date">
+                    {t('inventory.backBy', { date: formatDateOnly(item.currentLoan.expectedReturnDate, i18n.language) })}
+                  </span>
+                </p>
+              )}
             </div>
-            <Badge
-              size="sm"
-              tone={item.status === 'available' ? 'success' : 'warning'}
-              data-testid="inventory-item-status"
-              data-status={item.status}
-            >
-              {t(`inventory.status.${item.status}`)}
-            </Badge>
+            <div className="flex shrink-0 items-center gap-2">
+              <Badge
+                size="sm"
+                tone={item.status === 'available' ? 'success' : 'warning'}
+                data-testid="inventory-item-status"
+                data-status={item.status}
+              >
+                {t(`inventory.status.${item.status}`)}
+              </Badge>
+              {item.status === 'available' && onBorrow && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  data-testid="inventory-borrow-btn"
+                  aria-label={t('inventory.borrow.buttonLabel', { name: item.name })}
+                  onClick={() => onBorrow(item)}
+                >
+                  {t('inventory.borrow.button')}
+                </Button>
+              )}
+            </div>
           </li>
         ))}
       </ul>

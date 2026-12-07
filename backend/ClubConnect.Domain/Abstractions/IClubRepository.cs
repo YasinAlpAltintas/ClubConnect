@@ -247,6 +247,23 @@ public interface IClubRepository
         CancellationToken cancellationToken);
 
     /// <summary>
+    /// Retrieves one inventory item of a club with its open loan (if any) and borrower (INC-43).
+    /// Returns <c>null</c> when the item does not exist in that club.
+    /// </summary>
+    Task<InventoryItem?> GetInventoryItemAsync(
+        Guid clubId,
+        Guid itemId,
+        CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Saves a new open loan (INC-43). Returns <c>null</c> when the item already has an open loan,
+    /// including when another loan was saved at the same moment; nothing is changed then.
+    /// </summary>
+    Task<ItemLoan?> BorrowItemAsync(
+        ItemLoan loan,
+        CancellationToken cancellationToken);
+
+    /// <summary>
     /// Adds a new scheduled event to a club workspace.
     /// </summary>
     Task<ClubEvent> CreateEventAsync(

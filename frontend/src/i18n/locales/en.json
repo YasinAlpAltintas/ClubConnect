@@ -513,6 +513,25 @@
         "descriptionTooLong": "Item description cannot exceed {{max}} characters.",
         "generic": "The item could not be saved. Please try again."
       }
-    }
+    },
+    "borrow": {
+      "button": "Borrow",
+      "buttonLabel": "Borrow {{name}}",
+      "title": "Borrow {{name}}",
+      "subtitle": "Pick the day you will bring it back.",
+      "returnDate": "Return date",
+      "cancel": "Cancel",
+      "submit": "Borrow",
+      "submitting": "Borrowing…",
+      "borrowed": "You borrowed “{{name}}”.",
+      "errors": {
+        "dateRequired": "Pick a return date.",
+        "datePast": "The return date cannot be in the past.",
+        "alreadyBorrowed": "Someone else just borrowed this item.",
+        "generic": "The item could not be borrowed. Please try again."
+      }
+    },
+    "borrowedByYou": "You have this item.",
+    "backBy": "Back by {{date}}"
   }
 }
