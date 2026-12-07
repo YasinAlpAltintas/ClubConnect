@@ -124,6 +124,9 @@
   }
   .proposal nav a[aria-current="page"] { background: var(--text); color: var(--bg); border-color: var(--text); }
   .proposal .spacer { flex: 1; }
+  .proposal .as-user { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+  .proposal .as-user select { padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 12px; }
+  .proposal .as-user select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   .proposal button[aria-pressed="true"] { border-color: var(--note); color: var(--note); }
 
   /* Story markers */
@@ -909,6 +912,9 @@
   <span><strong>Working prototype</strong> with example data. Changes stay in this browser.</span>
   <nav aria-label="Screens" id="proposal-nav"></nav>
   <span class="spacer"></span>
+  <label class="as-user" for="as-user">View as <select id="as-user" title="See the app as another person, to compare an admin with a member">
+    <option value="aj">Alex Janssens, Club Admin</option><option value="sp">Sara Peeters, Club Admin</option>
+    <option value="tw">Tom Willems, Club Member</option><option value="lm">Lena Maes, Club Member</option><option value="jd">Jonas De Smet, Club Member</option></select></label>
   <button type="button" data-act="simulate" title="Pretend another member does something">Simulate activity</button>
   <button type="button" data-act="reset-demo">Reset demo</button>
   <button type="button" id="notes-toggle" aria-pressed="false">Show Linear stories</button>
@@ -2285,6 +2291,14 @@
       window.scrollTo(0, 0)
     }
   }
+  // Prototype only: look at the app as another person (admin vs member).
+  const syncAsUser = () => { const sel = document.getElementById('as-user'); if (sel) sel.value = S.me }
+  function switchUser(id) {
+    S.me = id; S.auth = true
+    if (!roleIn(club())) S.current = (myClubs()[0] || S.clubs[0]).id
+    closeSheet(); refresh()
+    toast(`You now see the app as ${fullName(id)}, ${roleIn(club()) || 'not in this club'} in ${club().name}.`)
+  }
   const go = (r) => { if (location.hash === '#' + r) onHash(); else location.hash = r }
   function refresh() { save(); render(); if (sheet) renderSheet(false) }
 
@@ -2497,7 +2511,7 @@
         if (!roleIn(clubById('lr'))) { toast('Join Leuven Robotics Club first (reset the demo).'); return }
         SIM[S.sim % SIM.length](); S.sim++; save(); render()
       },
-      'reset-demo': () => { S = seed(); normalize(); save(); closeSheet(); applyPrefs(); go('overview'); toast('Demo data is back to the start.') },
+      'reset-demo': () => { S = seed(); normalize(); save(); closeSheet(); applyPrefs(); syncAsUser(); go('overview'); toast('Demo data is back to the start.') },
     }
     if (A[act]) { e.preventDefault(); A[act]() }
   })
@@ -2524,6 +2538,7 @@
   /* ---------- Events: changes ---------- */
   document.addEventListener('change', (e) => {
     const el = e.target
+    if (el.id === 'as-user') { switchUser(el.value); return }
     if (el.dataset.checkin) {
       const [eid, d, pid] = el.dataset.checkin.split('|'), k = `${eid}|${d}`, set = new Set(S.attendance[k] || [])
       el.checked ? set.add(pid) : set.delete(pid); S.attendance[k] = [...set]; refresh(); return
@@ -2597,7 +2612,9 @@
     login(f) {
       const ok = [setErr(f, 'email', emailOk(val(f, 'email')) ? '' : 'Enter a valid email address.'), setErr(f, 'pw', val(f, 'pw').length >= 8 ? '' : 'Your password has at least 8 characters.')].every(Boolean)
       if (!ok) return
-      S.auth = true; save(); go(myClubs().length ? 'clubs' : 'clubs')
+      const who = Object.keys(S.people).find((k) => S.people[k].email.toLowerCase() === val(f, 'email').trim().toLowerCase())
+      if (who) S.me = who
+      syncAsUser(); S.auth = true; save(); go(myClubs().length ? 'clubs' : 'clubs')
     },
     register(f) {
       const ok = [
@@ -2846,7 +2863,7 @@
   $('#proposal-nav').addEventListener('click', (e) => { if (e.target.closest('[data-demo]') && !S.auth) { S.auth = true; save() } })
 
   try { document.body.classList.toggle('collapsed', localStorage.getItem('cc-mock-collapsed') === '1') } catch {}
-  applyPrefs()
+  applyPrefs(); syncAsUser()
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e })
   window.addEventListener('hashchange', onHash)
   onHash()
