@@ -467,6 +467,13 @@
       "error": "Je taken konden niet geladen worden.",
       "empty": "Geen openstaande taken voor jou. Top!",
       "openBoard": "Takenbord openen"
+    },
+    "nextEvents": {
+      "title": "Volgende activiteiten",
+      "loading": "Activiteiten laden…",
+      "error": "De activiteiten konden niet geladen worden.",
+      "empty": "Geen komende activiteiten.",
+      "openCalendar": "Kalender openen"
     }
   }
 }
