@@ -519,12 +519,15 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
         Guid clubId,
         CancellationToken cancellationToken)
     {
-        // Only the open loan is loaded: it decides the status and the current borrower.
+        // Only the latest loan is loaded. An item has at most one open loan and it is always the latest,
+        // so the latest loan decides the status; for an available item it tells who returned it last (INC-34).
         return await context.InventoryItems
             .AsNoTracking()
             .Where(i => i.ClubId == clubId)
-            .Include(i => i.Loans.Where(l => l.ReturnedAtUtc == null))
+            .Include(i => i.Loans.OrderByDescending(l => l.BorrowedAtUtc).Take(1))
                 .ThenInclude(l => l.Borrower)
+            .Include(i => i.Loans.OrderByDescending(l => l.BorrowedAtUtc).Take(1))
+                .ThenInclude(l => l.ReturnedBy)
             .OrderBy(i => i.Name)
             .ThenBy(i => i.CreatedAtUtc)
             .ToListAsync(cancellationToken)
@@ -548,8 +551,10 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
         return await context.InventoryItems
             .AsNoTracking()
             .Where(i => i.ClubId == clubId && i.Id == itemId)
-            .Include(i => i.Loans.Where(l => l.ReturnedAtUtc == null))
+            .Include(i => i.Loans.OrderByDescending(l => l.BorrowedAtUtc).Take(1))
                 .ThenInclude(l => l.Borrower)
+            .Include(i => i.Loans.OrderByDescending(l => l.BorrowedAtUtc).Take(1))
+                .ThenInclude(l => l.ReturnedBy)
             .FirstOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
     }
@@ -579,6 +584,26 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
         }
 
         return loan;
+    }
+
+    public async Task<bool> ReturnLoanAsync(
+        Guid loanId,
+        Guid returnedByMemberId,
+        DateTimeOffset returnedAtUtc,
+        CancellationToken cancellationToken)
+    {
+        var loan = await context.ItemLoans
+            .FirstOrDefaultAsync(l => l.Id == loanId && l.ReturnedAtUtc == null, cancellationToken)
+            .ConfigureAwait(false);
+        if (loan is null)
+        {
+            return false;
+        }
+
+        loan.ReturnedAtUtc = returnedAtUtc;
+        loan.ReturnedByMemberId = returnedByMemberId;
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
     }
 
     public async Task<ClubTask?> GetTaskByIdAsync(

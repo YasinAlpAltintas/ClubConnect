@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type InventoryItemDto } from '../lib/api'
 import { formatDateOnly } from '../lib/dateOnly'
@@ -12,6 +13,10 @@ export interface InventoryListProps {
   currentMemberId?: string
   /** Opens the borrow dialog for an available item (INC-43); without it no Borrow buttons show. */
   onBorrow?: (item: InventoryItemDto) => void
+  /** Returns a borrowed item (INC-34); rejects with a message when it fails. Without it no Return buttons show. */
+  onReturn?: (item: InventoryItemDto) => Promise<void>
+  /** Club Admins can return every borrowed item, on behalf of the borrower (INC-34). */
+  canReturnAll?: boolean
 }
 
 /**
@@ -25,8 +30,30 @@ export default function InventoryList({
   onRetry,
   currentMemberId,
   onBorrow,
+  onReturn,
+  canReturnAll = false,
 }: InventoryListProps) {
   const { t, i18n } = useTranslation()
+  const [returningId, setReturningId] = useState<string | null>(null)
+  const [returnErrors, setReturnErrors] = useState<Record<string, string>>({})
+
+  async function handleReturn(item: InventoryItemDto) {
+    if (!onReturn || returningId) return
+    setReturningId(item.id)
+    setReturnErrors((errors) => {
+      const next = { ...errors }
+      delete next[item.id]
+      return next
+    })
+    try {
+      await onReturn(item)
+    } catch (err) {
+      const message = err instanceof Error && err.message ? err.message : t('inventory.return.error')
+      setReturnErrors((errors) => ({ ...errors, [item.id]: message }))
+    } finally {
+      setReturningId(null)
+    }
+  }
 
   if (isLoading) {
     return (
@@ -101,6 +128,21 @@ export default function InventoryList({
                   </span>
                 </p>
               )}
+              {item.status === 'available' && item.lastReturn && (
+                <p data-testid="inventory-item-last-return" className="mt-1 text-xs text-aurora-text-muted">
+                  {item.lastReturn.returnedByMemberId && item.lastReturn.returnedByMemberId !== item.lastReturn.borrowerMemberId
+                    ? t('inventory.return.returnedFor', {
+                        returner: item.lastReturn.returnedByDisplayName,
+                        borrower: item.lastReturn.borrowerDisplayName,
+                      })
+                    : t('inventory.return.returnedBy', { name: item.lastReturn.borrowerDisplayName })}
+                </p>
+              )}
+              {returnErrors[item.id] && (
+                <p data-testid="inventory-return-error" role="alert" className="mt-1 text-xs font-medium text-aurora-danger-bright">
+                  {returnErrors[item.id]}
+                </p>
+              )}
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <Badge
@@ -120,6 +162,19 @@ export default function InventoryList({
                   onClick={() => onBorrow(item)}
                 >
                   {t('inventory.borrow.button')}
+                </Button>
+              )}
+              {item.currentLoan && onReturn && (item.currentLoan.borrowerMemberId === currentMemberId || canReturnAll) && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  data-testid="inventory-return-btn"
+                  aria-label={t('inventory.return.buttonLabel', { name: item.name })}
+                  loading={returningId === item.id}
+                  disabled={returningId !== null && returningId !== item.id}
+                  onClick={() => void handleReturn(item)}
+                >
+                  {t('inventory.return.button')}
                 </Button>
               )}
             </div>

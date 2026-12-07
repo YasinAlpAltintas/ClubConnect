@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import InventoryList from './InventoryList'
 import { type InventoryItemDto } from '../lib/api'
@@ -18,6 +18,7 @@ const item = (id: string, name: string, status: InventoryItemDto['status'], desc
   status,
   createdAtUtc: '2026-11-01T10:00:00Z',
   currentLoan: status === 'borrowed' ? loan('someone-else', '2026-12-14') : null,
+  lastReturn: null,
 })
 
 const items: InventoryItemDto[] = [
@@ -108,5 +109,59 @@ describe('InventoryList (INC-41)', () => {
 
     expect(screen.getByTestId('inventory-item-yours')).toBeInTheDocument()
     expect(screen.queryByTestId('inventory-item-borrower')).not.toBeInTheDocument()
+  })
+
+  describe('returning (INC-34)', () => {
+    const mine = { ...item('i4', 'Drill', 'borrowed'), currentLoan: loan('me', '2026-12-20') }
+
+    it('shows Return on items I borrowed, not on items someone else borrowed (TC-34-01)', () => {
+      render(<InventoryList items={[items[0], mine]} currentMemberId="me" onReturn={vi.fn()} />)
+
+      const rows = screen.getAllByTestId('inventory-item')
+      expect(within(rows[0]).queryByTestId('inventory-return-btn')).not.toBeInTheDocument()
+      expect(within(rows[1]).getByTestId('inventory-return-btn')).toHaveAccessibleName('Return Drill')
+    })
+
+    it('lets a Club Admin return every borrowed item, but no available ones (TC-34-03)', () => {
+      render(<InventoryList items={[...items, mine]} currentMemberId="admin" canReturnAll onReturn={vi.fn()} />)
+
+      expect(screen.getAllByTestId('inventory-return-btn')).toHaveLength(2)
+    })
+
+    it('calls onReturn with the item', async () => {
+      const onReturn = vi.fn().mockResolvedValue(undefined)
+      render(<InventoryList items={[mine]} currentMemberId="me" onReturn={onReturn} />)
+
+      fireEvent.click(screen.getByTestId('inventory-return-btn'))
+
+      await waitFor(() => expect(onReturn).toHaveBeenCalledWith(mine))
+      expect(screen.queryByTestId('inventory-return-error')).not.toBeInTheDocument()
+    })
+
+    it('shows the error on the item when returning fails (TC-34-04)', async () => {
+      const onReturn = vi.fn().mockRejectedValue(new Error('This item was already returned.'))
+      render(<InventoryList items={[mine]} currentMemberId="me" onReturn={onReturn} />)
+
+      fireEvent.click(screen.getByTestId('inventory-return-btn'))
+
+      expect(await screen.findByTestId('inventory-return-error')).toHaveTextContent('This item was already returned.')
+    })
+
+    it('shows who returned an available item, and who it was for when an admin returned it (TC-34-02)', () => {
+      const returnedByBorrower = {
+        ...item('i5', 'Keys', 'available'),
+        lastReturn: { borrowerMemberId: 'b', borrowerDisplayName: 'Sara', returnedByMemberId: 'b', returnedByDisplayName: 'Sara', returnedAtUtc: '2026-12-07T11:00:00Z' },
+      }
+      const returnedByAdmin = {
+        ...item('i6', 'Ladder', 'available'),
+        lastReturn: { borrowerMemberId: 'b', borrowerDisplayName: 'Sara', returnedByMemberId: 'a', returnedByDisplayName: 'Alex', returnedAtUtc: '2026-12-07T11:00:00Z' },
+      }
+      render(<InventoryList items={[returnedByBorrower, returnedByAdmin, items[1]]} />)
+
+      const rows = screen.getAllByTestId('inventory-item')
+      expect(within(rows[0]).getByTestId('inventory-item-last-return')).toHaveTextContent('Last returned by Sara.')
+      expect(within(rows[1]).getByTestId('inventory-item-last-return')).toHaveTextContent('Returned by Alex for Sara.')
+      expect(within(rows[2]).queryByTestId('inventory-item-last-return')).not.toBeInTheDocument()
+    })
   })
 })

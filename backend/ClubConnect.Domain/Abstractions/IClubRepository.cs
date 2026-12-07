@@ -233,7 +233,8 @@ public interface IClubRepository
         CancellationToken cancellationToken);
 
     /// <summary>
-    /// Retrieves the inventory of a club with each item's open loan (if any) and its borrower, ordered by name (INC-41).
+    /// Retrieves the inventory of a club, ordered by name (INC-41), with each item's latest loan:
+    /// the open loan of a borrowed item, or the last returned loan of an available one (INC-34).
     /// </summary>
     Task<IReadOnlyList<InventoryItem>> GetInventoryForClubAsync(
         Guid clubId,
@@ -247,7 +248,16 @@ public interface IClubRepository
         CancellationToken cancellationToken);
 
     /// <summary>
-    /// Retrieves one inventory item of a club with its open loan (if any) and borrower (INC-43).
+    /// Closes an open loan (INC-34). Returns <c>false</c> when the loan does not exist or is already returned; nothing changes then.
+    /// </summary>
+    Task<bool> ReturnLoanAsync(
+        Guid loanId,
+        Guid returnedByMemberId,
+        DateTimeOffset returnedAtUtc,
+        CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Retrieves one inventory item of a club with its latest loan (open, or else the last returned one), borrower and returner (INC-43, INC-34).
     /// Returns <c>null</c> when the item does not exist in that club.
     /// </summary>
     Task<InventoryItem?> GetInventoryItemAsync(

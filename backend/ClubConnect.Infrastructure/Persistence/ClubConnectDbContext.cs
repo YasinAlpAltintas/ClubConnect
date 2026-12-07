@@ -319,6 +319,11 @@ public class ClubConnectDbContext : DbContext
                 .HasForeignKey(l => l.BorrowerMemberId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            entity.HasOne(l => l.ReturnedBy)
+                .WithMany()
+                .HasForeignKey(l => l.ReturnedByMemberId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             // At most one open loan per item: the database refuses a second borrower at the same time.
             entity.HasIndex(l => l.ItemId)
                 .IsUnique()

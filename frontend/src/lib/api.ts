@@ -547,6 +547,51 @@ export interface InventoryItemDto {
   createdAtUtc: string
   /** Set while the item is borrowed, otherwise null. */
   currentLoan: InventoryLoanDto | null
+  /** For an available item: its last return (INC-34); null when it was never borrowed. */
+  lastReturn: InventoryReturnDto | null
+}
+
+/** Who borrowed an item last and who pressed Return: the borrower, or a Club Admin for them (INC-34). */
+export interface InventoryReturnDto {
+  borrowerMemberId: string
+  borrowerDisplayName: string | null
+  returnedByMemberId: string | null
+  returnedByDisplayName: string | null
+  returnedAtUtc: string
+}
+
+/**
+ * Returns a borrowed item (INC-34): the borrower, or a Club Admin on their behalf.
+ * Fails with status 409 when the item is not borrowed any more.
+ */
+export async function returnInventoryItem(
+  clubId: string,
+  itemId: string,
+  token?: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<InventoryItemDto> {
+  const res = await fetchFn(`/api/clubs/${clubId}/inventory/${itemId}/return`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  })
+
+  if (!res.ok) {
+    let errorDetail = `Failed to return item (${res.status})`
+    try {
+      const data = await res.json()
+      if (data?.detail) errorDetail = data.detail
+    } catch {
+      // ignore
+    }
+    const error = new Error(errorDetail) as Error & { status?: number }
+    error.status = res.status
+    throw error
+  }
+
+  return (await res.json()) as InventoryItemDto
 }
 
 /**
