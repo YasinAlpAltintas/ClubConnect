@@ -873,6 +873,9 @@
   .qr rect { fill: var(--qr-ink); }
   .qr .qr-paper { fill: var(--qr-paper); }
   .att-cell { display: inline-flex; align-items: center; gap: 8px; }
+  .person-mail { display: block; color: var(--text-3); font-size: 12px; }
+  td.detail { min-width: 140px; white-space: normal; font-size: 14px; }
+  td.detail.nowrap { white-space: nowrap; min-width: 0; }
   .att-cell .bar { width: 64px; margin: 0; }
   .approval-open { display: block; min-width: 0; padding: 4px 8px; margin-left: -8px; border: 0; border-radius: 8px; background: none; text-align: left; font: inherit; color: inherit; }
   .approval-open:hover { background: var(--raised); }
@@ -957,10 +960,23 @@
   const HOUR = 3600e3
 
   /* ---------- Example data ---------- */
+  // What members filled in when they joined a club (INC-72), per 'club|person'. Lena skipped the optional field.
+  function seedDetails() {
+    return {
+      'lr|aj': { f1: '+32 470 12 34 56', f2: 'Naamsestraat 42, 3000 Leuven', f3: 'Marie Janssens, +32 476 98 76 54' },
+      'lr|sp': { f1: '+32 471 23 45 67', f2: 'Tiensestraat 8, 3000 Leuven', f3: 'Peter Peeters, +32 475 11 22 33' },
+      'lr|tw': { f1: '+32 472 34 56 78', f2: 'Brusselsestraat 115, 3000 Leuven', f3: 'Els Willems, +32 478 44 55 66' },
+      'lr|lm': { f1: '+32 473 45 67 89', f2: 'Diestsestraat 27, 3000 Leuven' },
+      'lr|jd': { f1: '+32 474 56 78 90', f2: 'Kapucijnenvoer 3, 3000 Leuven', f3: 'Koen De Smet, +32 479 77 88 99' },
+      'rn|mk': { r1: '+32 470 65 43 21', r2: 'Genk' }, 'rn|ea': { r1: '+32 471 76 54 32', r2: 'Hasselt' },
+      'rn|yd': { r1: '+32 472 87 65 43' }, 'rn|aj': { r1: '+32 470 12 34 56', r2: 'Leuven' },
+    }
+  }
   function seed() {
     const now = Date.now()
     return {
       auth: true, me: 'aj',
+      details: seedDetails(),
       people: {
         aj: { first: 'Alex', last: 'Janssens', email: 'alex@example.com' },
         sp: { first: 'Sara', last: 'Peeters', email: 'sara@example.com' },
@@ -1089,7 +1105,7 @@
   try { S = JSON.parse(localStorage.getItem(KEY)) } catch { S = null }
   if (!S || !S.prefs) S = seed()
   // Tasks have a list of assignees (up to 5); older data had one
-  const normalize = () => { S.tasks.forEach((x) => { if (!Array.isArray(x.assignees)) x.assignees = x.assignee ? [x.assignee] : []; delete x.assignee }); S.calView ??= 'month'; S.calWeek ??= '2026-11-30'; S.meetings ??= []; S.prefs.cal.meetings ??= true; S.prefs.notify.meeting ??= { app: true, email: true, push: false }; S.posts ??= []; S.polls ??= []; S.attendance ??= {}; S.prefs.notify.post ??= { app: true, email: true, push: true }; S.prefs.notify.poll ??= { app: true, email: false, push: false } }
+  const normalize = () => { S.details ??= seedDetails(); S.tasks.forEach((x) => { if (!Array.isArray(x.assignees)) x.assignees = x.assignee ? [x.assignee] : []; delete x.assignee }); S.calView ??= 'month'; S.calWeek ??= '2026-11-30'; S.meetings ??= []; S.prefs.cal.meetings ??= true; S.prefs.notify.meeting ??= { app: true, email: true, push: false }; S.posts ??= []; S.polls ??= []; S.attendance ??= {}; S.prefs.notify.post ??= { app: true, email: true, push: true }; S.prefs.notify.poll ??= { app: true, email: false, push: false } }
   normalize()
   { const base = seed().approvals; S.approvals.forEach((a) => { const b = base.find((x) => x.id === a.id); if (b && !('note' in a)) Object.assign(a, b); a.status ??= 'open' }); if (!S.approvals.some((a) => a.id === 'a4')) S.approvals.push(base.find((a) => a.id === 'a4')); S.prefs.notify.approval ??= { app: true, email: true, push: true } }
   S.prefs.cal ??= { events: true, tasks: S.prefs.calTasks ?? true, recurring: true, scope: 'club', hidden: [] }
@@ -1222,12 +1238,7 @@
   }
   // Attendance per event occurrence
   const attOf = (eid, d) => S.attendance[`${eid}|${d}`] || []
-  function attendCell(uid) {
-    const sessions = Object.keys(S.attendance).filter((k) => eventById(k.split('|')[0])?.club === S.current)
-    if (!sessions.length) return '<span class="muted">No check-ins yet</span>'
-    const n = sessions.filter((k) => S.attendance[k].includes(uid)).length
-    return `<span class="att-cell" title="Checked in at ${n} of ${sessions.length} activities"><span class="bar"><span style="width:${Math.round((n / sessions.length) * 100)}%"></span></span><span class="num">${n} of ${sessions.length}</span></span>`
-  }
+
   let installEvt = null
   const meetOne = (c) => c?.meet || 'Meeting'
   const meetMany = (c) => { const n = meetOne(c); return /meeting$/i.test(n) ? n + 's' : n }
@@ -1555,11 +1566,11 @@
       return `${head(t('members'), `<span class="num">${c.members.length}</span> people in this club`)}
       <div class="card table-wrap">
         <table>
-          <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Joined</th>${admin ? '<th scope="col">Attendance</th>' : ''}<th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Joined</th>${admin ? c.fields.map((f) => `<th scope="col">${esc(f.label)}</th>`).join('') : ''}<th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
           <tbody>${c.members.map(([id, role, joined]) => `<tr>
-            <td><span class="person">${avatar(id)}${esc(fullName(id))}</span></td><td class="muted">${esc(S.people[id].email)}</td>
+            <td><span class="person">${avatar(id)}<span>${esc(fullName(id))}<small class="person-mail">${esc(S.people[id].email)}</small></span></span></td>
             <td>${admin && id !== S.me ? `<label class="sr-only" for="role-${id}">Role of ${esc(fullName(id))}</label><select class="inline" id="role-${id}" data-role="${id}"><option ${role === 'Club Admin' ? 'selected' : ''}>Club Admin</option><option ${role === 'Club Member' ? 'selected' : ''}>Club Member</option></select>` : roleBadge(role)}</td>
-            <td class="muted num">${fmtDate(joined, { day: 'numeric', month: 'short', year: 'numeric' })}</td>${admin ? `<td>${attendCell(id)}</td>` : ''}
+            <td class="muted num">${fmtDate(joined, { day: 'numeric', month: 'short', year: 'numeric' })}</td>${admin ? c.fields.map((f) => { const v = (S.details[`${c.id}|${id}`] || {})[f.id]; return v ? `<td class="detail${f.type === 'Phone' ? ' num nowrap' : ''}">${esc(v)}</td>` : `<td class="muted">${f.req ? 'Missing' : 'Not filled in'}</td>` }).join('') : ''}
             <td style="text-align:right">${id === S.me ? '<span class="muted">You</span>' : admin ? `<button type="button" class="btn btn-danger btn-sm" data-act="remove-member" data-id="${id}">Remove</button>` : ''}</td></tr>`).join('')}</tbody>
         </table>
       </div>
@@ -2840,6 +2851,7 @@
   FORMS.join.finish = () => {
     const target = clubById(sheet.data.clubId)
     target.members.push([S.me, 'Club Member', TODAY])
+    S.details[`${target.id}|${S.me}`] = Object.fromEntries(target.fields.map((fl) => [fl.id, (sheet.data[fl.id] || '').trim()]).filter(([, v]) => v))
     S.current = target.id; S.lastOpened = target.id
     closeSheet(); save(); go('overview'); toast(`You joined ${target.name}.`)
   }
