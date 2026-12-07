@@ -372,7 +372,15 @@
     "assignError": "The assignee could not be changed. Please try again.",
     "statusLabel": "Status of {{title}}",
     "statusError": "The status could not be changed. Please try again.",
-    "dragCard": "draggable task"
+    "dragCard": "draggable task",
+    "details": {
+      "close": "Close",
+      "discussion": "Discussion",
+      "loading": "Loading comments…",
+      "error": "The comments could not be loaded.",
+      "retry": "Try again",
+      "empty": "No comments yet."
+    }
   },
   "onboarding": {
     "title": "Welcome to ClubConnect!",
