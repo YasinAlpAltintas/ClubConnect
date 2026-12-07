@@ -1,7 +1,11 @@
-import { useQuery } from '@tanstack/react-query'
+import { type FormEvent, useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { type ClubTaskDto, getTaskComments } from '../lib/api'
-import { Badge, Button, Modal, Spinner } from './ui'
+import { type ClubTaskDto, type TaskCommentDto, addTaskComment, getTaskComments } from '../lib/api'
+import { Alert, Badge, Button, Modal, Spinner } from './ui'
+
+/** Same limit as the server (INC-40). */
+export const MAX_COMMENT_LENGTH = 1000
 
 export interface TaskDetailsModalProps {
   clubId: string
@@ -9,6 +13,7 @@ export interface TaskDetailsModalProps {
   token?: string
   onClose: () => void
   getCommentsFn?: typeof getTaskComments
+  addCommentFn?: typeof addTaskComment
 }
 
 /**
@@ -21,8 +26,41 @@ export default function TaskDetailsModal({
   token,
   onClose,
   getCommentsFn = getTaskComments,
+  addCommentFn = addTaskComment,
 }: TaskDetailsModalProps) {
   const { t, i18n } = useTranslation()
+  const queryClient = useQueryClient()
+  const queryKey = ['task-comments', clubId, task.id]
+  const [draft, setDraft] = useState('')
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault()
+    if (isSubmitting) return
+    const body = draft.trim()
+    if (!body) {
+      setSubmitError(t('tasks.details.commentRequired'))
+      return
+    }
+    if (body.length > MAX_COMMENT_LENGTH) {
+      setSubmitError(t('tasks.details.commentTooLong', { max: MAX_COMMENT_LENGTH }))
+      return
+    }
+    setSubmitError(null)
+    setIsSubmitting(true)
+    try {
+      const saved = await addCommentFn(clubId, task.id, body, token)
+      // Only a comment the server saved is shown; the text is cleared after that.
+      queryClient.setQueryData<TaskCommentDto[]>(queryKey, (old = []) => [...old, saved])
+      setDraft('')
+    } catch {
+      // Keep the typed text so the member can try again.
+      setSubmitError(t('tasks.details.commentError'))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
   const {
     data: comments = [],
     isLoading,
@@ -30,7 +68,7 @@ export default function TaskDetailsModal({
     refetch,
     isFetching,
   } = useQuery({
-    queryKey: ['task-comments', clubId, task.id],
+    queryKey,
     queryFn: () => getCommentsFn(clubId, task.id, token),
   })
 
@@ -102,6 +140,44 @@ export default function TaskDetailsModal({
             </ol>
           )}
         </section>
+
+        <form onSubmit={(e) => void handleSubmit(e)} noValidate className="mt-4 border-t border-aurora-border pt-4" data-testid="task-comment-form">
+          <label htmlFor="task-comment-input" className="block text-xs font-semibold text-aurora-text">
+            {t('tasks.details.addComment')}
+          </label>
+          <textarea
+            id="task-comment-input"
+            data-testid="task-comment-input"
+            value={draft}
+            onChange={(e) => {
+              setDraft(e.target.value)
+              if (submitError) setSubmitError(null)
+            }}
+            onKeyDown={(e) => {
+              // Ctrl/Cmd + Enter sends, like most chat and comment boxes.
+              if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) void handleSubmit(e)
+            }}
+            rows={3}
+            maxLength={MAX_COMMENT_LENGTH}
+            placeholder={t('tasks.details.commentPlaceholder')}
+            aria-invalid={submitError ? true : undefined}
+            aria-describedby="task-comment-hint"
+            className="mt-1 w-full resize-y rounded-xl bg-aurora-elevated px-3.5 py-2 text-sm text-aurora-text ring-1 ring-aurora-border placeholder:text-aurora-text-muted focus:ring-2 focus:ring-aurora-primary focus:outline-hidden"
+          />
+          {submitError && (
+            <Alert tone="danger" className="mt-2" data-testid="task-comment-error">
+              {submitError}
+            </Alert>
+          )}
+          <div className="mt-2 flex items-center justify-between gap-3">
+            <span id="task-comment-hint" className="text-[11px] text-aurora-text-muted">
+              {t('tasks.details.commentCount', { count: draft.trim().length, max: MAX_COMMENT_LENGTH })}
+            </span>
+            <Button type="submit" size="sm" data-testid="task-comment-submit" loading={isSubmitting}>
+              {t('tasks.details.send')}
+            </Button>
+          </div>
+        </form>
       </div>
     </Modal>
   )

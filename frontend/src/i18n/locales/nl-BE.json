@@ -379,7 +379,14 @@
       "loading": "Reacties laden…",
       "error": "De reacties konden niet geladen worden.",
       "retry": "Opnieuw proberen",
-      "empty": "Nog geen reacties."
+      "empty": "Nog geen reacties.",
+      "addComment": "Reactie toevoegen",
+      "commentPlaceholder": "Stel een vraag of deel een update…",
+      "send": "Versturen",
+      "commentRequired": "Schrijf eerst een reactie.",
+      "commentTooLong": "Een reactie mag maximaal {{max}} tekens bevatten.",
+      "commentError": "De reactie kon niet opgeslagen worden. Je tekst blijft staan, zodat je het opnieuw kunt proberen.",
+      "commentCount": "{{count}}/{{max}}"
     }
   },
   "onboarding": {

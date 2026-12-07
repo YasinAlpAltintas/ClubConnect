@@ -379,7 +379,14 @@
       "loading": "Loading comments…",
       "error": "The comments could not be loaded.",
       "retry": "Try again",
-      "empty": "No comments yet."
+      "empty": "No comments yet.",
+      "addComment": "Add a comment",
+      "commentPlaceholder": "Ask a question or share an update…",
+      "send": "Send",
+      "commentRequired": "Write a comment first.",
+      "commentTooLong": "A comment can be at most {{max}} characters.",
+      "commentError": "The comment could not be saved. Your text is kept, so you can try again.",
+      "commentCount": "{{count}}/{{max}}"
     }
   },
   "onboarding": {

@@ -28,7 +28,8 @@ public class ClubsController(
     CreateClubTaskUseCase? createClubTaskUseCase = null,
     AssignClubTaskUseCase? assignClubTaskUseCase = null,
     UpdateClubTaskStatusUseCase? updateClubTaskStatusUseCase = null,
-    GetTaskCommentsUseCase? getTaskCommentsUseCase = null) : ControllerBase
+    GetTaskCommentsUseCase? getTaskCommentsUseCase = null,
+    AddTaskCommentUseCase? addTaskCommentUseCase = null) : ControllerBase
 {
     private readonly IJwtTokenService _jwtTokenService =
         jwtTokenService ?? new Infrastructure.Security.JwtTokenService(new ConfigurationBuilder().Build());
@@ -951,6 +952,78 @@ public class ClubsController(
             GetTaskCommentsStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Violation }),
             GetTaskCommentsStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
             _ => StatusCode(StatusCodes.Status500InternalServerError, new { error = "retrieval_failed", detail = outcome.Violation })
+        };
+    }
+
+    /// <summary>
+    /// Request body for <c>POST /api/clubs/{id}/tasks/{taskId}/comments</c> (INC-40).
+    /// Only the text is read: the author always comes from the login token.
+    /// </summary>
+    public sealed record AddTaskCommentRequest(string? Body);
+
+    /// <summary>
+    /// Adds a comment to a task (INC-40). Any authenticated member of the club may comment.
+    /// 201 → saved comment · 400 → blank or too long · 401 → unauthenticated · 403 → not a club member · 404 → club or task not found.
+    /// </summary>
+    [HttpPost("{id:guid}/tasks/{taskId:guid}/comments")]
+    [ProducesResponseType(typeof(TaskCommentResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> AddTaskComment(
+        [FromRoute] Guid id,
+        [FromRoute] Guid taskId,
+        [FromBody] AddTaskCommentRequest request,
+        CancellationToken cancellationToken)
+    {
+        var authHeader = Request?.Headers.Authorization.ToString();
+        if (string.IsNullOrWhiteSpace(authHeader) || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        {
+            return Unauthorized(new { error = "unauthorized", detail = "Authorization header is missing or malformed." });
+        }
+
+        var token = authHeader["Bearer ".Length..].Trim();
+        var validation = _jwtTokenService.ValidateToken(token);
+
+        if (validation.Status == JwtValidationStatus.Expired)
+        {
+            return Unauthorized(new { error = "token_expired", detail = "The session has expired. Please log in again." });
+        }
+
+        if (validation.Status != JwtValidationStatus.Valid || validation.MemberId is null)
+        {
+            return Unauthorized(new { error = "invalid_token", detail = "The provided token is invalid." });
+        }
+
+        if (addTaskCommentUseCase is null)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "service_unavailable", detail = "Task comment service is unavailable." });
+        }
+
+        if (request is null)
+        {
+            return BadRequest(new { error = "invalid_input", detail = "Request body is required." });
+        }
+
+        var outcome = await addTaskCommentUseCase.ExecuteAsync(new AddTaskCommentCommand
+        {
+            ClubId = id,
+            TaskId = taskId,
+            AuthorMemberId = validation.MemberId.Value,
+            Body = request.Body ?? string.Empty
+        }, cancellationToken).ConfigureAwait(false);
+
+        return outcome.Status switch
+        {
+            AddTaskCommentStatus.Success => CreatedAtAction(
+                nameof(GetTaskComments),
+                new { id, taskId },
+                MapToCommentResponse(outcome.Comment!)),
+            AddTaskCommentStatus.NotFound => NotFound(new { error = "not_found", detail = outcome.Violation }),
+            AddTaskCommentStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Violation }),
+            AddTaskCommentStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
+            _ => StatusCode(StatusCodes.Status500InternalServerError, new { error = "comment_failed", detail = outcome.Violation })
         };
     }
 

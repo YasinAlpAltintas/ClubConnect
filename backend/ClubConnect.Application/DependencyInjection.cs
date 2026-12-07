@@ -29,6 +29,7 @@ public static class DependencyInjection
         services.AddScoped<AssignClubTaskUseCase>();
         services.AddScoped<UpdateClubTaskStatusUseCase>();
         services.AddScoped<GetTaskCommentsUseCase>();
+        services.AddScoped<AddTaskCommentUseCase>();
         return services;
     }
 }

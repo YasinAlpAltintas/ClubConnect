@@ -504,6 +504,16 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
             .ConfigureAwait(false);
     }
 
+    public async Task<TaskComment> AddTaskCommentAsync(
+        TaskComment comment,
+        CancellationToken cancellationToken)
+    {
+        await context.TaskComments.AddAsync(comment, cancellationToken).ConfigureAwait(false);
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await context.Entry(comment).Reference(c => c.Author).LoadAsync(cancellationToken).ConfigureAwait(false);
+        return comment;
+    }
+
     public async Task<ClubTask?> GetTaskByIdAsync(
         Guid clubId,
         Guid taskId,
