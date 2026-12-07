@@ -491,6 +491,28 @@
     "status": {
       "available": "Available",
       "borrowed": "Borrowed"
+    },
+    "add": {
+      "button": "Add item",
+      "title": "Add item",
+      "subtitle": "Register new gear. New items are Available.",
+      "close": "Close",
+      "fields": {
+        "name": "Name",
+        "namePlaceholder": "e.g. Beamer",
+        "description": "Description",
+        "descriptionPlaceholder": "Optional details, like the brand or where it is kept"
+      },
+      "cancel": "Cancel",
+      "submit": "Add item",
+      "submitting": "Adding…",
+      "added": "“{{name}}” was added to the inventory.",
+      "errors": {
+        "nameRequired": "Item name is required.",
+        "nameTooLong": "Item name cannot exceed {{max}} characters.",
+        "descriptionTooLong": "Item description cannot exceed {{max}} characters.",
+        "generic": "The item could not be saved. Please try again."
+      }
     }
   }
 }

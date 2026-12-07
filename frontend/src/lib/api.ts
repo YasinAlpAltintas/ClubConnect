@@ -561,6 +561,44 @@ export async function getClubInventory(
   return (await res.json()) as InventoryItemDto[]
 }
 
+/** Body for adding an inventory item (INC-32). */
+export interface AddInventoryItemPayload {
+  name: string
+  description?: string
+}
+
+/** Adds an item to the club's inventory (INC-32). Club Admins only; the new item is Available. */
+export async function addInventoryItem(
+  clubId: string,
+  payload: AddInventoryItemPayload,
+  token?: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<InventoryItemDto> {
+  const res = await fetchFn(`/api/clubs/${clubId}/inventory`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(payload),
+  })
+
+  if (!res.ok) {
+    let errorDetail = `Failed to add item (${res.status})`
+    try {
+      const data = await res.json()
+      if (data?.detail) errorDetail = data.detail
+    } catch {
+      // ignore
+    }
+    const error = new Error(errorDetail) as Error & { status?: number }
+    error.status = res.status
+    throw error
+  }
+
+  return (await res.json()) as InventoryItemDto
+}
+
 export interface CreateClubTaskPayload {
   title: string
   description?: string

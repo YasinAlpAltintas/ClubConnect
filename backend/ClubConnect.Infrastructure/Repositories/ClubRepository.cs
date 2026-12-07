@@ -530,6 +530,15 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
             .ConfigureAwait(false);
     }
 
+    public async Task<InventoryItem> AddInventoryItemAsync(
+        InventoryItem item,
+        CancellationToken cancellationToken)
+    {
+        await context.InventoryItems.AddAsync(item, cancellationToken).ConfigureAwait(false);
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return item;
+    }
+
     public async Task<ClubTask?> GetTaskByIdAsync(
         Guid clubId,
         Guid taskId,
