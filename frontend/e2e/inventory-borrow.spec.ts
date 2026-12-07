@@ -101,4 +101,30 @@ test.describe('INC-43/44: Borrow an item with a return date', () => {
     expect(list[0].status).toBe('available')
     expect(list[0].currentLoan).toBeNull()
   })
+
+  test('UI: other members see who has the item; available items show no borrower (TC-42-01, TC-42-02)', async ({ page, request }) => {
+    const { admin, member, club, item, auth } = await setUp(request, 'borrower-ui')
+    await request.post(`/api/clubs/${club.id}/inventory`, { headers: auth(admin.token), data: { name: 'Walkie-talkie' } })
+    await request.patch('/api/auth/me', { headers: auth(member.token), data: { displayName: 'Sara Peeters' } })
+    const borrowed = await request.post(`/api/clubs/${club.id}/inventory/${item.id}/borrow`, {
+      headers: auth(member.token),
+      data: { expectedReturnDate: day(4) },
+    })
+    expect(borrowed.status()).toBe(200)
+
+    await page.goto('/#login')
+    await page.fill('#email', admin.email)
+    await page.fill('#password', password)
+    await page.click('button[type="submit"]')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await page.getByTestId(`enter-dashboard-${club.id}`).click()
+    await page.getByTestId('dashboard-inventory-btn').click()
+
+    const rows = page.getByTestId('inventory-item')
+    await expect(rows).toHaveCount(2)
+    await expect(rows.nth(0).getByTestId('inventory-item-name')).toHaveText('Beamer')
+    await expect(rows.nth(0).getByTestId('inventory-item-borrower')).toHaveText(/Sara Peeters/)
+    await expect(rows.nth(1).getByTestId('inventory-item-borrower')).toHaveCount(0)
+    await expect(rows.nth(1).getByTestId('inventory-borrow-btn')).toBeVisible()
+  })
 })

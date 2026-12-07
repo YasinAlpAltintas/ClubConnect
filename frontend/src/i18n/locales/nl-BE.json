@@ -532,6 +532,7 @@
       }
     },
     "borrowedByYou": "Jij hebt dit item.",
-    "backBy": "Terug tegen {{date}}"
+    "backBy": "Terug tegen {{date}}",
+    "borrowedBy": "Geleend door {{name}}."
   }
 }

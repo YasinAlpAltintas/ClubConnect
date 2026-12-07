@@ -1040,7 +1040,10 @@ public class ClubsController(
         DateTimeOffset CreatedAtUtc,
         ItemLoanResponse? CurrentLoan);
 
-    /// <summary>The open loan of a borrowed item (INC-43, INC-44); <c>null</c> for available items.</summary>
+    /// <summary>
+    /// The open loan of a borrowed item (INC-43, INC-44); <c>null</c> for available items.
+    /// The borrower's name is their display name, or their e-mail address when they have none yet (INC-42).
+    /// </summary>
     public sealed record ItemLoanResponse(
         Guid BorrowerMemberId,
         string? BorrowerDisplayName,
@@ -1061,7 +1064,9 @@ public class ClubsController(
                 ? null
                 : new ItemLoanResponse(
                     openLoan.BorrowerMemberId,
-                    openLoan.Borrower?.DisplayName,
+                    openLoan.Borrower is null
+                        ? null
+                        : string.IsNullOrWhiteSpace(openLoan.Borrower.DisplayName) ? openLoan.Borrower.Email : openLoan.Borrower.DisplayName,
                     openLoan.BorrowedAtUtc,
                     openLoan.ExpectedReturnDate));
     }
