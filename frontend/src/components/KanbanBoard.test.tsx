@@ -160,7 +160,7 @@ describe('KanbanBoard', () => {
     }
 
     it('shows the saved status of each card, with the three columns as options, keyboard-operable as a native select', () => {
-      render(<KanbanBoard tasks={sampleTasks} onStatusChange={vi.fn()} />)
+      render(<KanbanBoard tasks={sampleTasks} canManage onStatusChange={vi.fn()} />)
 
       const select = statusSelectFor('a-t2')
       expect(select.value).toBe('in_progress')
@@ -170,7 +170,7 @@ describe('KanbanBoard', () => {
 
     it('saves any transition, including reopening a done task (TC-35-01, TC-35-03)', async () => {
       const onStatusChange = vi.fn().mockResolvedValue(undefined)
-      render(<KanbanBoard tasks={sampleTasks} onStatusChange={onStatusChange} />)
+      render(<KanbanBoard tasks={sampleTasks} canManage onStatusChange={onStatusChange} />)
 
       fireEvent.change(statusSelectFor('a-t1'), { target: { value: 'in_progress' } })
       await waitFor(() => expect(onStatusChange).toHaveBeenCalledWith('a-t1', 'in_progress'))
@@ -181,7 +181,7 @@ describe('KanbanBoard', () => {
 
     it('does nothing when the current status is chosen again (TC-35-05)', () => {
       const onStatusChange = vi.fn()
-      render(<KanbanBoard tasks={sampleTasks} onStatusChange={onStatusChange} />)
+      render(<KanbanBoard tasks={sampleTasks} canManage onStatusChange={onStatusChange} />)
 
       fireEvent.change(statusSelectFor('a-t1'), { target: { value: 'todo' } })
 
@@ -190,7 +190,7 @@ describe('KanbanBoard', () => {
 
     it('shows an error and keeps the saved status when saving fails (TC-35-08)', async () => {
       const onStatusChange = vi.fn().mockRejectedValue(new Error('boom'))
-      render(<KanbanBoard tasks={sampleTasks} onStatusChange={onStatusChange} />)
+      render(<KanbanBoard tasks={sampleTasks} canManage onStatusChange={onStatusChange} />)
 
       fireEvent.change(statusSelectFor('a-t1'), { target: { value: 'done' } })
 
@@ -231,12 +231,12 @@ describe('KanbanBoard', () => {
       expect(screen.getByTestId('kanban-task-a-t1')).not.toHaveAttribute('draggable', 'true')
       unmount()
 
-      render(<KanbanBoard tasks={sampleTasks} onStatusChange={vi.fn()} />)
+      render(<KanbanBoard tasks={sampleTasks} canManage onStatusChange={vi.fn()} />)
       expect(screen.getByTestId('kanban-task-a-t1')).toHaveAttribute('draggable', 'true')
     })
 
     it('marks the other columns as drop targets while dragging, and the hovered one as active (TC-36-01)', () => {
-      render(<KanbanBoard tasks={sampleTasks} onStatusChange={vi.fn()} />)
+      render(<KanbanBoard tasks={sampleTasks} canManage onStatusChange={vi.fn()} />)
 
       drag('a-t1', 'done')
 
@@ -250,7 +250,7 @@ describe('KanbanBoard', () => {
 
     it('saves the new status on drop, with the same call as the dropdown, including reopening (TC-36-02, TC-36-03)', async () => {
       const onStatusChange = vi.fn().mockResolvedValue(undefined)
-      render(<KanbanBoard tasks={sampleTasks} onStatusChange={onStatusChange} />)
+      render(<KanbanBoard tasks={sampleTasks} canManage onStatusChange={onStatusChange} />)
 
       drag('a-t1', 'in_progress').drop()
       await waitFor(() => expect(onStatusChange).toHaveBeenCalledWith('a-t1', 'in_progress'))
@@ -262,7 +262,7 @@ describe('KanbanBoard', () => {
 
     it('ignores drops on the column the task is already in', () => {
       const onStatusChange = vi.fn()
-      render(<KanbanBoard tasks={sampleTasks} onStatusChange={onStatusChange} />)
+      render(<KanbanBoard tasks={sampleTasks} canManage onStatusChange={onStatusChange} />)
 
       drag('a-t1', 'todo').drop()
 
@@ -271,7 +271,7 @@ describe('KanbanBoard', () => {
 
     it('ignores drops of something that is not a task', () => {
       const onStatusChange = vi.fn()
-      render(<KanbanBoard tasks={sampleTasks} onStatusChange={onStatusChange} />)
+      render(<KanbanBoard tasks={sampleTasks} canManage onStatusChange={onStatusChange} />)
 
       const dataTransfer = makeDataTransfer()
       dataTransfer.setData('text/plain', 'a-t1')
@@ -282,7 +282,7 @@ describe('KanbanBoard', () => {
 
     it('shows an error and keeps the card in its saved column when saving fails (TC-36-05)', async () => {
       const onStatusChange = vi.fn().mockRejectedValue(new Error('boom'))
-      render(<KanbanBoard tasks={sampleTasks} onStatusChange={onStatusChange} />)
+      render(<KanbanBoard tasks={sampleTasks} canManage onStatusChange={onStatusChange} />)
 
       drag('a-t1', 'done').drop()
 
@@ -294,9 +294,54 @@ describe('KanbanBoard', () => {
     })
 
     it('keeps the dropdown as the accessible alternative (TC-36-06)', () => {
-      render(<KanbanBoard tasks={sampleTasks} onStatusChange={vi.fn()} />)
+      render(<KanbanBoard tasks={sampleTasks} canManage onStatusChange={vi.fn()} />)
 
       expect(screen.getByLabelText('Status of Book the hall')).toBeInTheDocument()
+    })
+  })
+
+  describe('who may change the status (INC-103)', () => {
+    // Members see Alice's task (a-t1), an unassigned task (a-t2) and Bob's task (a-t3); Bob is "m-2".
+    function renderAsBob(onStatusChange = vi.fn()) {
+      render(<KanbanBoard tasks={sampleTasks} currentMemberId="m-2" onStatusChange={onStatusChange} />)
+      return onStatusChange
+    }
+
+    it('lets a member move only the task assigned to them', () => {
+      renderAsBob()
+
+      expect(screen.getByTestId('kanban-task-a-t3')).toHaveAttribute('draggable', 'true')
+      expect(within(screen.getByTestId('kanban-task-a-t3')).getByTestId('kanban-task-status-select')).toBeInTheDocument()
+
+      for (const id of ['a-t1', 'a-t2']) {
+        expect(screen.getByTestId(`kanban-task-${id}`)).not.toHaveAttribute('draggable', 'true')
+        expect(within(screen.getByTestId(`kanban-task-${id}`)).queryByTestId('kanban-task-status-select')).toBeNull()
+      }
+      expect(screen.getByTestId('kanban-move-hint')).toHaveTextContent('tasks assigned to you')
+    })
+
+    it("ignores a drop of someone else's task by a member", () => {
+      const onStatusChange = renderAsBob()
+      const dataTransfer = {
+        types: ['application/x-clubconnect-task'],
+        getData: () => 'a-t1',
+        setData: () => {},
+        dropEffect: 'none',
+        effectAllowed: 'all',
+      }
+
+      fireEvent.drop(screen.getByTestId('kanban-column-done'), { dataTransfer })
+
+      expect(onStatusChange).not.toHaveBeenCalled()
+    })
+
+    it('lets an admin move every task, including unassigned ones, without the member hint', () => {
+      render(<KanbanBoard tasks={sampleTasks} canManage currentMemberId="m-1" onStatusChange={vi.fn()} />)
+
+      for (const id of ['a-t1', 'a-t2', 'a-t3']) {
+        expect(screen.getByTestId(`kanban-task-${id}`)).toHaveAttribute('draggable', 'true')
+      }
+      expect(screen.queryByTestId('kanban-move-hint')).toBeNull()
     })
   })
 
