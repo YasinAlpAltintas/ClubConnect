@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import Logo from './Logo'
 
 /** One step of the location shown after the logo (INC-64), e.g. "My clubs › Robotics › Tasks". */
 export interface AppHeaderCrumb {
@@ -26,7 +27,7 @@ export default function AppHeader({ location, start, end }: AppHeaderProps) {
   return (
     <header className="glass-surface sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-aurora-border px-4 py-3 shadow-aurora-1 sm:px-6">
       <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-        <span className="shrink-0 text-xl font-bold tracking-tight text-aurora-primary">{t('app.name')}</span>
+        <Logo className="shrink-0" />
         {location && location.length > 0 ? (
           <nav aria-label={t('header.location')} className="min-w-0" data-testid="header-location">
             <ol className="flex min-w-0 items-center gap-1.5 text-sm">

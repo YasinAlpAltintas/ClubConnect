@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { Logo } from '../components/ui'
 import { loginSchema, type LoginInput } from '../schemas/login'
 import { loginMember, type LoginSuccessResponse } from '../lib/api'
 import { loginApiErrorToKey, type ResolvedLoginApiError } from '../lib/mapApiError'
@@ -57,9 +58,7 @@ export default function LoginPage({
   return (
     <main className="flex min-h-screen flex-col bg-aurora-bg text-aurora-text">
       <header className="flex items-center justify-between px-6 py-4">
-        <span className="text-xl font-bold tracking-tight text-aurora-primary">
-          {t('app.name')}
-        </span>
+        <Logo />
         <div className="flex items-center space-x-2">
           <ThemeToggle />
           <LanguageToggle />
