@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type ClubEventDto, createClubEvent, updateClubEvent, setEventRsvp } from '../lib/api'
-import { Alert, Badge, Button, Card, Modal, Spinner } from './ui'
+import { Alert, Badge, Button, Card, ItemKindLabel, Modal, Spinner, itemKindEdge } from './ui'
 
 // Shared styles for the event form fields (create and edit dialogs).
 const FIELD_CLASS =
@@ -560,14 +560,15 @@ export default function ClubCalendarGrid({
                         type="button"
                         data-testid={`calendar-event-${evt.id}`}
                         onClick={(e) => handleEventClick(evt, e)}
-                        className="btn-tactile w-full text-left truncate rounded-md bg-aurora-primary/15 hover:bg-aurora-primary/25 px-1.5 py-0.5 text-[11px] font-medium text-aurora-primary ring-1 ring-aurora-primary/30 cursor-pointer block transition-colors"
+                        data-kind="event"
+                        className="btn-tactile w-full text-left truncate rounded-md bg-aurora-event px-1.5 py-0.5 text-[11px] font-medium text-aurora-on-accent hover:opacity-90 cursor-pointer block transition-opacity focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-event"
                         title={`${evt.title} (${formatTime(evt.startTimeUtc)})`}
                       >
                         <span className="font-semibold mr-1">{formatTime(evt.startTimeUtc)}</span>
                         <span>{evt.title}</span>
                         {evt.isAttending && (
                           <span
-                            className="ml-1 text-[10px] text-aurora-success-bright font-bold"
+                            className="ml-1 text-[10px] text-aurora-on-accent font-bold"
                             title={t('calendar.rsvp.youAreAttending', "You're attending")}
                           >
                             ✓
@@ -605,7 +606,7 @@ export default function ClubCalendarGrid({
           data-testid="calendar-event-modal"
           labelledBy="event-dialog-title"
           size="lg"
-          panelClassName="text-aurora-text"
+          panelClassName={`text-aurora-text ${itemKindEdge('event')}`}
           onClose={isEditingEvent ? (isEditSubmitting ? undefined : handleCancelEdit) : () => setSelectedEvent(null)}
         >
             {isEditingEvent ? (
@@ -760,9 +761,7 @@ export default function ClubCalendarGrid({
               <div>
                 <div className="flex items-start justify-between">
                   <div className="pr-4">
-                    <Badge tone="primary" size="sm">
-                      {clubName}
-                    </Badge>
+                    <ItemKindLabel kind="event" club={clubName} />
                     <h3
                       id="event-dialog-title"
                       data-testid="calendar-modal-title"

@@ -27,6 +27,12 @@
   --color-aurora-warning: var(--warning-color);
   --color-aurora-warning-strong: var(--warning-strong);
 
+  /* Item kinds (INC-88): the same colour in every theme, so an event, a task or a request is
+     recognised at a glance. Dark enough for white text on a filled block. */
+  --color-aurora-event: oklch(54.6% 0.245 262.881);
+  --color-aurora-task: oklch(54.1% 0.281 293.009);
+  --color-aurora-people: oklch(59.2% 0.249 0.584);
+
   /* Text/icons placed on a solid accent or status background (buttons, spinners). */
   --color-aurora-on-accent: var(--on-accent);
   /* Dimmed backdrop behind modals; use with an opacity modifier (e.g. /60). */

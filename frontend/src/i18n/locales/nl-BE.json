@@ -593,5 +593,11 @@
     },
     "back": "Terug",
     "comingSoon": "Deze pagina wordt nog geschreven en is binnenkort beschikbaar."
+  },
+  "itemKind": {
+    "event": "Evenement",
+    "task": "Taak",
+    "request": "Aanvraag",
+    "repeats": "Herhaalt {{rule}}"
   }
 }
