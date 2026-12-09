@@ -599,5 +599,18 @@
     "task": "Taak",
     "request": "Aanvraag",
     "repeats": "Herhaalt {{rule}}"
+  },
+  "sidebar": {
+    "label": "Clubnavigatie",
+    "modules": "Modules",
+    "overview": "Overzicht",
+    "calendar": "Kalender",
+    "tasks": "Taken",
+    "inventory": "Inventaris",
+    "members": "Leden",
+    "collapse": "Zijbalk inklappen",
+    "expand": "Zijbalk uitklappen",
+    "open": "Menu openen",
+    "close": "Menu sluiten"
   }
 }

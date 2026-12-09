@@ -19,7 +19,7 @@ test.describe('INC-40: Add a comment to a task', () => {
     await page.click('button[type="submit"]')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
     await page.getByTestId(`enter-dashboard-${clubId}`).click()
-    await page.getByTestId('dashboard-tasks-btn').click()
+    await page.getByTestId('sidebar-nav-tasks').click()
     await page.getByTestId('kanban-task-open').click()
     await expect(page.getByTestId('task-details')).toBeVisible()
   }

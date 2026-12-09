@@ -130,7 +130,7 @@ test.describe('INC-18: Remove Club Member', () => {
     await expect(page.getByTestId('club-dashboard-page')).toBeVisible()
 
     // Navigate to Club Members page
-    await page.getByTestId('dashboard-members-btn').click()
+    await page.getByTestId('sidebar-nav-members').click()
     await expect(page.getByTestId('members-page-heading')).toBeVisible()
 
     // 4. Verify member row exists with Remove button

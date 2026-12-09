@@ -39,7 +39,7 @@ test.describe('INC-43/44: Borrow an item with a return date', () => {
     await page.click('button[type="submit"]')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
     await page.getByTestId(`enter-dashboard-${clubId}`).click()
-    await page.getByTestId('dashboard-inventory-btn').click()
+    await page.getByTestId('sidebar-nav-inventory').click()
     await expect(page.getByTestId('inventory-item')).toHaveCount(1)
   }
 
@@ -119,7 +119,7 @@ test.describe('INC-43/44: Borrow an item with a return date', () => {
     await page.click('button[type="submit"]')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
-    await page.getByTestId('dashboard-inventory-btn').click()
+    await page.getByTestId('sidebar-nav-inventory').click()
 
     const rows = page.getByTestId('inventory-item')
     await expect(rows).toHaveCount(2)

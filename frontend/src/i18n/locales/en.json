@@ -599,5 +599,18 @@
     "task": "Task",
     "request": "Request",
     "repeats": "Repeats {{rule}}"
+  },
+  "sidebar": {
+    "label": "Club navigation",
+    "modules": "Modules",
+    "overview": "Overview",
+    "calendar": "Calendar",
+    "tasks": "Tasks",
+    "inventory": "Inventory",
+    "members": "Members",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "open": "Open menu",
+    "close": "Close menu"
   }
 }

@@ -78,10 +78,10 @@ describe('DashboardPage', () => {
     expect(screen.getByTestId('dashboard-invite-code-section')).toBeInTheDocument()
     expect(screen.getByText(/048291/)).toBeInTheDocument()
 
-    // 3 module placeholder cards are rendered
-    expect(screen.getByText(/Calendar & Events|Kalender & Evenementen/i)).toBeInTheDocument()
-    expect(screen.getByText(/Kanban Task Board|Kanban-takenbord/i)).toBeInTheDocument()
-    expect(screen.getByText(/Logistics & Inventory|Logistiek & Voorraad/i)).toBeInTheDocument()
+    // INC-63: the sidebar is the navigation; the module cards are gone from the overview.
+    expect(screen.getByTestId('sidebar-nav-overview')).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByTestId('sidebar-nav-members')).toBeInTheDocument()
+    expect(screen.queryByText(/Calendar & Events|Kalender & Evenementen/i)).not.toBeInTheDocument()
   })
 
   it('copies invite code when clicking copy button', async () => {
@@ -250,7 +250,7 @@ describe('DashboardPage', () => {
       initialActiveClubId: 'club-alpha',
     })
 
-    expect(await screen.findByTestId('dashboard-members-btn')).toBeInTheDocument()
+    expect(await screen.findByTestId('sidebar-nav-members')).toBeInTheDocument()
     // The top bar no longer has its own Members button (INC-64); the module card is the entry.
     expect(screen.queryByTestId('dashboard-members-nav-btn')).not.toBeInTheDocument()
     unmount()
@@ -266,7 +266,7 @@ describe('DashboardPage', () => {
     })
 
     expect(await screen.findByTestId('dashboard-club-name')).toHaveTextContent('Leuven Chess Guild')
-    expect(screen.queryByTestId('dashboard-members-btn')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('sidebar-nav-members')).not.toBeInTheDocument()
     expect(screen.queryByTestId('dashboard-members-nav-btn')).not.toBeInTheDocument()
   })
 
@@ -290,7 +290,7 @@ describe('DashboardPage', () => {
       initialActiveClubId: 'club-alpha',
     })
 
-    const membersBtn = await screen.findByTestId('dashboard-members-btn')
+    const membersBtn = await screen.findByTestId('sidebar-nav-members')
     await user.click(membersBtn)
 
     expect(await screen.findByTestId('members-page-heading')).toHaveTextContent(/Club Members|Clubleden/i)
@@ -348,7 +348,7 @@ describe('DashboardPage', () => {
       initialActiveClubId: 'club-alpha',
     })
 
-    const calendarBtn = await screen.findByTestId('dashboard-calendar-btn')
+    const calendarBtn = await screen.findByTestId('sidebar-nav-calendar')
     await user.click(calendarBtn)
 
     expect(await screen.findByTestId('calendar-page-heading')).toHaveTextContent(/Club Calendar|Clubkalender/i)
@@ -387,7 +387,7 @@ describe('DashboardPage', () => {
       initialActiveClubId: 'club-alpha',
     })
 
-    await user.click(await screen.findByTestId('dashboard-tasks-btn'))
+    await user.click(await screen.findByTestId('sidebar-nav-tasks'))
 
     expect(await screen.findByTestId('tasks-page-heading')).toHaveTextContent(/Task Board|Takenbord/i)
     expect(window.location.hash).toBe('#dashboard/club-alpha/tasks')

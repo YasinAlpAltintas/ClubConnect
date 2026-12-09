@@ -31,7 +31,7 @@ test.describe('INC-35: Change task status with a dropdown', () => {
     await page.click('button[type="submit"]')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
-    await page.getByTestId('dashboard-tasks-btn').click()
+    await page.getByTestId('sidebar-nav-tasks').click()
 
     const column = (status: string) => page.getByTestId(`kanban-column-${status}`)
     await expect(column('todo').getByTestId('kanban-task-title')).toHaveText('Print the track')
