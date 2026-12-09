@@ -682,6 +682,31 @@
     "account": {
       "name": "Naam",
       "email": "E-mailadres"
+    },
+    "appearance": {
+      "accent": "Accentkleur",
+      "accentHint": "Voor knoppen, links en focusranden.",
+      "density": "Dichtheid",
+      "savedOnDevice": "Wijzigingen gelden meteen en worden op dit apparaat bewaard.",
+      "accents": {
+        "default": "Standaard van het thema",
+        "indigo": "Indigo",
+        "blue": "Blauw",
+        "teal": "Petrol",
+        "green": "Groen",
+        "orange": "Oranje",
+        "pink": "Roze"
+      },
+      "densities": {
+        "comfortable": {
+          "title": "Ruim",
+          "hint": "Meer ruimte tussen onderdelen."
+        },
+        "compact": {
+          "title": "Compact",
+          "hint": "Meer tegelijk op het scherm."
+        }
+      }
     }
   }
 }

@@ -25,6 +25,12 @@
         root.setAttribute('data-theme', choice)
         root.classList.toggle('theme-light', isLight)
         root.classList.toggle('dark', !isLight)
+        // INC-55: accent colour and density, from src/lib/appearance.ts.
+        try {
+          var accent = localStorage.getItem('clubconnect_accent')
+          if (['indigo', 'blue', 'teal', 'green', 'orange', 'pink'].indexOf(accent) >= 0) root.setAttribute('data-accent', accent)
+          if (localStorage.getItem('clubconnect_density') === 'compact') root.setAttribute('data-density', 'compact')
+        } catch (e) {}
       })()
     </script>
     <title>ClubConnect — run your club in one place</title>
