@@ -28,9 +28,9 @@ test.describe('INC-9: Member Logout Session Flow', () => {
     const storedToken = await page.evaluate(() => window.localStorage.getItem('clubconnect_token'))
     expect(storedToken).toBeTruthy()
 
-    // 4. Click header Logout button
-    const headerLogout = page.locator('header').getByRole('button', { name: /Log out|Uitloggen/ })
-    await headerLogout.click()
+    // 4. Log out via the avatar menu in the header (INC-64)
+    await page.locator('header').getByTestId('user-menu-btn').click()
+    await page.locator('header').getByRole('menuitem', { name: /Log out|Uitloggen/ }).click()
 
     // 5. Confirms safe redirection to Login screen
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Log in to your account|Inloggen op je account/)
@@ -61,9 +61,9 @@ test.describe('INC-9: Member Logout Session Flow', () => {
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
 
-    // 3. Click header Logout button
-    const headerLogout = page.getByRole('button', { name: /Log out|Uitloggen/ }).first()
-    await headerLogout.click()
+    // 3. Log out via the avatar menu in the header (INC-64)
+    await page.getByTestId('user-menu-btn').click()
+    await page.getByRole('menuitem', { name: /Log out|Uitloggen/ }).click()
 
     // 4. Confirms safe redirection to Login screen
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Log in to your account|Inloggen op je account/)

@@ -61,8 +61,8 @@ describe('LobbyPage', () => {
     const user = userEvent.setup()
     renderLobbyPage({ member: dummyMember, onLogout: handleLogout, initialClubs: [] })
 
-    const logoutButtons = screen.getAllByRole('button', { name: 'Log out' })
-    await user.click(logoutButtons[0])
+    await user.click(screen.getByTestId('user-menu-btn'))
+    await user.click(screen.getByTestId('header-logout-btn'))
 
     expect(handleLogout).toHaveBeenCalledTimes(1)
   })
@@ -71,11 +71,13 @@ describe('LobbyPage', () => {
     const user = userEvent.setup()
     renderLobbyPage({ member: dummyMember, onLogout: vi.fn(), initialClubs: [] })
 
-    const toggle = screen.getByRole('button', { name: /Nederlands|English/ })
-    await user.click(toggle)
+    await user.click(screen.getByTestId('user-menu-btn'))
+    await user.click(screen.getByTestId('user-menu-language'))
 
-    // Verify it switched
-    expect(screen.getByRole('heading', { name: 'Club Lobby' })).toBeInTheDocument()
+    // Verify it switched (the menu now reads Dutch), then switch back for the other tests.
+    expect(screen.getByTestId('user-menu-language')).toHaveTextContent('Taal')
+    await user.click(screen.getByTestId('user-menu-language'))
+    expect(screen.getByTestId('user-menu-language')).toHaveTextContent('Language')
   })
 
   it('renders empty state with clear calls to action when member has no clubs', () => {

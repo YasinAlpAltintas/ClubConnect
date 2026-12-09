@@ -134,8 +134,9 @@ describe('App navigation flows', () => {
     expect(window.location.hash).toBe('#lobby')
     expect(window.localStorage.getItem(TOKEN_STORAGE_KEY)).toBe(validFutureToken)
 
-    const logoutButtons = screen.getAllByRole('button', { name: 'Log out' })
-    await user.click(logoutButtons[0])
+    // Log out lives in the avatar menu of the top bar (INC-64).
+    await user.click(screen.getByTestId('user-menu-btn'))
+    await user.click(screen.getByRole('menuitem', { name: 'Log out' }))
 
     expect(await screen.findByRole('heading', { name: 'Log in to your account' })).toBeInTheDocument()
     expect(mockedLogout).toHaveBeenCalledWith(validFutureToken)
@@ -205,8 +206,8 @@ describe('App navigation flows', () => {
 
     expect(screen.getByRole('heading', { name: 'Club Lobby' })).toBeInTheDocument()
 
-    const logoutBtn = screen.getByRole('button', { name: 'Log out' })
-    await user.click(logoutBtn)
+    await user.click(screen.getByTestId('user-menu-btn'))
+    await user.click(screen.getByRole('menuitem', { name: 'Log out' }))
 
     expect(await screen.findByRole('heading', { name: 'Log in to your account' })).toBeInTheDocument()
     expect(mockedLogout).toHaveBeenCalledWith(validFutureToken)
@@ -309,7 +310,7 @@ describe('App navigation flows', () => {
     })
 
     expect(await screen.findByTestId('club-dashboard-page')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Back to Lobby/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'My clubs' })).toBeInTheDocument()
   })
 
   it('navigates from dashboard back to lobby when clicking Back to Lobby', async () => {

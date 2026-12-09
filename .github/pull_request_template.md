@@ -32,6 +32,6 @@ Linear: INC-XX: <!-- paste the user story title -->
 - [ ] Story reviewed on NON-PROD against its acceptance criteria
 
 **Release (steps 11–14)**
-- [ ] Merged into `main` and deployed to PROD automatically
+- [ ] Merged into `main` and deployed to PROD by hand (`deploy.yml`, production, CONFIRM)
 - [ ] PROD sanity check passed
 - [ ] Linear story moved to **Released to prod**

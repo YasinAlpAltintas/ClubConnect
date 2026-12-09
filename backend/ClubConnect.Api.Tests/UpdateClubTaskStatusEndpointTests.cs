@@ -68,16 +68,26 @@ public class UpdateClubTaskStatusEndpointTests : IClassFixture<ApiTestFixture>
         Assert.Equal(HttpStatusCode.Unauthorized, res.StatusCode);
     }
 
+    private async Task JoinAsync(TestMember member, string code)
+    {
+        using var join = await SendAsync(HttpMethod.Post, "/api/clubs/join", member.Token, new { code });
+        Assert.Equal(HttpStatusCode.OK, join.StatusCode);
+    }
+
+    private async Task AssignAsync(Guid clubId, Guid taskId, TestMember admin, TestMember assignee)
+    {
+        using var res = await SendAsync(HttpMethod.Put, $"/api/clubs/{clubId}/tasks/{taskId}/assignee", admin.Token, new { assigneeMemberId = assignee.Id });
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+    }
+
     [Fact]
-    public async Task SetStatus_AsPlainMember_MovesTaskThroughAllColumns_AndReopens()
+    public async Task SetStatus_AsAssignee_MovesTaskThroughAllColumns_AndReopens()
     {
         var admin = await RegisterAndLoginAsync("status-admin");
         var member = await RegisterAndLoginAsync("status-member");
         var (clubId, code, taskId) = await ClubWithTaskAsync(admin);
-        using (var join = await SendAsync(HttpMethod.Post, "/api/clubs/join", member.Token, new { code }))
-        {
-            Assert.Equal(HttpStatusCode.OK, join.StatusCode);
-        }
+        await JoinAsync(member, code);
+        await AssignAsync(clubId, taskId, admin, member);
 
         foreach (var status in new[] { "in_progress", "done", "todo" })
         {
@@ -113,5 +123,43 @@ public class UpdateClubTaskStatusEndpointTests : IClassFixture<ApiTestFixture>
         Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
         Assert.DoesNotContain("Book the hall", await res.Content.ReadAsStringAsync());
         Assert.Equal("todo", await SavedStatusAsync(clubId, taskId, admin.Token));
+    }
+
+    [Fact]
+    public async Task SetStatus_AsMemberOnSomeoneElsesTask_Returns403_AndKeepsStatus()
+    {
+        var admin = await RegisterAndLoginAsync("status-owner");
+        var assignee = await RegisterAndLoginAsync("status-assignee");
+        var other = await RegisterAndLoginAsync("status-other");
+        var (clubId, code, taskId) = await ClubWithTaskAsync(admin);
+        await JoinAsync(assignee, code);
+        await JoinAsync(other, code);
+        await AssignAsync(clubId, taskId, admin, assignee);
+
+        using var res = await SetStatusAsync(clubId, taskId, other.Token, "in_progress");
+
+        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
+        Assert.Equal("todo", await SavedStatusAsync(clubId, taskId, admin.Token));
+    }
+
+    [Fact]
+    public async Task SetStatus_AsMemberOnUnassignedTask_Returns403_ButAdminCanMoveIt()
+    {
+        var admin = await RegisterAndLoginAsync("status-unassigned-admin");
+        var member = await RegisterAndLoginAsync("status-unassigned-member");
+        var (clubId, code, taskId) = await ClubWithTaskAsync(admin);
+        await JoinAsync(member, code);
+
+        using (var res = await SetStatusAsync(clubId, taskId, member.Token, "done"))
+        {
+            Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
+        }
+        Assert.Equal("todo", await SavedStatusAsync(clubId, taskId, admin.Token));
+
+        using (var res = await SetStatusAsync(clubId, taskId, admin.Token, "done"))
+        {
+            Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        }
+        Assert.Equal("done", await SavedStatusAsync(clubId, taskId, admin.Token));
     }
 }

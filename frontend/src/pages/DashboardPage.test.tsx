@@ -156,13 +156,13 @@ describe('DashboardPage', () => {
       initialActiveClubId: 'club-alpha',
     })
 
-    const logoutBtn = await screen.findByTestId('dashboard-logout-btn')
-    await user.click(logoutBtn)
+    await user.click(await screen.findByTestId('user-menu-btn'))
+    await user.click(screen.getByTestId('dashboard-logout-btn'))
 
     expect(handleLogout).toHaveBeenCalledTimes(1)
   })
 
-  it('toggles language when clicking language toggle button', async () => {
+  it('switches the language from the avatar menu', async () => {
     const user = userEvent.setup()
 
     renderDashboardPage({
@@ -173,11 +173,12 @@ describe('DashboardPage', () => {
       initialActiveClubId: 'club-alpha',
     })
 
-    const langBtn = await screen.findByTestId('dashboard-language-toggle')
-    await user.click(langBtn)
+    await user.click(await screen.findByTestId('user-menu-btn'))
+    expect(screen.getByTestId('user-menu-language')).toHaveTextContent('English')
+    await user.click(screen.getByTestId('user-menu-language'))
 
-    // Language switched
-    expect(screen.getByTestId('dashboard-language-toggle')).toBeInTheDocument()
+    expect(screen.getByTestId('user-menu-language')).toHaveTextContent('Nederlands')
+    await user.click(screen.getByTestId('user-menu-language'))
   })
 
   it('renders Access Denied view when API returns 403 Forbidden', async () => {
@@ -250,7 +251,8 @@ describe('DashboardPage', () => {
     })
 
     expect(await screen.findByTestId('dashboard-members-btn')).toBeInTheDocument()
-    expect(screen.getByTestId('dashboard-members-nav-btn')).toBeInTheDocument()
+    // The top bar no longer has its own Members button (INC-64); the module card is the entry.
+    expect(screen.queryByTestId('dashboard-members-nav-btn')).not.toBeInTheDocument()
     unmount()
 
     // 2. Club Member renders WITHOUT Members button

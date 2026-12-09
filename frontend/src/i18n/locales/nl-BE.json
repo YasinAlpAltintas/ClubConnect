@@ -12,7 +12,11 @@
     "language": "Taal",
     "languageToggle": "English",
     "themeLight": "Licht",
-    "themeDark": "Donker"
+    "themeDark": "Donker",
+    "accountMenu": "Accountmenu van {{name}}",
+    "theme": "Thema",
+    "location": "Je bent hier",
+    "myClubs": "Mijn clubs"
   },
   "clubSwitcher": {
     "label": "Wissel van club",
@@ -372,6 +376,7 @@
     "assignError": "De toewijzing kon niet gewijzigd worden. Probeer het opnieuw.",
     "statusLabel": "Status van {{title}}",
     "statusError": "De status kon niet gewijzigd worden. Probeer het opnieuw.",
+    "moveOwnOnly": "Je kunt de taken verplaatsen die aan jou zijn toegewezen. Andere taken kunnen alleen door de toegewezen persoon of een clubbeheerder verplaatst worden.",
     "dragCard": "verplaatsbare taak",
     "details": {
       "close": "Sluiten",

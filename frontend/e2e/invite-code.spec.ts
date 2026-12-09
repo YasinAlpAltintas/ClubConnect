@@ -112,6 +112,7 @@ test.describe('INC-16: View and Share Club Invite Code', () => {
     await expect(page.getByTestId('copy-feedback-message')).toBeVisible()
 
     // 6. Log out admin and register/login ordinary member
+    await page.getByTestId('user-menu-btn').click()
     await page.getByTestId('dashboard-logout-btn').click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Create your account|Log in/)
 

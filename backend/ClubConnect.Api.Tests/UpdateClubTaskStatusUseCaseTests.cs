@@ -6,7 +6,7 @@ using Xunit;
 
 namespace ClubConnect.Api.Tests;
 
-/// <summary>Unit tests for <see cref="UpdateClubTaskStatusUseCase"/> (INC-35).</summary>
+/// <summary>Unit tests for <see cref="UpdateClubTaskStatusUseCase"/> (INC-35, permissions INC-103).</summary>
 public class UpdateClubTaskStatusUseCaseTests
 {
     private readonly Mock<IClubRepository> _clubRepoMock = new();
@@ -24,14 +24,23 @@ public class UpdateClubTaskStatusUseCaseTests
         Status = status
     };
 
-    private void Setup(ClubTaskStatus current = ClubTaskStatus.ToDo, bool isMember = true, bool taskExists = true)
+    private enum Who { Assignee, Admin, OtherMember }
+
+    private void Setup(
+        ClubTaskStatus current = ClubTaskStatus.ToDo,
+        bool isMember = true,
+        bool taskExists = true,
+        Who who = Who.Assignee,
+        bool assigned = true)
     {
+        var role = who == Who.Admin ? "Club Admin" : "Club Member";
+        Guid? assigneeId = !assigned ? null : who == Who.Assignee ? _memberId : Guid.NewGuid();
         _clubRepoMock.Setup(r => r.GetByIdAsync(_clubId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Club { Id = _clubId, Name = "Robotics" });
         _clubRepoMock.Setup(r => r.GetClubMemberAsync(_clubId, _memberId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(isMember ? new ClubMemberDetail(_memberId, "Tom", "tom@example.com", "Club Member", DateTimeOffset.UtcNow) : null);
+            .ReturnsAsync(isMember ? new ClubMemberDetail(_memberId, "Tom", "tom@example.com", role, DateTimeOffset.UtcNow) : null);
         _clubRepoMock.Setup(r => r.GetTaskByIdAsync(_clubId, _taskId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(taskExists ? new ClubTask { Id = _taskId, ClubId = _clubId, Title = "Task", Status = current } : null);
+            .ReturnsAsync(taskExists ? new ClubTask { Id = _taskId, ClubId = _clubId, Title = "Task", Status = current, AssigneeMemberId = assigneeId } : null);
         _clubRepoMock.Setup(r => r.UpdateTaskStatusAsync(_clubId, _taskId, It.IsAny<ClubTaskStatus>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Guid _, Guid _, ClubTaskStatus s, CancellationToken _) => new ClubTask { Id = _taskId, ClubId = _clubId, Title = "Task", Status = s });
     }
@@ -99,6 +108,49 @@ public class UpdateClubTaskStatusUseCaseTests
         var outcome = await CreateUseCase().ExecuteAsync(Command("done"));
 
         Assert.Equal(UpdateClubTaskStatusStatus.NotFound, outcome.Status);
+        VerifyNoUpdate();
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_AdminOnSomeoneElsesTask_IsSaved()
+    {
+        Setup(who: Who.Admin);
+
+        var outcome = await CreateUseCase().ExecuteAsync(Command("in_progress"));
+
+        Assert.Equal(UpdateClubTaskStatusStatus.Success, outcome.Status);
+        _clubRepoMock.Verify(r => r.UpdateTaskStatusAsync(_clubId, _taskId, ClubTaskStatus.InProgress, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_AdminOnUnassignedTask_IsSaved()
+    {
+        Setup(who: Who.Admin, assigned: false);
+
+        var outcome = await CreateUseCase().ExecuteAsync(Command("done"));
+
+        Assert.Equal(UpdateClubTaskStatusStatus.Success, outcome.Status);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_MemberOnSomeoneElsesTask_ReturnsForbidden_AndChangesNothing()
+    {
+        Setup(who: Who.OtherMember);
+
+        var outcome = await CreateUseCase().ExecuteAsync(Command("in_progress"));
+
+        Assert.Equal(UpdateClubTaskStatusStatus.Forbidden, outcome.Status);
+        VerifyNoUpdate();
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_MemberOnUnassignedTask_ReturnsForbidden_AndChangesNothing()
+    {
+        Setup(who: Who.OtherMember, assigned: false);
+
+        var outcome = await CreateUseCase().ExecuteAsync(Command("in_progress"));
+
+        Assert.Equal(UpdateClubTaskStatusStatus.Forbidden, outcome.Status);
         VerifyNoUpdate();
     }
 }

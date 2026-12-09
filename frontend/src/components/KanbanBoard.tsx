@@ -14,8 +14,13 @@ export interface KanbanBoardProps {
   members?: ClubMemberDto[]
   /** Saves a new assignee (null = unassigned). Rejects when the change was not saved. */
   onAssign?: (taskId: string, assigneeMemberId: string | null) => Promise<void>
-  /** Moves a task to another column (INC-35); any club member. Rejects when the change was not saved. */
+  /**
+   * Moves a task to another column (INC-35). Only the task's assignee and Club Admins may do this;
+   * unassigned tasks only Club Admins (INC-103). Rejects when the change was not saved.
+   */
   onStatusChange?: (taskId: string, status: ClubTaskStatus) => Promise<void>
+  /** The logged-in member, so their own tasks can be moved (INC-103). */
+  currentMemberId?: string
   /** Opens a task with its discussion (INC-39). */
   onOpenTask?: (taskId: string) => void
 }
@@ -213,6 +218,7 @@ export default function KanbanBoard({
   onAssign,
   onStatusChange,
   onOpenTask,
+  currentMemberId,
 }: KanbanBoardProps) {
   const { t } = useTranslation()
   const [savingIds, setSavingIds] = useState<ReadonlySet<string>>(new Set())
@@ -220,10 +226,15 @@ export default function KanbanBoard({
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [dragOver, setDragOver] = useState<ClubTaskStatus | null>(null)
 
+  // Assignees and Club Admins may move a task; unassigned tasks only Club Admins (INC-103).
+  const canMoveTask = (task: ClubTaskDto) =>
+    Boolean(onStatusChange) &&
+    (canManage || (Boolean(currentMemberId) && task.assigneeMemberId === currentMemberId))
+
   // One save path for the dropdown (INC-35) and drag & drop (INC-36).
   // The board shows the saved tasks, so a failed save leaves the card where it was.
   async function changeStatus(task: ClubTaskDto, status: ClubTaskStatus) {
-    if (!onStatusChange || savingIds.has(task.id) || status === task.status) return
+    if (!onStatusChange || !canMoveTask(task) || savingIds.has(task.id) || status === task.status) return
     setStatusErrors((prev) => {
       const next = { ...prev }
       delete next[task.id]
@@ -286,6 +297,12 @@ export default function KanbanBoard({
           <p className="text-sm font-semibold text-aurora-text">{t('tasks.emptyBoardTitle')}</p>
           <p className="mt-1 text-xs text-aurora-text-secondary">{t('tasks.emptyBoardDesc')}</p>
         </Card>
+      )}
+
+      {onStatusChange && !canManage && (
+        <p data-testid="kanban-move-hint" className="text-xs text-aurora-text-secondary">
+          {t('tasks.moveOwnOnly')}
+        </p>
       )}
 
       <div
@@ -370,7 +387,7 @@ export default function KanbanBoard({
                       canManage={canManage}
                       members={members}
                       onAssign={onAssign}
-                      onStatusSelect={onStatusChange ? (value) => void changeStatus(task, value) : undefined}
+                      onStatusSelect={canMoveTask(task) ? (value) => void changeStatus(task, value) : undefined}
                       isSavingStatus={savingIds.has(task.id)}
                       statusError={statusErrors[task.id] ?? null}
                       isDragging={draggingId === task.id}

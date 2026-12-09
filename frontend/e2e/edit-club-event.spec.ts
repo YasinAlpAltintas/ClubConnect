@@ -257,6 +257,7 @@ test.describe('INC-25: Complete Event Details (Validation & Edit Event for Club 
     await expect(page.getByTestId('calendar-event-modal')).not.toBeVisible()
 
     // 16. Log out Admin
+    await page.getByTestId('user-menu-btn').click()
     await page.getByTestId('dashboard-logout-btn').click()
     await expect(page.getByRole('button', { name: /Log in|Inloggen/ })).toBeVisible()
 

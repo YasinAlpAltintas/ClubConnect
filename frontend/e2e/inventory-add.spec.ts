@@ -132,6 +132,8 @@ test.describe('INC-32: Add an inventory item', () => {
     })
     expect(stays.status()).toBe(400)
 
+    await page.getByTestId('user-menu-btn').click()
+
     await page.getByTestId('dashboard-logout-btn').click()
     await openInventory(page, member.email, club.id)
     await expect(page.getByTestId('inventory-members-hint')).toBeVisible()

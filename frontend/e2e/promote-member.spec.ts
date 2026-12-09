@@ -152,6 +152,7 @@ test.describe('INC-17: Promote Club Member to Club Admin', () => {
     await expect(page.getByTestId(`promote-member-${memberId}`)).not.toBeVisible()
 
     // 6. Log out admin
+    await page.getByTestId('user-menu-btn').click()
     await page.getByTestId('dashboard-logout-btn').click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Create your account|Log in/)
 

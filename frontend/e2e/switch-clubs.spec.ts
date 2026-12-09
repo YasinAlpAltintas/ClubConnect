@@ -184,7 +184,8 @@ test.describe('INC-14: Switch Between Clubs', () => {
     await expect(page.getByTestId('club-switcher-trigger')).not.toBeVisible()
 
     // Log out (first matching logout button in header)
-    await page.getByRole('button', { name: /Log out|Uitloggen/ }).first().click()
+    await page.getByTestId('user-menu-btn').click()
+    await page.getByRole('menuitem', { name: /Log out|Uitloggen/ }).click()
 
     // 2. Zero-club user: register via API and log in on login view
     await request.post('/api/auth/register', { data: { email: zeroEmail, password } })

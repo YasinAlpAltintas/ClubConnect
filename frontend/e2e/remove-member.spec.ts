@@ -162,6 +162,7 @@ test.describe('INC-18: Remove Club Member', () => {
     await expect(page.getByTestId(`member-row-${targetMemberId}`)).not.toBeVisible()
 
     // 9. Admin logs out
+    await page.getByTestId('user-menu-btn').click()
     await page.getByTestId('dashboard-logout-btn').click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Create your account|Log in/)
 

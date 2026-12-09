@@ -14,7 +14,7 @@ Every user story goes through the 14 steps below. The table shows where each ste
 | 8 | Execute the test cases, log results | Manual on NON-PROD; results in the PR / Linear | — |
 | 9 | Run regression tests | Full Playwright suite against NON-PROD (`regression.yml`, runs automatically after every NON-PROD deploy) | `regression-evidence-<sha>` artifact |
 | 10 | Perform acceptance testing (reject → log defect) | Review the story on NON-PROD against its acceptance criteria. Approve by merging `develop` into `main`. | Pull request `develop` → `main` |
-| 11 | Deploy to PROD | **Automatic** once the CI run on `main` is green (`deploy.yml`, INC-61). It promotes the tested `develop` commit, not a new build. Manual runs of `deploy.yml` (production) remain possible. | `deploy-production` job — blocked without smoke and regression evidence |
+| 11 | Deploy to PROD | **Manual** (INC-104): run `deploy.yml` with `environment: production` and `confirm_production: CONFIRM`. Merging into `main` does not deploy. It promotes the tested `develop` commit, not a new build. | `deploy-production` job — blocked without smoke and regression evidence |
 | 12 | Run a sanity check (fail → roll back PROD) | Read-only Playwright `@sanity` checks against PROD, automatic rollback with `scripts/rollback.sh` | `production-sanity-evidence-<sha>` artifact |
 | 13 | Verify the Definition of Done | Checklist in the pull request template | — |
 | 14 | Close the user story | Linear → **Released to prod** | — |
@@ -23,9 +23,14 @@ Every user story goes through the 14 steps below. The table shows where each ste
 
 1. Merge the story into `develop` → NON-PROD deploy, smoke and regression tests run automatically.
 2. Execute the test cases and review the story on NON-PROD (steps 8 and 10).
-3. Merge `develop` into `main` → when CI on `main` is green, PROD deploys automatically and the sanity check runs.
+3. Merge `develop` into `main` and wait until CI on `main` is green. This does **not** deploy to PROD.
+4. Deploy to PROD by hand: **Actions → ClubConnect Deploy → Run workflow** on `main`:
 
-If the NON-PROD smoke or regression tests did not pass for that commit, the automatic PROD deploy stops at the evidence check and PROD keeps the previous version.
+| `action` | `environment` | `commit_sha` | `confirm_production` |
+|----------|---------------|--------------|----------------------|
+| `deploy` | `production` | *(empty)* = the tested `develop` commit that was merged into `main` | `CONFIRM` |
+
+The sanity check runs after the deploy. If the NON-PROD smoke or regression tests did not pass for that commit, the deploy stops at the evidence check and PROD keeps the previous version.
 
 ## Rolling back
 
@@ -38,7 +43,7 @@ Run **Actions → ClubConnect Deploy → Run workflow** with `action: rollback`:
 
 Both run the PROD sanity check afterwards. Database migrations are **not** reversed: newer tables stay in place and are ignored by the older version, so no data is lost.
 
-The next merge of `develop` into `main` deploys the newest version again automatically. To keep PROD on the rolled-back version, do not merge into `main` until you want to roll forward.
+PROD stays on the rolled-back version until you run a production deploy again (see Release order, step 4).
 
 ## Defects
 
