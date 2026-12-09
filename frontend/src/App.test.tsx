@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, waitFor, fireEvent, act } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, fireEvent, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App'
@@ -71,6 +71,20 @@ describe('App navigation flows', () => {
 
     expect(await screen.findByRole('heading', { name: 'Create your account' })).toBeInTheDocument()
     expect(window.location.hash).toBe('#register')
+  })
+
+  it('opens the footer pages from the landing page and shows them on a direct visit (INC-67)', async () => {
+    const user = userEvent.setup()
+    renderApp()
+
+    await user.click(screen.getByRole('link', { name: 'Privacy' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Privacy' })).toBeInTheDocument()
+    expect(window.location.hash).toBe('#privacy')
+    cleanup()
+
+    window.history.replaceState(null, '', '#contact')
+    renderApp()
+    expect(screen.getByRole('heading', { level: 1, name: 'Contact' })).toBeInTheDocument()
   })
 
   it('navigates to login view when clicking inline Log in link on duplicate email', async () => {

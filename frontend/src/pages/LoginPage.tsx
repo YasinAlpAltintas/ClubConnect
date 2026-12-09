@@ -8,6 +8,7 @@ import { loginSchema, type LoginInput } from '../schemas/login'
 import { loginMember, type LoginSuccessResponse } from '../lib/api'
 import { loginApiErrorToKey, type ResolvedLoginApiError } from '../lib/mapApiError'
 import ThemeToggle from '../components/ThemeToggle'
+import SiteFooter from '../components/SiteFooter'
 import LanguageToggle from '../components/LanguageToggle'
 
 export interface LoginPageProps {
@@ -170,6 +171,7 @@ export default function LoginPage({
           </div>
         </section>
       </div>
+      <SiteFooter />
     </main>
   )
 }

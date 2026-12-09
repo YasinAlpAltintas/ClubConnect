@@ -16,6 +16,7 @@ import ClubSwitcherDropdown from '../components/ClubSwitcherDropdown'
 import UserMenu from '../components/UserMenu'
 import { AppHeader, Badge, Button, Card, Modal } from '../components/ui'
 import { setStoredToken } from '../lib/jwt'
+import SiteFooter from '../components/SiteFooter'
 import { useActiveClub } from '../lib/useActiveClub'
 
 export interface AuthenticatedMember {
@@ -884,6 +885,8 @@ export default function LobbyPage({
       )}
 
       {/* Bottom-left Connected status indicator */}
+      <SiteFooter variant="app" />
+
       <div
         data-testid="lobby-connected-status"
         className="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-full bg-aurora-surface/90 px-3 py-1.5 text-xs font-medium text-aurora-text ring-1 ring-aurora-border shadow-md backdrop-blur-md select-none"
