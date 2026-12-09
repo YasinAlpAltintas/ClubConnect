@@ -38,6 +38,13 @@ function apiException(error: RegisterApiError): RegisterApiException {
   return new RegisterApiException(error)
 }
 
+/** INC-70: name and privacy consent are required before the e-mail and password matter. */
+async function fillNameAndPrivacy(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(screen.getByLabelText('First name'), 'Ada')
+  await user.type(screen.getByLabelText('Last name'), 'Lovelace')
+  await user.click(screen.getByRole('checkbox'))
+}
+
 describe('RegisterPage', () => {
   it('looks different from login: Create your account, a Create account button, what you get and its own tab title (INC-68)', () => {
     renderWithProviders()
@@ -70,16 +77,40 @@ describe('RegisterPage', () => {
     const password = screen.getByLabelText('Password')
     expect(email).toHaveAttribute('aria-invalid', 'true')
     expect(password).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('First name')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Last name')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByText('Please agree to the privacy terms to create an account.')).toBeInTheDocument()
     await waitFor(() => {
-      expect(screen.getByText('This field is required.')).toBeInTheDocument()
+      expect(screen.getAllByText('This field is required.').length).toBeGreaterThanOrEqual(3)
     })
     expect(mockedRegister).not.toHaveBeenCalled()
+  })
+
+  it('password: show/hide toggle and a minimum length hint (INC-70)', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+    const password = screen.getByLabelText('Password')
+    expect(password).toHaveAttribute('type', 'password')
+    expect(password).toHaveAccessibleDescription('At least 8 characters, with a letter and a number.')
+
+    await user.click(screen.getByTestId('password-toggle'))
+    expect(password).toHaveAttribute('type', 'text')
+    expect(screen.getByTestId('password-toggle')).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByTestId('password-toggle'))
+    expect(password).toHaveAttribute('type', 'password')
+  })
+
+  it('the privacy checkbox links to the privacy page (INC-70)', () => {
+    renderWithProviders()
+    expect(screen.getByRole('checkbox', { name: /I agree to the privacy terms/ })).not.toBeChecked()
+    expect(screen.getByTestId('register-privacy-link')).toHaveAttribute('href', '#privacy')
   })
 
   it('shows client-side password error for a short password', async () => {
     const user = userEvent.setup()
     renderWithProviders()
 
+    await fillNameAndPrivacy(user)
     await user.type(screen.getByLabelText('E-mail address'), 'user@example.com')
     await user.type(screen.getByLabelText('Password'), 'abc1234')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
@@ -97,6 +128,7 @@ describe('RegisterPage', () => {
     const user = userEvent.setup()
     renderWithProviders()
 
+    await fillNameAndPrivacy(user)
     await user.type(screen.getByLabelText('E-mail address'), 'user@example.com')
     await user.type(screen.getByLabelText('Password'), '12345678')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
@@ -117,6 +149,7 @@ describe('RegisterPage', () => {
     })
     renderWithProviders()
 
+    await fillNameAndPrivacy(user)
     await user.type(screen.getByLabelText('E-mail address'), 'user@example.com')
     await user.type(screen.getByLabelText('Password'), 'abcd1234')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
@@ -132,6 +165,7 @@ describe('RegisterPage', () => {
     expect(mockedRegister).toHaveBeenCalledWith({
       email: 'user@example.com',
       password: 'abcd1234',
+      displayName: 'Ada Lovelace',
     })
   })
 
@@ -140,6 +174,7 @@ describe('RegisterPage', () => {
     mockedRegister.mockRejectedValueOnce(apiException({ code: 'conflict' }))
     renderWithProviders()
 
+    await fillNameAndPrivacy(user)
     await user.type(screen.getByLabelText('E-mail address'), 'user@example.com')
     await user.type(screen.getByLabelText('Password'), 'abcd1234')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
@@ -157,6 +192,7 @@ describe('RegisterPage', () => {
     )
     renderWithProviders()
 
+    await fillNameAndPrivacy(user)
     await user.type(screen.getByLabelText('E-mail address'), 'user@example.com')
     await user.type(screen.getByLabelText('Password'), 'abcd1234')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
@@ -175,6 +211,7 @@ describe('RegisterPage', () => {
     )
     renderWithProviders()
 
+    await fillNameAndPrivacy(user)
     await user.type(screen.getByLabelText('E-mail address'), 'user@example.com')
     await user.type(screen.getByLabelText('Password'), 'abcd1234')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
@@ -190,6 +227,7 @@ describe('RegisterPage', () => {
     mockedRegister.mockRejectedValueOnce(apiException({ code: 'network' }))
     renderWithProviders()
 
+    await fillNameAndPrivacy(user)
     await user.type(screen.getByLabelText('E-mail address'), 'user@example.com')
     await user.type(screen.getByLabelText('Password'), 'abcd1234')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
@@ -204,6 +242,7 @@ describe('RegisterPage', () => {
     mockedRegister.mockRejectedValueOnce(apiException({ code: 'unexpected', status: 503 }))
     renderWithProviders()
 
+    await fillNameAndPrivacy(user)
     await user.type(screen.getByLabelText('E-mail address'), 'user@example.com')
     await user.type(screen.getByLabelText('Password'), 'abcd1234')
     await user.click(screen.getByRole('button', { name: 'Create account' }))

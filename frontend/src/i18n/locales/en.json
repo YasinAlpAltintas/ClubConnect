@@ -47,7 +47,9 @@
       "email_invalid": "Enter a valid e-mail address.",
       "password_min": "Password must be at least {{min}} characters long.",
       "password_letter": "Password must contain at least one letter.",
-      "password_digit": "Password must contain at least one digit."
+      "password_digit": "Password must contain at least one digit.",
+      "name_max": "Use at most {{max}} characters.",
+      "privacy_required": "Please agree to the privacy terms to create an account."
     },
     "api": {
       "conflict": "An account with this e-mail already exists.",
@@ -63,7 +65,14 @@
       "two": "A task board that shows who does what, and what is due.",
       "three": "An inventory so everyone knows what can be borrowed.",
       "free": "Free for student clubs."
-    }
+    },
+    "firstName": "First name",
+    "lastName": "Last name",
+    "showPassword": "Show",
+    "hidePassword": "Hide",
+    "passwordHint": "At least {{min}} characters, with a letter and a number.",
+    "acceptPrivacy": "I agree to the",
+    "privacyLink": "privacy terms"
   },
   "login": {
     "title": "Welcome back",

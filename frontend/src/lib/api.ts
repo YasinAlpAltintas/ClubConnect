@@ -1,6 +1,8 @@
 export interface RegisterRequest {
   email: string
   password: string
+  /** "First Last", entered at sign-up (INC-70). */
+  displayName?: string
 }
 
 export interface RegisterSuccessResponse {
@@ -75,7 +77,7 @@ export async function registerMember(
     response = await fetchFn('/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...request, displayName: null }),
+      body: JSON.stringify({ ...request, displayName: request.displayName ?? null }),
     })
   } catch {
     throw new RegisterApiException({ code: 'network' })

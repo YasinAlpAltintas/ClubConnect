@@ -28,6 +28,9 @@ public class RegisterMemberUseCase
         _passwordHasher = passwordHasher ?? throw new ArgumentNullException(nameof(passwordHasher));
     }
 
+    /// <summary>Same limit as the DisplayName column.</summary>
+    public const int MaxDisplayNameLength = 120;
+
     public async Task<RegisterMemberOutcome> ExecuteAsync(
         RegisterMemberCommand command,
         CancellationToken cancellationToken = default)
@@ -40,6 +43,11 @@ public class RegisterMemberUseCase
         if (passwordProblem is not null)
             return new RegisterMemberOutcome(RegisterStatus.Invalid, passwordProblem);
 
+        // INC-70: the name is entered at sign-up; it must fit the DisplayName column.
+        var displayName = (command?.DisplayName ?? string.Empty).Trim();
+        if (displayName.Length > MaxDisplayNameLength)
+            return new RegisterMemberOutcome(RegisterStatus.Invalid, $"Name can be at most {MaxDisplayNameLength} characters.");
+
         var existing = await _members.FindByEmailAsync(email, cancellationToken).ConfigureAwait(false);
         if (existing is not null)
             return new RegisterMemberOutcome(RegisterStatus.Conflict);
@@ -48,7 +56,7 @@ public class RegisterMemberUseCase
         {
             Email = email,
             PasswordHash = _passwordHasher.Hash(command?.Password ?? string.Empty),
-            DisplayName = (command?.DisplayName ?? string.Empty).Trim(),
+            DisplayName = displayName,
             CreatedAtUtc = DateTimeOffset.UtcNow,
         };
 

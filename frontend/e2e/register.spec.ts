@@ -9,6 +9,9 @@ test.describe('Member Registration Flow', () => {
     const uniqueEmail = `member-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.com`
     const validPassword = 'Passw0rd123!'
 
+    await page.fill('#firstName', 'Ada')
+    await page.fill('#lastName', 'Lovelace')
+    await page.check('#acceptPrivacy')
     await page.fill('#email', uniqueEmail)
     await page.fill('#password', validPassword)
     await page.click('button[type="submit"]')
@@ -41,6 +44,9 @@ test.describe('Member Registration Flow', () => {
     const validPassword = 'Passw0rd123!'
 
     // First registration
+    await page.fill('#firstName', 'Ada')
+    await page.fill('#lastName', 'Lovelace')
+    await page.check('#acceptPrivacy')
     await page.fill('#email', duplicateEmail)
     await page.fill('#password', validPassword)
     await page.click('button[type="submit"]')
@@ -48,6 +54,9 @@ test.describe('Member Registration Flow', () => {
 
     // Attempt second registration with the same email (reload: the success view stays on #register)
     await page.reload()
+    await page.fill('#firstName', 'Ada')
+    await page.fill('#lastName', 'Lovelace')
+    await page.check('#acceptPrivacy')
     await page.fill('#email', duplicateEmail)
     await page.fill('#password', validPassword)
     await page.click('button[type="submit"]')
