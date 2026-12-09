@@ -822,8 +822,8 @@ public class ClubsController(
 
     /// <summary>
     /// Moves a task to To Do, In Progress or Done (INC-35; drag and drop in INC-36 uses the same endpoint).
-    /// Any authenticated member of the club may change the status.
-    /// 200 → updated task · 400 → unknown status · 401 → unauthenticated · 403 → not a club member · 404 → club or task not found.
+    /// Only the task's assignee and Club Admins may change the status; unassigned tasks only Club Admins (INC-103).
+    /// 200 → updated task · 400 → unknown status · 401 → unauthenticated · 403 → not a club member, or not the assignee or an admin · 404 → club or task not found.
     /// </summary>
     [HttpPut("{id:guid}/tasks/{taskId:guid}/status")]
     [ProducesResponseType(typeof(ClubTaskResponse), StatusCodes.Status200OK)]

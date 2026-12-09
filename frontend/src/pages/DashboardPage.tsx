@@ -731,6 +731,7 @@ export default function DashboardPage({
             isError={isTasksError}
             onRetry={() => void refetchTasks()}
             canManage={isClubAdmin}
+            currentMemberId={member.memberId}
             members={clubMembers}
             onAssign={async (taskId, assigneeMemberId) => {
               await assignClubTask(currentClub!.id, taskId, assigneeMemberId, member.token)

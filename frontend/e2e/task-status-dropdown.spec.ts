@@ -1,6 +1,7 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
 
-// INC-35: any club member changes a task's status with a dropdown; the card moves and the change persists.
+// INC-35: a member changes a task's status with a dropdown; the card moves and the change persists.
+// INC-103: only the assignee and admins can change it.
 test.describe('INC-35: Change task status with a dropdown', () => {
   const password = 'Passw0rd123!'
 
@@ -8,11 +9,11 @@ test.describe('INC-35: Change task status with a dropdown', () => {
     const email = `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`
     await request.post('/api/auth/register', { data: { email, password } })
     const loginRes = await request.post('/api/auth/login', { data: { email, password } })
-    const { token } = await loginRes.json()
-    return { email, token: token as string }
+    const { token, memberId } = await loginRes.json()
+    return { email, token: token as string, memberId: memberId as string }
   }
 
-  test('UI: a plain member moves a task To Do → In Progress → Done and reopens it; it persists (TC-35-01..04, TC-35-06)', async ({
+  test('UI: the assigned member moves a task To Do → In Progress → Done and reopens it; it persists (TC-35-01..04, TC-35-06)', async ({
     page,
     request,
   }) => {
@@ -21,7 +22,7 @@ test.describe('INC-35: Change task status with a dropdown', () => {
     const auth = { Authorization: `Bearer ${admin.token}` }
     const club = await (await request.post('/api/clubs', { headers: auth, data: { name: 'Status UI Club' } })).json()
     await request.post('/api/clubs/join', { headers: { Authorization: `Bearer ${member.token}` }, data: { code: club.inviteCode } })
-    expect((await request.post(`/api/clubs/${club.id}/tasks`, { headers: auth, data: { title: 'Print the track' } })).status()).toBe(201)
+    expect((await request.post(`/api/clubs/${club.id}/tasks`, { headers: auth, data: { title: 'Print the track', assigneeMemberId: member.memberId } })).status()).toBe(201)
 
     await page.goto('/')
     await page.getByRole('button', { name: /Log in|Inloggen/ }).click()

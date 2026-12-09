@@ -372,6 +372,7 @@
     "assignError": "The assignee could not be changed. Please try again.",
     "statusLabel": "Status of {{title}}",
     "statusError": "The status could not be changed. Please try again.",
+    "moveOwnOnly": "You can move the tasks assigned to you. Other tasks can only be moved by their assignee or an admin.",
     "dragCard": "draggable task",
     "details": {
       "close": "Close",

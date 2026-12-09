@@ -5,11 +5,14 @@ namespace ClubConnect.Application.Clubs;
 
 /// <summary>
 /// Use case for moving a task to To Do, In Progress or Done (INC-35). Drag and drop (INC-36) uses the same use case.
-/// Every member of the club may change the status; any transition is allowed, including reopening a done task.
+/// Only the member the task is assigned to and Club Admins may change the status; an unassigned task only
+/// Club Admins (INC-103). Any transition is allowed, including reopening a done task.
 /// Choosing the current status changes nothing. A rejected request never changes the saved status.
 /// </summary>
 public class UpdateClubTaskStatusUseCase(IClubRepository clubRepository)
 {
+    private const string ClubAdminRole = "Club Admin";
+
     /// <summary>Parses the API value (<c>todo</c>, <c>in_progress</c>, <c>done</c>) into a status.</summary>
     public static bool TryParseStatus(string? value, out ClubTaskStatus status)
     {
@@ -65,6 +68,14 @@ public class UpdateClubTaskStatusUseCase(IClubRepository clubRepository)
         if (task is null)
         {
             return UpdateClubTaskStatusOutcome.NotFound("Task not found.");
+        }
+
+        var isAssignee = task.AssigneeMemberId == command.MemberId;
+        var isAdmin = string.Equals(member.Role, ClubAdminRole, StringComparison.Ordinal);
+        if (!isAssignee && !isAdmin)
+        {
+            return UpdateClubTaskStatusOutcome.Forbidden(
+                "Only the member this task is assigned to and Club Admins can change its status.");
         }
 
         if (task.Status == newStatus)
