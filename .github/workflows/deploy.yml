@@ -4,15 +4,16 @@ name: ClubConnect Deploy
 # Security & Operational Architecture
 # ==============================================================================
 # 1. Manual Staging Deployment: Triggered via workflow_dispatch.
-# 1b. Automatic Production Deployment (INC-61): when develop is merged into main
-#     and the "ClubConnect CI" run on main succeeds, this workflow promotes the
-#     tested develop commit (the second parent of the merge commit) to production.
-#     All production gates below still apply; the merge replaces confirm_production.
+# 1b. Manual Production Deployment (INC-104): merging develop into main does NOT
+#     deploy. Run this workflow by hand with environment = production and
+#     confirm_production = CONFIRM. Without commit_sha it promotes the tested
+#     develop commit that main points to (the second parent of the merge commit
+#     at the head of main, or that commit itself when it is not a merge).
 # 2. Production Promotion Gate:
 #    - Requires prior successful deployment & smoke test on staging.
 #    - Downloads verified staging evidence artifact containing exact immutable image digests.
 #    - Runs in the GitHub Environment 'production' (holds the PROD secrets).
-#    - Manual runs require explicit input: confirm_production == 'CONFIRM'.
+#    - Requires explicit input: confirm_production == 'CONFIRM'.
 #    - Requires regression evidence (regression.yml, step 9) for the same commit.
 #      Acceptance (step 10) is the review on NON-PROD before merging into main.
 #    - After deploying, runs a read-only Playwright sanity check against PROD
@@ -31,11 +32,7 @@ name: ClubConnect Deploy
 # ==============================================================================
 
 on:
-  # Automatic production release after a green CI run on main (INC-61).
-  workflow_run:
-    workflows: ['ClubConnect CI']
-    types: [completed]
-    branches: [main]
+  # Manual only. Production is never deployed automatically (INC-104).
   workflow_dispatch:
     inputs:
       action:
@@ -55,7 +52,7 @@ on:
           - production
         default: 'staging'
       commit_sha:
-        description: 'Commit SHA to deploy (must be full 40-character hexadecimal SHA)'
+        description: 'Commit SHA to deploy (full 40-character SHA). Empty for production = the tested develop commit merged into main'
         required: false
         type: string
         default: ''
@@ -71,7 +68,7 @@ on:
         default: false
 
 concurrency:
-  group: ${{ (github.event_name == 'workflow_run' || inputs.environment == 'production') && 'clubconnect-production' || 'clubconnect-staging' }}
+  group: ${{ inputs.environment == 'production' && 'clubconnect-production' || 'clubconnect-staging' }}
   cancel-in-progress: false
 
 permissions:
@@ -88,15 +85,8 @@ jobs:
     name: Validate Release & Security Gates
     runs-on: ubuntu-latest
 
-    # Manual runs (except "rollback to previous release", handled by its own job);
-    # automatic runs only for a successful CI push run on main in the main
-    # repository (never for forks or failed CI).
-    if: >-
-      (github.event_name == 'workflow_dispatch' && !(inputs.action == 'rollback' && inputs.commit_sha == '')) ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.head_branch == 'main' &&
-       github.event.workflow_run.head_repository.full_name == github.repository)
+    # Every run except "rollback to previous release", which has its own job.
+    if: ${{ !(inputs.action == 'rollback' && inputs.commit_sha == '') }}
 
     outputs:
       environment: ${{ steps.validate.outputs.environment }}
@@ -116,34 +106,31 @@ jobs:
       - name: Validate Commit SHA & Lineage
         id: validate
         env:
-          EVENT_NAME: ${{ github.event_name }}
           INPUT_COMMIT_SHA: ${{ inputs.commit_sha }}
           INPUT_ENV: ${{ inputs.environment }}
           GITHUB_SHA_DEFAULT: ${{ github.sha }}
-          MAIN_RUN_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
 
-          # 1. Resolve target environment and commit SHA
-          if [ "$EVENT_NAME" = "workflow_run" ]; then
-            # Automatic release: promote the develop commit that was tested on NON-PROD.
-            # For a "develop -> main" merge commit that is its second parent; for a
-            # fast-forward or single-parent commit on main it is the commit itself.
-            INPUT_ENV="production"
-            parents=$(git rev-list --parents -n 1 "$MAIN_RUN_SHA")
+          # 1. Resolve the commit SHA
+          TARGET_SHA="${INPUT_COMMIT_SHA}"
+          if [ -z "$TARGET_SHA" ] && [ "$INPUT_ENV" = "production" ]; then
+            # Manual release without a SHA: promote the develop commit that was
+            # tested on NON-PROD and merged into main. For a "develop -> main"
+            # merge commit that is its second parent; for a fast-forward or
+            # single-parent commit on main it is the commit itself.
+            MAIN_SHA=$(git rev-parse origin/main)
+            parents=$(git rev-list --parents -n 1 "$MAIN_SHA")
             set -- $parents
             if [ "$#" -ge 3 ]; then
               TARGET_SHA="$3"
-              echo "Main commit ${MAIN_RUN_SHA} is a merge; promoting tested develop commit ${TARGET_SHA}."
+              echo "Head of main ${MAIN_SHA} is a merge; promoting tested develop commit ${TARGET_SHA}."
             else
-              TARGET_SHA="$MAIN_RUN_SHA"
-              echo "Main commit ${MAIN_RUN_SHA} is not a merge; promoting it directly."
+              TARGET_SHA="$MAIN_SHA"
+              echo "Head of main ${MAIN_SHA} is not a merge; promoting it directly."
             fi
-          else
-            TARGET_SHA="${INPUT_COMMIT_SHA}"
-            if [ -z "$TARGET_SHA" ]; then
-              TARGET_SHA="${GITHUB_SHA_DEFAULT}"
-            fi
+          elif [ -z "$TARGET_SHA" ]; then
+            TARGET_SHA="${GITHUB_SHA_DEFAULT}"
           fi
 
           # 2. Strict 40-character hexadecimal regex check
@@ -518,8 +505,7 @@ jobs:
           echo "Production credentials verified isolated and present."
 
       - name: Verify Explicit Production Authorization
-        # Manual runs must type CONFIRM; for automatic releases the merge into main is the authorization.
-        if: github.event_name == 'workflow_dispatch'
+        # Every production release must type CONFIRM (INC-104: no automatic releases).
         env:
           CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
         run: |
