@@ -12,7 +12,6 @@ import {
 } from '../lib/api'
 import { createClubSchema } from '../schemas/club'
 import { inviteCodeSchema } from '../schemas/invite'
-import ClubSwitcherDropdown from '../components/ClubSwitcherDropdown'
 import UserMenu from '../components/UserMenu'
 import { AppHeader, Badge, Button, Card, Modal } from '../components/ui'
 import { setStoredToken } from '../lib/jwt'
@@ -118,7 +117,7 @@ export default function LobbyPage({
     enabled: initialClubs === undefined && Boolean(member.token),
   })
 
-  const { activeClubId, activeClub, setActiveClubId } = useActiveClub({
+  const { activeClubId, setActiveClubId } = useActiveClub({
     clubs,
     memberId: member.memberId,
   })
@@ -291,23 +290,7 @@ export default function LobbyPage({
   return (
     <main className="flex min-h-screen flex-col bg-aurora-bg text-aurora-text">
       <AppHeader
-        location={[
-          { label: t('header.myClubs'), testId: 'header-lobby-crumb' },
-          ...(clubs.length > 1
-            ? [
-                {
-                  label: (
-                    <ClubSwitcherDropdown
-                      clubs={clubs}
-                      activeClubId={activeClubId}
-                      onSelectClub={setActiveClubId}
-                      hideSingleIndicator={true}
-                    />
-                  ),
-                },
-              ]
-            : []),
-        ]}
+        location={[{ label: t('header.myClubs'), testId: 'header-lobby-crumb' }]}
         end={
           <UserMenu
             displayName={currentMember.displayName}
@@ -401,61 +384,6 @@ export default function LobbyPage({
             </div>
           )}
         </Card>
-
-        {/* Active Club Workspace Banner */}
-        {activeClub && clubs.length > 1 && (
-          <Card
-            as="section"
-            data-testid="active-club-workspace"
-            aria-label="Active Club Workspace"
-            className="mb-8 border-l-4 border-l-aurora-primary text-aurora-text sm:p-8"
-          >
-            <div data-testid="active-workspace-banner" className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <div className="flex items-center space-x-2 text-xs font-semibold uppercase tracking-wider text-aurora-secondary">
-                  <span className="h-2 w-2 rounded-full bg-aurora-success-bright" aria-hidden="true" />
-                  <h2>{t('lobby.activeWorkspaceTitle')}</h2>
-                </div>
-                <div className="mt-2 text-2xl font-bold tracking-tight text-aurora-text sm:text-3xl" data-testid="active-workspace-club-name">
-                  {activeClub.name}
-                </div>
-                {activeClub.description ? (
-                  <p className="mt-2 text-sm text-aurora-text-secondary max-w-2xl leading-relaxed">
-                    {activeClub.description}
-                  </p>
-                ) : (
-                  <p className="mt-2 text-sm italic text-aurora-text-muted">
-                    {t('lobby.activeWorkspaceSubtitle')}
-                  </p>
-                )}
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                {activeClub.role && (
-                  <Badge tone={activeClub.role === 'Club Admin' ? 'warning' : 'primary'}>{activeClub.role}</Badge>
-                )}
-                <Button data-testid="enter-active-dashboard-btn" onClick={() => onEnterDashboard?.(activeClub.id)}>
-                  {t('lobby.enterDashboard')} →
-                </Button>
-              </div>
-            </div>
-
-            {activeClub.role === 'Club Admin' && activeClub.inviteCode && (
-              <Card nested padding="sm" className="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs">
-                <span className="font-medium text-aurora-text-secondary">
-                  {t('lobby.inviteCodeBadge', { code: activeClub.inviteCode })}
-                </span>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  data-testid="active-workspace-copy-code"
-                  onClick={() => handleCopyInviteCode(activeClub.id, activeClub.inviteCode!)}
-                >
-                  {copiedClubId === activeClub.id ? t('lobby.inviteCodeCopied') : t('lobby.copyInviteCode')}
-                </Button>
-              </Card>
-            )}
-          </Card>
-        )}
 
         {/* My Clubs Section */}
         <section className="space-y-6" aria-label="My Clubs">
@@ -664,7 +592,7 @@ export default function LobbyPage({
                         >
                           {t('lobby.enterDashboard')} →
                         </Button>
-                        {!isActive ? (
+                        {!isActive && (
                           <button
                             type="button"
                             data-testid={`switch-club-${club.id}`}
@@ -673,20 +601,21 @@ export default function LobbyPage({
                           >
                             {t('lobby.switchToClub')} →
                           </button>
-                        ) : (
-                          <span className="text-xs font-medium text-aurora-text-muted">
-                            {t('lobby.activeWorkspaceTitle')}
-                          </span>
                         )}
                       </div>
                       {club.role === 'Club Admin' && club.inviteCode && (
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => handleCopyInviteCode(club.id, club.inviteCode!)}
-                        >
-                          {copiedClubId === club.id ? t('lobby.inviteCodeCopied') : t('lobby.copyInviteCode')}
-                        </Button>
+                        <div className="flex items-center gap-2">
+                          <span data-testid={`club-card-invite-code-${club.id}`} className="text-xs text-aurora-text-secondary">
+                            {t('lobby.inviteCodeBadge', { code: club.inviteCode })}
+                          </span>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => handleCopyInviteCode(club.id, club.inviteCode!)}
+                          >
+                            {copiedClubId === club.id ? t('lobby.inviteCodeCopied') : t('lobby.copyInviteCode')}
+                          </Button>
+                        </div>
                       )}
                     </div>
                   </Card>

@@ -168,9 +168,9 @@ test.describe('INC-15: View Club Members', () => {
     await expect(page.getByText(memberName)).not.toBeVisible()
     await expect(page.locator('[data-testid^="member-email-"]', { hasText: memberEmail })).not.toBeVisible()
 
-    // 8. Return to Dashboard Overview via Back button
-    const backToDashLink = page.getByTestId('back-to-dashboard-link')
-    await backToDashLink.click()
+    // 8. Return to the overview through the sidebar (INC-65: no in-page back link)
+    await expect(page.getByTestId('back-to-dashboard-link')).toHaveCount(0)
+    await page.getByTestId('sidebar-nav-overview').click()
 
     await expect(page.getByTestId('dashboard-club-name')).toHaveText('Leuven Cyber Security')
   })

@@ -430,9 +430,6 @@ export default function ClubCalendarGrid({
                 : t('calendar.eventCount_other', '{{count}} events this month', { count: totalMonthEvents })}
             </Badge>
           </div>
-          <p className="mt-1 text-xs text-aurora-text-secondary">
-            {t('calendar.subtitle', 'Monthly schedule and events for {{clubName}}.', { clubName })}
-          </p>
         </div>
 
         {/* Navigation & Action Buttons */}

@@ -440,7 +440,6 @@ export default function DashboardPage({
           {subView === 'members' ? (
             <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6" data-testid="members-page">
               <PageHeader
-                back={{ label: t('members.backToDashboard'), onClick: () => navigateToSubView('overview'), testId: 'back-to-dashboard-link' }}
                 title={t('members.title')}
                 titleTestId="members-page-heading"
                 badge={
@@ -504,7 +503,6 @@ export default function DashboardPage({
           ) : subView === 'calendar' ? (
             <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6" data-testid="calendar-page">
               <PageHeader
-                back={{ label: t('calendar.backToDashboard'), onClick: () => navigateToSubView('overview'), testId: 'calendar-back-to-dashboard-link' }}
                 title={t('calendar.title')}
                 titleTestId="calendar-page-heading"
                 subtitle={currentClub && t('calendar.subtitle', { clubName: currentClub.name })}
@@ -530,7 +528,6 @@ export default function DashboardPage({
           ) : subView === 'inventory' ? (
             <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6" data-testid="inventory-page">
               <PageHeader
-                back={{ label: t('inventory.backToDashboard'), onClick: () => navigateToSubView('overview'), testId: 'inventory-back-to-dashboard-link' }}
                 title={t('inventory.title')}
                 titleTestId="inventory-page-heading"
                 subtitle={currentClub && t('inventory.subtitle', { clubName: currentClub.name })}
@@ -615,7 +612,6 @@ export default function DashboardPage({
           ) : subView === 'tasks' ? (
             <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6" data-testid="tasks-page">
               <PageHeader
-                back={{ label: t('tasks.backToDashboard'), onClick: () => navigateToSubView('overview'), testId: 'tasks-back-to-dashboard-link' }}
                 title={t('tasks.title')}
                 titleTestId="tasks-page-heading"
                 subtitle={currentClub && t('tasks.subtitle', { clubName: currentClub.name })}

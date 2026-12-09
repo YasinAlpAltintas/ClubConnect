@@ -78,7 +78,7 @@ test.describe('INC-27: Kanban Task Board', () => {
     await expect(page.getByTestId('kanban-column-empty-done')).toBeVisible()
 
     // Back to the overview.
-    await page.getByTestId('tasks-back-to-dashboard-link').click()
+    await page.getByTestId('sidebar-nav-overview').click()
     await expect(page.getByTestId('dashboard-club-name')).toHaveText('Kanban Empty Club')
   })
 })

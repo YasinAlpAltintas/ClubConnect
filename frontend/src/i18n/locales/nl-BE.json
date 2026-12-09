@@ -91,8 +91,6 @@
     "loading": "Je clubs worden geladen…",
     "createNewClub": "Nieuwe club oprichten",
     "joinClub": "Lid worden",
-    "activeWorkspaceTitle": "Actieve club werkruimte",
-    "activeWorkspaceSubtitle": "Je werkt momenteel in de werkruimte van deze club.",
     "switchToClub": "Wissel naar werkruimte",
     "enterDashboard": "Naar Dashboard",
     "currentlyActive": "Actief",
@@ -247,7 +245,6 @@
   "calendar": {
     "title": "Clubkalender",
     "subtitle": "Maandelijks schema en evenementen voor {{clubName}}.",
-    "backToDashboard": "Terug naar Dashboard",
     "navButton": "Kalender",
     "viewCalendar": "Bekijk Kalender",
     "openCalendar": "Open Kalender",
@@ -331,7 +328,6 @@
   "tasks": {
     "title": "Takenbord",
     "subtitle": "Al het werk van {{clubName}}, gegroepeerd per status.",
-    "backToDashboard": "Terug naar dashboard",
     "openBoard": "Takenbord openen",
     "boardLabel": "Kanban-takenbord",
     "columns": {
@@ -481,7 +477,6 @@
   "inventory": {
     "title": "Inventaris",
     "subtitle": "Materiaal van {{clubName}} en of het beschikbaar is.",
-    "backToDashboard": "Terug naar dashboard",
     "open": "Inventaris openen",
     "loading": "Inventaris laden…",
     "error": "De inventaris kon niet geladen worden.",

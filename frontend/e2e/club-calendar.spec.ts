@@ -136,7 +136,7 @@ test.describe('INC-23: View Monthly Calendar Grid', () => {
     await expect(page.getByTestId('calendar-month-heading')).toBeVisible()
 
     // 10. Return to Dashboard Overview via link
-    await page.getByTestId('calendar-back-to-dashboard-link').click()
+    await page.getByTestId('sidebar-nav-overview').click()
     await expect(page.getByTestId('dashboard-club-name')).toBeVisible()
     await expect(page).toHaveURL(new RegExp(`.*#dashboard/${club.id}`))
 
@@ -145,7 +145,7 @@ test.describe('INC-23: View Monthly Calendar Grid', () => {
     await expect(page.getByTestId('calendar-page-heading')).toBeVisible()
 
     // 12. Return to Dashboard Overview via the back link above the calendar
-    await page.getByTestId('calendar-back-to-dashboard-link').click()
+    await page.getByTestId('sidebar-nav-overview').click()
     await expect(page.getByTestId('dashboard-club-name')).toBeVisible()
   })
 })

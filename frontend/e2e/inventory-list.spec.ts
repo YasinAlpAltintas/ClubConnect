@@ -39,7 +39,7 @@ test.describe('INC-41: Inventory list', () => {
     // The page survives a reload and the back link returns to the dashboard.
     await page.reload()
     await expect(page.getByTestId('inventory-empty')).toBeVisible()
-    await page.getByTestId('inventory-back-to-dashboard-link').click()
+    await page.getByTestId('sidebar-nav-overview').click()
     await expect(page.getByTestId('sidebar-nav-inventory')).toBeVisible()
   })
 

@@ -82,7 +82,7 @@ test.describe('INC-14: Switch Between Clubs', () => {
     expect(unjoinedRes.status()).toBe(403)
   })
 
-  test('user switches between multiple clubs via top navigation dropdown and grid CTA', async ({
+  test('user switches between multiple clubs via the club cards (INC-65)', async ({
     page,
     request,
   }) => {
@@ -114,46 +114,28 @@ test.describe('INC-14: Switch Between Clubs', () => {
     // Verify Lobby loads
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
 
-    // 1. Verify switcher trigger is present in top navigation
-    const switcherTrigger = page.getByTestId('club-switcher-trigger')
-    await expect(switcherTrigger).toBeVisible()
-
-    // By default, first club is active: "Leuven Robotics Club"
-    await expect(switcherTrigger).toContainText('Leuven Robotics Club')
-    const workspaceBanner = page.getByTestId('active-workspace-banner')
-    await expect(workspaceBanner).toBeVisible()
-    await expect(workspaceBanner).toContainText('Leuven Robotics Club')
-
-    // 2. Open dropdown and switch to "Leuven Chess Guild"
-    await switcherTrigger.click()
-    const listbox = page.getByRole('listbox')
-    await expect(listbox).toBeVisible()
-
-    // Select the second option
-    const secondOption = listbox.getByRole('option', { name: /Leuven Chess Guild/i })
-    await secondOption.click()
-
-    // Dropdown closes
-    await expect(listbox).not.toBeVisible()
-
-    // Verify trigger and banner now show "Leuven Chess Guild"
-    await expect(switcherTrigger).toContainText('Leuven Chess Guild')
-    await expect(workspaceBanner).toContainText('Leuven Chess Guild')
-
-    // 3. Verify persistence: reload page and ensure active club remains "Leuven Chess Guild"
-    await page.reload()
-    await expect(switcherTrigger).toBeVisible()
-    await expect(switcherTrigger).toContainText('Leuven Chess Guild')
-    await expect(workspaceBanner).toContainText('Leuven Chess Guild')
-
-    // 4. Switch back to "Leuven Robotics Club" using the card "Switch to workspace" CTA in the grid
+    // INC-65: in the Lobby the active club is marked once, on its card; there is no switcher in the top bar.
+    await expect(page.getByTestId('club-switcher-trigger')).toHaveCount(0)
+    await expect(page.getByTestId('active-workspace-banner')).toHaveCount(0)
     const roboticsCard = page.locator('article').filter({ hasText: 'Leuven Robotics Club' })
-    await expect(roboticsCard).toBeVisible()
-    await roboticsCard.getByRole('button', { name: /Switch to workspace|Wissel naar werkruimte|Schakel naar werkruimte/i }).click()
+    const chessCard = page.locator('article').filter({ hasText: 'Leuven Chess Guild' })
 
-    // Header switcher and banner immediately update back
-    await expect(switcherTrigger).toContainText('Leuven Robotics Club')
-    await expect(workspaceBanner).toContainText('Leuven Robotics Club')
+    // 1. By default the first club is active.
+    await expect(roboticsCard).toHaveAttribute('aria-current', 'true')
+    await expect(chessCard).not.toHaveAttribute('aria-current', 'true')
+
+    // 2. Switch to "Leuven Chess Guild" with the card CTA.
+    await chessCard.getByRole('button', { name: /Switch to workspace|Wissel naar werkruimte|Schakel naar werkruimte/i }).click()
+    await expect(chessCard).toHaveAttribute('aria-current', 'true')
+    await expect(roboticsCard).not.toHaveAttribute('aria-current', 'true')
+
+    // 3. Persistence: after a reload "Leuven Chess Guild" is still active.
+    await page.reload()
+    await expect(chessCard).toHaveAttribute('aria-current', 'true')
+
+    // 4. Switch back to "Leuven Robotics Club".
+    await roboticsCard.getByRole('button', { name: /Switch to workspace|Wissel naar werkruimte|Schakel naar werkruimte/i }).click()
+    await expect(roboticsCard).toHaveAttribute('aria-current', 'true')
   })
 
   test('single-club user sees non-interactive indicator; zero-club user sees no switcher', async ({

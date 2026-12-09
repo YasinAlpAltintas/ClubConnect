@@ -374,43 +374,22 @@ describe('LobbyPage', () => {
     })
   })
 
-  it('switches active club using the top navigation dropdown and updates active workspace', async () => {
-    const user = userEvent.setup()
+  it('shows the active club once, on its card, without a banner or a switcher in the top bar (INC-65)', () => {
     const multiClubs = [
-      {
-        id: 'club-alpha',
-        name: 'Club Alpha',
-        description: 'First club description',
-        role: 'Club Admin',
-      },
-      {
-        id: 'club-beta',
-        name: 'Club Beta',
-        description: 'Second club description',
-        role: 'Club Member',
-      },
+      { id: 'club-alpha', name: 'Club Alpha', description: 'First club description', role: 'Club Admin', inviteCode: '111111' },
+      { id: 'club-beta', name: 'Club Beta', description: 'Second club description', role: 'Club Member' },
     ]
 
     renderLobbyPage({ member: dummyMember, onLogout: vi.fn(), initialClubs: multiClubs })
 
-    // Initially Club Alpha is active
-    const workspace = screen.getByTestId('active-club-workspace')
-    expect(within(workspace).getByText('Club Alpha')).toBeInTheDocument()
-    expect(within(workspace).getByText('First club description')).toBeInTheDocument()
-    expect(within(workspace).getByText('Club Admin')).toBeInTheDocument()
-
-    // Open dropdown in top nav
-    const dropdownBtn = screen.getByRole('button', { name: /Switch club/i })
-    await user.click(dropdownBtn)
-
-    // Select Club Beta
-    const optionBeta = screen.getByRole('option', { name: /Club Beta/i })
-    await user.click(optionBeta)
-
-    // Workspace banner updates to Club Beta
-    expect(within(workspace).getByText('Club Beta')).toBeInTheDocument()
-    expect(within(workspace).getByText('Second club description')).toBeInTheDocument()
-    expect(within(workspace).getByText('Club Member')).toBeInTheDocument()
+    expect(screen.queryByTestId('active-club-workspace')).toBeNull()
+    expect(screen.queryByRole('button', { name: /Switch club/i })).toBeNull()
+    expect(screen.getAllByText('Club Alpha')).toHaveLength(1)
+    const activeCard = screen.getByTestId('club-card-club-alpha')
+    expect(activeCard).toHaveAttribute('aria-current', 'true')
+    expect(within(activeCard).getAllByText('Active')).toHaveLength(1)
+    expect(screen.queryByText('Active Club Workspace')).toBeNull()
+    expect(screen.getAllByText('Invite Code: 111111')).toHaveLength(1)
   })
 
   it('switches active club when clicking switch to workspace button in club card', async () => {
@@ -436,9 +415,9 @@ describe('LobbyPage', () => {
     const switchBtn = screen.getByRole('button', { name: /Switch to workspace/i })
     await user.click(switchBtn)
 
-    // Now Club 2 is active
-    const workspace = screen.getByTestId('active-club-workspace')
-    expect(within(workspace).getByText('Club 2')).toBeInTheDocument()
+    // Now Club 2 is active (marked on its card)
+    expect(screen.getByTestId('club-card-club-2')).toHaveAttribute('aria-current', 'true')
+    expect(screen.getByTestId('club-card-club-1')).not.toHaveAttribute('aria-current')
   })
 
   it('renders Enter Dashboard buttons and triggers onEnterDashboard when clicked', async () => {
@@ -469,18 +448,12 @@ describe('LobbyPage', () => {
     // Verify Enter Dashboard buttons exist
     const enterClub1Btn = screen.getByTestId('enter-dashboard-club-1')
     const enterClub2Btn = screen.getByTestId('enter-dashboard-club-2')
-    const enterActiveBtn = screen.getByTestId('enter-active-dashboard-btn')
 
     expect(enterClub1Btn).toBeInTheDocument()
     expect(enterClub2Btn).toBeInTheDocument()
-    expect(enterActiveBtn).toBeInTheDocument()
 
     // Click Enter Dashboard on club-2
     await user.click(enterClub2Btn)
-    expect(handleEnterDashboard).toHaveBeenCalledWith('club-2')
-
-    // Click Enter Dashboard on active workspace hero
-    await user.click(enterActiveBtn)
     expect(handleEnterDashboard).toHaveBeenCalledWith('club-2')
   })
 })

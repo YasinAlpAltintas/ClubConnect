@@ -45,7 +45,6 @@ test('event and task detail views say what they are, with the club and their own
   await page.getByTestId('calendar-modal-close-btn').click()
 
   // Task window: "Task · Kind Club" with a different colour edge.
-  await page.getByTestId('calendar-back-to-dashboard-link').click()
   await page.getByTestId('sidebar-nav-tasks').click()
   await page.getByTestId('kanban-task-open').first().click()
   const taskLabel = page.getByTestId('task-details').getByTestId('item-kind-label')
