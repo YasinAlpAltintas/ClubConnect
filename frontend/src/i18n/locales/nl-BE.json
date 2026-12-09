@@ -47,7 +47,9 @@
       "email_invalid": "Vul een geldig e-mailadres in.",
       "password_min": "Het wachtwoord moet minstens {{min}} tekens bevatten.",
       "password_letter": "Het wachtwoord moet minstens één letter bevatten.",
-      "password_digit": "Het wachtwoord moet minstens één cijfer bevatten."
+      "password_digit": "Het wachtwoord moet minstens één cijfer bevatten.",
+      "name_max": "Gebruik maximaal {{max}} tekens.",
+      "privacy_required": "Ga akkoord met de privacyvoorwaarden om een account aan te maken."
     },
     "api": {
       "conflict": "Er bestaat al een account met dit e-mailadres.",
@@ -63,7 +65,14 @@
       "two": "Een takenbord dat toont wie wat doet en wat er moet gebeuren.",
       "three": "Een inventaris zodat iedereen weet wat er te lenen is.",
       "free": "Gratis voor studentenclubs."
-    }
+    },
+    "firstName": "Voornaam",
+    "lastName": "Achternaam",
+    "showPassword": "Tonen",
+    "hidePassword": "Verbergen",
+    "passwordHint": "Minstens {{min}} tekens, met een letter en een cijfer.",
+    "acceptPrivacy": "Ik ga akkoord met de",
+    "privacyLink": "privacyvoorwaarden"
   },
   "login": {
     "title": "Welkom terug",

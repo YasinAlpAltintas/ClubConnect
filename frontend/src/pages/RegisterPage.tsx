@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Logo } from '../components/ui'
 import { RegisterBenefits } from '../components/AuthSidePanel'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
-import { registerSchema, type RegisterInput } from '../schemas/register'
+import { displayNameOf, registerSchema, type RegisterInput } from '../schemas/register'
 import { registerMember, checkEmailExists, type RegisterSuccessResponse } from '../lib/api'
 import { apiErrorToKey } from '../lib/mapApiError'
 import ThemeToggle from '../components/ThemeToggle'
@@ -14,6 +14,11 @@ import SiteFooter from '../components/SiteFooter'
 import LanguageToggle from '../components/LanguageToggle'
 
 type FieldError = 'email' | 'password' | null
+
+const INPUT_BASE =
+  'block w-full rounded-xl border bg-aurora-bg px-3.5 py-2.5 text-sm text-aurora-text placeholder:text-aurora-text-muted focus:outline-none focus:ring-2'
+const INPUT_OK = 'border-aurora-border focus:border-aurora-primary focus:ring-aurora-primary/20'
+const INPUT_ERROR = 'border-aurora-danger/80 focus:border-aurora-danger focus:ring-aurora-danger/20'
 
 export interface RegisterPageProps {
   onNavigateToLogin?: () => void
@@ -26,6 +31,7 @@ export default function RegisterPage({ onNavigateToLogin }: RegisterPageProps = 
   const [fieldError, setFieldError] = useState<FieldError>(null)
   const [emailConflict, setEmailConflict] = useState(false)
   const [success, setSuccess] = useState<RegisterSuccessResponse | null>(null)
+  const [showPassword, setShowPassword] = useState(false)
 
   const {
     register,
@@ -35,12 +41,12 @@ export default function RegisterPage({ onNavigateToLogin }: RegisterPageProps = 
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
     mode: 'onTouched',
-    defaultValues: { email: '', password: '' },
+    defaultValues: { firstName: '', lastName: '', email: '', password: '', acceptPrivacy: false },
   })
 
   const mutation = useMutation({
-    mutationFn: ({ email, password }: RegisterInput) =>
-      registerMember({ email, password }),
+    mutationFn: (input: RegisterInput) =>
+      registerMember({ email: input.email, password: input.password, displayName: displayNameOf(input) }),
   })
 
   async function handleEmailBlur() {
@@ -157,6 +163,31 @@ export default function RegisterPage({ onNavigateToLogin }: RegisterPageProps = 
               </div>
             )}
 
+            {/* INC-70: the name is entered here, so no name pop-up appears after the first login. */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {(['firstName', 'lastName'] as const).map((field) => (
+                <div key={field}>
+                  <label htmlFor={field} className="block text-sm font-medium text-aurora-text">
+                    {t(`register.${field}`)}
+                  </label>
+                  <input
+                    type="text"
+                    id={field}
+                    autoComplete={field === 'firstName' ? 'given-name' : 'family-name'}
+                    aria-invalid={Boolean(errors[field])}
+                    aria-describedby={errors[field] ? `${field}-error` : undefined}
+                    className={`${INPUT_BASE} mt-1.5 ${errors[field] ? INPUT_ERROR : INPUT_OK}`}
+                    {...register(field)}
+                  />
+                  {errors[field] && (
+                    <p id={`${field}-error`} className="mt-1.5 text-xs font-medium text-aurora-danger-bright">
+                      {t(`register.errors.${errors[field]?.message ?? 'required'}`, { max: 60 })}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-aurora-text">
                 {t('register.email')}
@@ -212,24 +243,65 @@ export default function RegisterPage({ onNavigateToLogin }: RegisterPageProps = 
               <label htmlFor="password" className="block text-sm font-medium text-aurora-text">
                 {t('register.password')}
               </label>
-              <input
-                type="password"
-                id="password"
-                autoComplete="new-password"
-                aria-invalid={Boolean(errors.password || fieldError === 'password')}
-                aria-describedby={errors.password ? 'password-error' : undefined}
-                className={`mt-1.5 block w-full rounded-xl border bg-aurora-bg px-3.5 py-2.5 text-sm text-aurora-text placeholder:text-aurora-text-muted focus:outline-none focus:ring-2 ${
-                  errors.password || fieldError === 'password'
-                    ? 'border-aurora-danger/80 focus:border-aurora-danger focus:ring-aurora-danger/20'
-                    : 'border-aurora-border focus:border-aurora-primary focus:ring-aurora-primary/20'
-                }`}
-                {...register('password')}
-              />
+              <div className="relative mt-1.5">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  id="password"
+                  autoComplete="new-password"
+                  aria-invalid={Boolean(errors.password || fieldError === 'password')}
+                  aria-describedby={errors.password ? 'password-error password-hint' : 'password-hint'}
+                  className={`${INPUT_BASE} pr-20 ${errors.password || fieldError === 'password' ? INPUT_ERROR : INPUT_OK}`}
+                  {...register('password')}
+                />
+                <button
+                  type="button"
+                  data-testid="password-toggle"
+                  aria-pressed={showPassword}
+                  aria-controls="password"
+                  onClick={() => setShowPassword((shown) => !shown)}
+                  className="absolute inset-y-1 right-1 cursor-pointer rounded-lg px-3 text-xs font-semibold text-aurora-text-secondary hover:bg-aurora-elevated hover:text-aurora-text focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-primary"
+                >
+                  {showPassword ? t('register.hidePassword') : t('register.showPassword')}
+                </button>
+              </div>
+              <p id="password-hint" className="mt-1.5 text-xs text-aurora-text-muted">
+                {t('register.passwordHint', { min: 8 })}
+              </p>
               {errors.password && (
-                <p id="password-error" className="mt-1.5 text-xs font-medium text-aurora-danger-bright">
+                <p id="password-error" className="mt-1 text-xs font-medium text-aurora-danger-bright">
                   {t(`register.errors.${errors.password.message ?? 'required'}`, {
                     min: 8,
                   })}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <div className="flex items-start gap-2.5">
+                <input
+                  type="checkbox"
+                  id="acceptPrivacy"
+                  aria-invalid={Boolean(errors.acceptPrivacy)}
+                  aria-describedby={errors.acceptPrivacy ? 'acceptPrivacy-error' : undefined}
+                  className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-aurora-primary"
+                  {...register('acceptPrivacy')}
+                />
+                <label htmlFor="acceptPrivacy" className="text-sm text-aurora-text-secondary">
+                  {t('register.acceptPrivacy')}{' '}
+                  <a
+                    href="#privacy"
+                    target="_blank"
+                    rel="noopener"
+                    data-testid="register-privacy-link"
+                    className="font-medium text-aurora-primary underline hover:text-aurora-muted"
+                  >
+                    {t('register.privacyLink')}
+                  </a>
+                </label>
+              </div>
+              {errors.acceptPrivacy && (
+                <p id="acceptPrivacy-error" className="mt-1.5 text-xs font-medium text-aurora-danger-bright">
+                  {t('register.errors.privacy_required')}
                 </p>
               )}
             </div>

@@ -163,4 +163,31 @@ public class RegisterMemberUseCaseTests
             m => m.AddAsync(It.Is<Member>(x => x.DisplayName == string.Empty), It.IsAny<CancellationToken>()),
             Times.Once);
     }
+
+    [Fact]
+    public async Task ExecuteAsync_NameLongerThan120_ReturnsInvalid_AndSkipsPersistence()
+    {
+        var outcome = await NewUseCase().ExecuteAsync(ValidCommand() with { DisplayName = new string('a', 121) });
+
+        Assert.Equal(RegisterStatus.Invalid, outcome.Status);
+        Assert.Equal("Name can be at most 120 characters.", outcome.Violation);
+        _members.Verify(m => m.AddAsync(It.IsAny<Member>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_SavesTrimmedName_AtExactly120()
+    {
+        var name = new string('b', 120);
+        _hasher.Setup(h => h.Hash("Passw0rd")).Returns("hash");
+        Member? saved = null;
+        _members
+            .Setup(m => m.AddAsync(It.IsAny<Member>(), It.IsAny<CancellationToken>()))
+            .Callback<Member, CancellationToken>((member, _) => saved = member)
+            .ReturnsAsync((Member member, CancellationToken _) => member);
+
+        var outcome = await NewUseCase().ExecuteAsync(ValidCommand() with { DisplayName = "  " + name + "  " });
+
+        Assert.Equal(RegisterStatus.Created, outcome.Status);
+        Assert.Equal(name, saved!.DisplayName);
+    }
 }

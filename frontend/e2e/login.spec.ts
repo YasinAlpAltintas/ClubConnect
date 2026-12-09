@@ -45,6 +45,9 @@ test.describe('Member Login Flow', () => {
     const validPassword = 'Passw0rd123!'
 
     // 1. Register a new member
+    await page.fill('#firstName', 'Ada')
+    await page.fill('#lastName', 'Lovelace')
+    await page.check('#acceptPrivacy')
     await page.fill('#email', uniqueEmail)
     await page.fill('#password', validPassword)
     await page.click('button[type="submit"]')

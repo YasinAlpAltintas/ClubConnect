@@ -119,4 +119,19 @@ public class RegisterEndpointTests : IClassFixture<ApiTestFixture>
         Assert.Equal("invalid_input", payload.GetProperty("error").GetString());
         Assert.True(payload.TryGetProperty("detail", out _));
     }
+
+    [Fact]
+    public async Task Register_NameTooLong_ReturnsBadRequest()
+    {
+        using var response = await _fixture.Client.PostAsJsonAsync(RegisterUrl, new
+        {
+            email = UniqueEmail(),
+            password = "Passw0rd",
+            displayName = new string('x', 121),
+        });
+        var payload = await response.Content.ReadFromJsonAsync<JsonElement>();
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("Name can be at most 120 characters.", payload.GetProperty("detail").GetString());
+    }
 }
