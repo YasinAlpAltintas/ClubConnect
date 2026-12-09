@@ -4,6 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Logo } from '../components/ui'
+import { RegisterBenefits } from '../components/AuthSidePanel'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { registerSchema, type RegisterInput } from '../schemas/register'
 import { registerMember, checkEmailExists, type RegisterSuccessResponse } from '../lib/api'
 import { apiErrorToKey } from '../lib/mapApiError'
@@ -19,6 +21,7 @@ export interface RegisterPageProps {
 
 export default function RegisterPage({ onNavigateToLogin }: RegisterPageProps = {}) {
   const { t } = useTranslation()
+  useDocumentTitle(t('register.documentTitle'))
   const [serverError, setServerError] = useState<{ key: string; status?: number } | null>(null)
   const [fieldError, setFieldError] = useState<FieldError>(null)
   const [emailConflict, setEmailConflict] = useState(false)
@@ -125,7 +128,10 @@ export default function RegisterPage({ onNavigateToLogin }: RegisterPageProps = 
         </div>
       </header>
 
-      <div className="flex flex-1 items-center justify-center px-4 pb-16">
+      <div className="flex flex-1 items-center justify-center gap-16 px-4 pb-16">
+        <div className="hidden w-80 shrink-0 lg:block">
+          <RegisterBenefits />
+        </div>
         <section className="w-full max-w-md rounded-2xl bg-aurora-surface p-8 shadow-xl ring-1 ring-aurora-border">
           <div className="mb-6 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-aurora-primary/10 text-aurora-primary ring-1 ring-aurora-primary/20">
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -4,6 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Logo } from '../components/ui'
+import { LoginPreview } from '../components/AuthSidePanel'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { loginSchema, type LoginInput } from '../schemas/login'
 import { loginMember, type LoginSuccessResponse } from '../lib/api'
 import { loginApiErrorToKey, type ResolvedLoginApiError } from '../lib/mapApiError'
@@ -23,6 +25,7 @@ export default function LoginPage({
   sessionExpired = false,
 }: LoginPageProps) {
   const { t } = useTranslation()
+  useDocumentTitle(t('login.documentTitle'))
   const [serverError, setServerError] = useState<ResolvedLoginApiError | null>(null)
   const [dismissedNotice, setDismissedNotice] = useState(false)
   const showExpiredNotice = sessionExpired && !dismissedNotice
@@ -66,7 +69,7 @@ export default function LoginPage({
         </div>
       </header>
 
-      <div className="flex flex-1 items-center justify-center px-4 pb-16">
+      <div className="flex flex-1 items-center justify-center gap-16 px-4 pb-16">
         <section className="w-full max-w-md rounded-2xl bg-aurora-surface p-8 shadow-xl ring-1 ring-aurora-border">
           <div className="mb-6 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-aurora-primary/10 text-aurora-primary ring-1 ring-aurora-primary/20">
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -170,6 +173,9 @@ export default function LoginPage({
             </button>
           </div>
         </section>
+        <div className="hidden w-80 shrink-0 lg:block">
+          <LoginPreview />
+        </div>
       </div>
       <SiteFooter />
     </main>

@@ -33,7 +33,7 @@
     "toRegister": "Nog geen account? Registreer"
   },
   "register": {
-    "title": "Maak een account aan",
+    "title": "Maak je account aan",
     "subtitle": "Word lid van ClubConnect en maak kennis met studentenclubs.",
     "email": "E-mailadres",
     "emailPlaceholder": "jij@voorbeeld.be",
@@ -55,11 +55,19 @@
       "invalid_password": "Controleer je wachtwoord en probeer opnieuw.",
       "network": "Er ging iets mis. Probeer het nog eens.",
       "unexpected": "Onverwacht antwoord ({{status}})."
+    },
+    "documentTitle": "Account aanmaken – ClubConnect",
+    "benefits": {
+      "title": "Wat je krijgt",
+      "one": "Eén kalender voor al je clubs, met aanwezigheden.",
+      "two": "Een takenbord dat toont wie wat doet en wat er moet gebeuren.",
+      "three": "Een inventaris zodat iedereen weet wat er te lenen is.",
+      "free": "Gratis voor studentenclubs."
     }
   },
   "login": {
-    "title": "Inloggen op je account",
-    "subtitle": "Welkom terug! Vul je gegevens in om naar je lobby te gaan.",
+    "title": "Welkom terug",
+    "subtitle": "Log in om te zien wat er in je clubs gebeurt.",
     "email": "E-mailadres",
     "emailPlaceholder": "jij@voorbeeld.be",
     "password": "Wachtwoord",
@@ -77,6 +85,25 @@
       "invalid_input": "Vul een geldig e-mailadres en wachtwoord in.",
       "network": "Er ging iets mis. Probeer het nog eens.",
       "unexpected": "Onverwacht antwoord ({{status}})."
+    },
+    "documentTitle": "Inloggen – ClubConnect",
+    "preview": {
+      "title": "Deze week in je clubs",
+      "subtitle": "Wat je vindt na het inloggen.",
+      "event": "Evenement",
+      "task": "Taak",
+      "item": "Item",
+      "eventName": "Bouwavond",
+      "eventWhen": "Donderdag 19:00",
+      "eventStatus": "Ik ga",
+      "taskName": "Servo's bestellen",
+      "taskWhen": "Tegen vrijdag",
+      "taskStatus": "Bezig",
+      "itemName": "Schaakklokken (4)",
+      "itemWhen": "Terug maandag",
+      "itemStatus": "Uitgeleend",
+      "clubA": "Robotics Lab",
+      "clubB": "Schaakclub"
     }
   },
   "lobby": {

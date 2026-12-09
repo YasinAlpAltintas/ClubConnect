@@ -7,7 +7,7 @@ test.describe('Release sanity check @sanity', () => {
   test('frontend is served and the login page renders', async ({ page }) => {
     await page.goto('/#login')
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Log in to your account|Inloggen op je account/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Welcome back|Welkom terug/)
     await expect(page.locator('#email')).toBeVisible()
     await expect(page.locator('#password')).toBeVisible()
   })

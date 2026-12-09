@@ -55,11 +55,19 @@
       "invalid_password": "Check your password and try again.",
       "network": "Something went wrong. Please try again.",
       "unexpected": "Unexpected response ({{status}})."
+    },
+    "documentTitle": "Create account – ClubConnect",
+    "benefits": {
+      "title": "What you get",
+      "one": "One calendar for every club you are in, with RSVPs.",
+      "two": "A task board that shows who does what, and what is due.",
+      "three": "An inventory so everyone knows what can be borrowed.",
+      "free": "Free for student clubs."
     }
   },
   "login": {
-    "title": "Log in to your account",
-    "subtitle": "Welcome back! Enter your details to access your lobby.",
+    "title": "Welcome back",
+    "subtitle": "Log in to see what is happening in your clubs.",
     "email": "E-mail address",
     "emailPlaceholder": "you@example.com",
     "password": "Password",
@@ -77,6 +85,25 @@
       "invalid_input": "Please provide a valid e-mail address and password.",
       "network": "Something went wrong. Please try again.",
       "unexpected": "Unexpected response ({{status}})."
+    },
+    "documentTitle": "Log in – ClubConnect",
+    "preview": {
+      "title": "This week in your clubs",
+      "subtitle": "What you will find after logging in.",
+      "event": "Event",
+      "task": "Task",
+      "item": "Item",
+      "eventName": "Build night",
+      "eventWhen": "Thursday 19:00",
+      "eventStatus": "Going",
+      "taskName": "Order servos",
+      "taskWhen": "Due Friday",
+      "taskStatus": "In progress",
+      "itemName": "Chess clocks (4)",
+      "itemWhen": "Back Monday",
+      "itemStatus": "Borrowed",
+      "clubA": "Robotics Lab",
+      "clubB": "Chess Club"
     }
   },
   "lobby": {

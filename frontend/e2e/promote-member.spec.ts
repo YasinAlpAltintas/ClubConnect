@@ -154,7 +154,7 @@ test.describe('INC-17: Promote Club Member to Club Admin', () => {
     // 6. Log out admin
     await page.getByTestId('user-menu-btn').click()
     await page.getByTestId('dashboard-logout-btn').click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Create your account|Log in/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Create your account|Welcome back/)
 
     // 7. Promoted member logs in
     await page.getByRole('button', { name: /Log in|Inloggen/ }).click()

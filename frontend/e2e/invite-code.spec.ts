@@ -114,7 +114,7 @@ test.describe('INC-16: View and Share Club Invite Code', () => {
     // 6. Log out admin and register/login ordinary member
     await page.getByTestId('user-menu-btn').click()
     await page.getByTestId('dashboard-logout-btn').click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Create your account|Log in/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Create your account|Welcome back/)
 
     // Register & join as member
     await request.post('/api/auth/register', { data: { email: memberEmail, password } })

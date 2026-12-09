@@ -51,6 +51,19 @@ function loginException(error: LoginApiError): LoginApiException {
 }
 
 describe('LoginPage', () => {
+  it('looks different from register: Welcome back, a Log in button, the preview card and its own tab title (INC-68)', () => {
+    renderLoginPage({})
+    expect(screen.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Log in' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'This week in your clubs' })).toBeInTheDocument()
+    for (const kind of ['event', 'task', 'item']) {
+      expect(screen.getByTestId(`login-preview-${kind}`)).toBeInTheDocument()
+    }
+    expect(screen.getByTestId('login-preview-event')).toHaveTextContent('Robotics Lab')
+    expect(screen.getByTestId('login-preview-item')).toHaveTextContent('Borrowed')
+    expect(document.title).toBe('Log in – ClubConnect')
+  })
+
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -58,7 +71,7 @@ describe('LoginPage', () => {
   it('renders title, email and password fields, submit button, and link to register', () => {
     renderLoginPage()
 
-    expect(screen.getByRole('heading', { name: 'Log in to your account' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
     expect(screen.getByLabelText('E-mail address')).toBeInTheDocument()
     expect(screen.getByLabelText('Password')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Log in' })).toBeInTheDocument()
@@ -205,7 +218,7 @@ describe('LoginPage', () => {
     const toggle = screen.getByRole('button', { name: /Nederlands|English/ })
     await user.click(toggle)
 
-    expect(await screen.findByRole('heading', { name: 'Inloggen op je account' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Welkom terug' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Inloggen' })).toBeInTheDocument()
   })
 

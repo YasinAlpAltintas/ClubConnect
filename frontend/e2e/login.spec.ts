@@ -9,7 +9,7 @@ test.describe('Member Login Flow', () => {
     // Click navigation button to log in
     await page.getByRole('button', { name: /Log in|Inloggen/ }).click()
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Log in to your account|Inloggen op je account/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Welcome back|Welkom terug/)
     await expect(page.locator('#email')).toBeVisible()
     await expect(page.locator('#password')).toBeVisible()
   })
@@ -53,7 +53,7 @@ test.describe('Member Login Flow', () => {
 
     // 2. Click login button from success screen
     await page.getByRole('button', { name: /Log in|Inloggen/ }).click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Log in to your account|Inloggen op je account/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Welcome back|Welkom terug/)
 
     // 3. Log in with registered credentials
     await page.fill('#email', uniqueEmail)
@@ -67,7 +67,7 @@ test.describe('Member Login Flow', () => {
     // 5. Log out back to login screen
     await page.getByTestId('user-menu-btn').click()
     await page.getByRole('menuitem', { name: /Log out|Uitloggen/ }).click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Log in to your account|Inloggen op je account/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Welcome back|Welkom terug/)
   })
 
   test('direct backend API contract validation (400 and 401)', async ({ request }) => {
