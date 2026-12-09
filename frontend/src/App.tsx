@@ -5,6 +5,7 @@ import LoginPage from './pages/LoginPage'
 import LobbyPage, { type AuthenticatedMember } from './pages/LobbyPage'
 import DashboardPage from './pages/DashboardPage'
 import InfoPage from './pages/InfoPage'
+import SettingsPage from './pages/SettingsPage'
 import { INFO_PAGES, type InfoPageKind } from './components/SiteFooter'
 import {
   getTokenRemainingTimeMs,
@@ -16,7 +17,7 @@ import {
 } from './lib/jwt'
 import { logoutMember } from './lib/api'
 
-export type AppView = 'landing' | 'register' | 'login' | 'lobby' | 'dashboard' | InfoPageKind
+export type AppView = 'landing' | 'register' | 'login' | 'lobby' | 'dashboard' | 'settings' | InfoPageKind
 
 /** The footer pages (INC-67) are public: anyone can open #privacy, #terms or #contact. */
 function infoPageFromHash(hash: string): InfoPageKind | null {
@@ -57,6 +58,8 @@ function resolveInitialState(
         resolvedView = initialMember ? 'dashboard' : 'login'
       } else if (window.location.hash === '#lobby') {
         resolvedView = initialMember ? 'lobby' : 'login'
+      } else if (window.location.hash === '#settings') {
+        resolvedView = 'settings'
       } else if (window.location.hash === '#register') {
         resolvedView = 'register'
       } else if (infoPageFromHash(window.location.hash)) {
@@ -106,6 +109,10 @@ function resolveInitialState(
       view = member ? 'dashboard' : 'login'
     } else if (typeof window !== 'undefined' && window.location.hash === '#lobby') {
       view = member ? 'lobby' : 'login'
+    } else if (typeof window !== 'undefined' && window.location.hash === '#settings') {
+      // INC-54: Settings is for logged-in members only. Visitors see the login form here and land on
+      // Settings after logging in (see the 'settings' view below).
+      view = 'settings'
     } else if (typeof window !== 'undefined' && window.location.hash === '#register') {
       view = 'register'
     } else if (typeof window !== 'undefined' && infoPageFromHash(window.location.hash)) {
@@ -161,6 +168,8 @@ export default function App({
         setView(isAuth ? "dashboard" : "login")
       } else if (hash === "#lobby") {
         setView(isAuth ? "lobby" : "login")
+      } else if (hash === "#settings") {
+        setView("settings")
       } else if (infoPageFromHash(hash)) {
         setView(infoPageFromHash(hash)!)
       } else if (hash === "" || hash === "#") {
@@ -190,7 +199,7 @@ export default function App({
   }
 
   useEffect(() => {
-    if (!member?.token || (view !== 'lobby' && view !== 'dashboard')) {
+    if (!member?.token || (view !== 'lobby' && view !== 'dashboard' && view !== 'settings')) {
       return
     }
 
@@ -306,6 +315,50 @@ export default function App({
           setSessionExpired(false)
           setMember(authMember)
           navigateTo('dashboard')
+        }}
+        onNavigateToRegister={() => {
+          setSessionExpired(false)
+          navigateTo('register')
+        }}
+      />
+    )
+  }
+
+  if (view === 'settings') {
+    if (member) {
+      return (
+        <SettingsPage
+          member={member}
+          onLogout={() => {
+            if (member?.token) {
+              void logoutMember(member.token)
+            }
+            removeStoredToken()
+            setMember(null)
+            setSessionExpired(false)
+            navigateTo('login')
+          }}
+          onBack={() => {
+            // Back to the page Settings was opened from; a direct visit goes to the lobby.
+            if (window.history.length > 1) {
+              window.history.back()
+            } else {
+              navigateTo('lobby')
+            }
+          }}
+        />
+      )
+    }
+    return (
+      <LoginPage
+        sessionExpired={sessionExpired}
+        onLoginSuccess={(authMember) => {
+          if (authMember.token) {
+            setStoredToken(authMember.token)
+          }
+          setSessionExpired(false)
+          setMember(authMember)
+          navigateTo('settings')
         }}
         onNavigateToRegister={() => {
           setSessionExpired(false)

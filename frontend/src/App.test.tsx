@@ -40,6 +40,14 @@ function renderApp(props?: { initialView?: 'landing' | 'register' | 'login' | 'l
   )
 }
 
+/** A token that is valid for an hour, so the app does not log out right away. */
+function futureToken() {
+  const header = btoa(JSON.stringify({ alg: 'HS256' })).replace(/=/g, '')
+  const exp = Math.floor(Date.now() / 1000) + 3600
+  const payload = btoa(JSON.stringify({ exp, sub: 'm-1', email: 'ada@example.com' })).replace(/=/g, '')
+  return `${header}.${payload}.sig`
+}
+
 describe('App navigation flows', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -85,6 +93,28 @@ describe('App navigation flows', () => {
     window.history.replaceState(null, '', '#contact')
     renderApp()
     expect(screen.getByRole('heading', { level: 1, name: 'Contact' })).toBeInTheDocument()
+  })
+
+  it('opens Settings only for logged-in members; others see the login page (INC-54)', async () => {
+    window.history.replaceState(null, '', '#settings')
+    renderApp()
+    expect(screen.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeInTheDocument()
+    cleanup()
+
+    window.history.replaceState(null, '', '#settings')
+    renderApp({ initialMember: { memberId: 'm-1', email: 'ada@example.com', token: 't' } })
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
+  })
+
+  it('opens Settings from the avatar menu in the lobby (INC-54)', async () => {
+    const user = userEvent.setup()
+    renderApp({ initialView: 'lobby', initialMember: { memberId: 'm-1', email: 'ada@example.com', token: futureToken() } })
+
+    expect(await screen.findByRole('heading', { name: 'Club Lobby' })).toBeInTheDocument()
+    await user.click(screen.getByTestId('user-menu-btn'))
+    await user.click(screen.getByRole('menuitem', { name: 'Settings' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
+    expect(window.location.hash).toBe('#settings')
   })
 
   it('navigates to login view when clicking inline Log in link on duplicate email', async () => {

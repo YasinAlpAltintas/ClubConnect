@@ -27,6 +27,7 @@ describe('UserMenu (INC-64)', () => {
     expect(screen.getByText('alex@example.com')).toBeInTheDocument()
     expect(screen.getAllByRole('menuitem').map((m) => m.textContent)).toEqual([
       expect.stringContaining('Theme'),
+      'Settings',
       expect.stringContaining('Language'),
       'Log out',
     ])
