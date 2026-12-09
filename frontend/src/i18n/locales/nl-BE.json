@@ -92,7 +92,6 @@
     "createNewClub": "Nieuwe club oprichten",
     "joinClub": "Lid worden",
     "switchToClub": "Wissel naar werkruimte",
-    "enterDashboard": "Naar Dashboard",
     "currentlyActive": "Actief",
     "inviteCodeBadge": "Uitnodigingscode: {{code}}",
     "copyInviteCode": "Kopieer code",
@@ -158,7 +157,8 @@
       "step2Desc": "Ontmoet clubbestuurders, praat met medestudenten en werk samen op de campus.",
       "step3Title": "3. Neem deel aan evenementen",
       "step3Desc": "Doe mee aan workshops, lezingen, cantussen en studentenactiviteiten."
-    }
+    },
+    "openClub": "{{name}} openen"
   },
   "success": {
     "title": "Account aangemaakt",

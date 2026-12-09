@@ -16,6 +16,7 @@ import UserMenu from '../components/UserMenu'
 import { AppHeader, Badge, Button, Card, Modal } from '../components/ui'
 import { setStoredToken } from '../lib/jwt'
 import SiteFooter from '../components/SiteFooter'
+import ClubAvatar from '../components/ClubAvatar'
 import { useActiveClub } from '../lib/useActiveClub'
 
 export interface AuthenticatedMember {
@@ -550,7 +551,7 @@ export default function LobbyPage({
             </Card>
           ) : (
             /* Active Clubs Grid */
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-[repeat(2,minmax(0,1fr))]">
               {clubs.map((club) => {
                 const isActive = club.id === activeClubId
                 return (
@@ -561,63 +562,74 @@ export default function LobbyPage({
                     selected={isActive}
                     data-testid={`club-card-${club.id}`}
                     aria-current={isActive ? 'true' : undefined}
+                    className="relative flex flex-col"
                   >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-2 truncate pr-2">
-                        <h3 className="font-semibold text-aurora-text truncate">{club.name}</h3>
-                        {isActive && (
-                          <Badge tone="success" size="sm">
-                            {t('lobby.currentlyActive')}
-                          </Badge>
-                        )}
+                    <div className="flex items-start gap-4">
+                      <ClubAvatar clubId={club.id} name={club.name} />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-lg font-semibold leading-snug text-aurora-text">
+                          {/* The whole card opens the club (INC-69): this button stretches over the card. */}
+                          <button
+                            type="button"
+                            data-testid={`enter-dashboard-${club.id}`}
+                            aria-label={t('lobby.openClub', { name: club.name })}
+                            onClick={() => {
+                              setActiveClubId(club.id)
+                              onEnterDashboard?.(club.id)
+                            }}
+                            className="cursor-pointer text-left [overflow-wrap:anywhere] after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-aurora-primary"
+                          >
+                            {club.name}
+                          </button>
+                        </h3>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                          {club.role && (
+                            <Badge tone={club.role === 'Club Admin' ? 'warning' : 'primary'}>{club.role}</Badge>
+                          )}
+                          {isActive && (
+                            <Badge tone="success" size="sm">
+                              {t('lobby.currentlyActive')}
+                            </Badge>
+                          )}
+                        </div>
                       </div>
-                      {club.role && (
-                        <Badge tone={club.role === 'Club Admin' ? 'warning' : 'primary'}>{club.role}</Badge>
-                      )}
                     </div>
                     {club.description && (
-                      <p className="mt-2 text-sm text-aurora-text-secondary line-clamp-2">
+                      <p className="mt-3 text-sm leading-relaxed text-aurora-text-secondary line-clamp-3">
                         {club.description}
                       </p>
                     )}
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-aurora-border/60">
-                      <div className="flex items-center gap-2">
-                        <Button
-                          size="sm"
-                          data-testid={`enter-dashboard-${club.id}`}
-                          onClick={() => {
-                            setActiveClubId(club.id)
-                            onEnterDashboard?.(club.id)
-                          }}
-                        >
-                          {t('lobby.enterDashboard')} →
-                        </Button>
-                        {!isActive && (
+                    <div className="min-h-4 flex-1" aria-hidden="true" />
+                    {(!isActive || (club.role === 'Club Admin' && club.inviteCode)) && (
+                      <div className="relative z-10 mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-aurora-border/60 pt-3">
+                        {!isActive ? (
                           <button
                             type="button"
                             data-testid={`switch-club-${club.id}`}
                             onClick={() => setActiveClubId(club.id)}
-                            className="inline-flex items-center text-xs font-medium text-aurora-text-secondary hover:text-aurora-primary cursor-pointer transition-colors"
+                            className="inline-flex cursor-pointer items-center rounded text-xs font-medium text-aurora-text-secondary transition-colors hover:text-aurora-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
                           >
                             {t('lobby.switchToClub')} →
                           </button>
+                        ) : (
+                          <span />
+                        )}
+                        {club.role === 'Club Admin' && club.inviteCode && (
+                          <div className="flex items-center gap-2">
+                            <span data-testid={`club-card-invite-code-${club.id}`} className="text-xs text-aurora-text-secondary">
+                              {t('lobby.inviteCodeBadge', { code: club.inviteCode })}
+                            </span>
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => handleCopyInviteCode(club.id, club.inviteCode!)}
+                            >
+                              {copiedClubId === club.id ? t('lobby.inviteCodeCopied') : t('lobby.copyInviteCode')}
+                            </Button>
+                          </div>
                         )}
                       </div>
-                      {club.role === 'Club Admin' && club.inviteCode && (
-                        <div className="flex items-center gap-2">
-                          <span data-testid={`club-card-invite-code-${club.id}`} className="text-xs text-aurora-text-secondary">
-                            {t('lobby.inviteCodeBadge', { code: club.inviteCode })}
-                          </span>
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => handleCopyInviteCode(club.id, club.inviteCode!)}
-                          >
-                            {copiedClubId === club.id ? t('lobby.inviteCodeCopied') : t('lobby.copyInviteCode')}
-                          </Button>
-                        </div>
-                      )}
-                    </div>
+                    )}
                   </Card>
                 )
               })}

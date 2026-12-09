@@ -92,7 +92,6 @@
     "createNewClub": "Create New Club",
     "joinClub": "Join Club",
     "switchToClub": "Switch to workspace",
-    "enterDashboard": "Enter Dashboard",
     "currentlyActive": "Active",
     "inviteCodeBadge": "Invite Code: {{code}}",
     "copyInviteCode": "Copy code",
@@ -158,7 +157,8 @@
       "step2Desc": "Meet student organizers, chat with peers, and collaborate on campus.",
       "step3Title": "3. Attend Events",
       "step3Desc": "Participate in workshops, social gatherings, and student initiatives."
-    }
+    },
+    "openClub": "Open {{name}}"
   },
   "success": {
     "title": "Account created",
