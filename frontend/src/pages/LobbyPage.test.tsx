@@ -420,7 +420,32 @@ describe('LobbyPage', () => {
     expect(screen.getByTestId('club-card-club-1')).not.toHaveAttribute('aria-current')
   })
 
-  it('renders Enter Dashboard buttons and triggers onEnterDashboard when clicked', async () => {
+  it('club cards: avatar, full name, role and description; the card opens with Enter (INC-69)', async () => {
+    const user = userEvent.setup()
+    const handleEnterDashboard = vi.fn()
+    const longName = 'Leuven Association for Autonomous Underwater Robotics and Marine Research'
+    renderLobbyPage({
+      member: dummyMember,
+      onLogout: vi.fn(),
+      initialClubs: [{ id: 'club-1', name: longName, description: 'Desc 1', role: 'Club Member' }],
+      onEnterDashboard: handleEnterDashboard,
+    })
+
+    const card = screen.getByTestId('club-card-club-1')
+    expect(within(card).getByTestId('club-avatar-club-1')).toHaveTextContent('LA')
+    const open = within(card).getByRole('button', { name: `Open ${longName}` })
+    expect(open).toHaveTextContent(longName)
+    expect(open.className).not.toContain('truncate')
+    expect(within(card).getByText('Club Member')).toBeInTheDocument()
+    expect(within(card).getByText('Desc 1')).toBeInTheDocument()
+    expect(within(card).queryByText(/Enter Dashboard/)).toBeNull()
+
+    open.focus()
+    await user.keyboard('{Enter}')
+    expect(handleEnterDashboard).toHaveBeenCalledWith('club-1')
+  })
+
+  it('renders the open-club buttons and triggers onEnterDashboard when clicked', async () => {
     const user = userEvent.setup()
     const handleEnterDashboard = vi.fn()
     const multiClubs = [
