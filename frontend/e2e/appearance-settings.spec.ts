@@ -13,8 +13,9 @@ async function openSettings(page: Page) {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings')
 }
 
+// Lower-cased: the production build minifies '#00857A' to '#00857a'.
 const cssVar = (page: Page, name: string) =>
-  page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), name)
+  page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim().toLowerCase(), name)
 
 test.describe('INC-55: appearance settings', () => {
   test('each theme is a preview card in its own colours; the chosen one is marked', async ({ page }) => {
@@ -39,8 +40,8 @@ test.describe('INC-55: appearance settings', () => {
     const themeAccent = await cssVar(page, '--primary-color')
 
     await page.getByTestId('settings-accent-teal').click()
-    await expect.poll(() => cssVar(page, '--primary-color')).toBe('#00857A')
-    expect(await cssVar(page, '--link-color')).toBe('#0F766E')
+    await expect.poll(() => cssVar(page, '--primary-color')).toBe('#00857a')
+    expect(await cssVar(page, '--link-color')).toBe('#0f766e')
 
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('data-accent', 'teal')
@@ -48,7 +49,7 @@ test.describe('INC-55: appearance settings', () => {
 
     // Dark themes get the lighter link colour of the same accent.
     await page.getByTestId('settings-theme-midnight').click()
-    await expect.poll(() => cssVar(page, '--link-color')).toBe('#5EEAD4')
+    await expect.poll(() => cssVar(page, '--link-color')).toBe('#5eead4')
 
     await page.getByTestId('settings-theme-aurora-light').click()
     await page.getByTestId('settings-accent-default').click()
