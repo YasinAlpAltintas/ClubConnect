@@ -124,6 +124,9 @@
   }
   .proposal nav a[aria-current="page"] { background: var(--text); color: var(--bg); border-color: var(--text); }
   .proposal .spacer { flex: 1; }
+  .proposal .as-user { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+  .proposal .as-user select { padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 12px; }
+  .proposal .as-user select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   .proposal button[aria-pressed="true"] { border-color: var(--note); color: var(--note); }
 
   /* Story markers */
@@ -355,7 +358,25 @@
   .auth-side li { display: flex; gap: 12px; color: var(--text-2); }
   .auth-side li b { color: var(--text); }
   .tick { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--success-soft); color: var(--success); font-size: 12px; flex: none; }
-  .quote { padding: 16px; border-radius: var(--radius); background: color-mix(in oklab, var(--surface) 70%, transparent); border: 1px solid var(--border); color: var(--text-2); font-size: 13px; max-width: 46ch; }
+  .auth-side .lead { margin-top: 12px; color: var(--text-2); max-width: 40ch; }
+  /* Login: a peek at the week the member is logging in to (replaces the boxed quote). */
+  .login-week { position: relative; isolation: isolate; margin-top: 28px; margin-bottom: 16px; max-width: 400px; }
+  .login-week::before, .login-week::after { content: ""; position: absolute; left: 16px; right: 16px; height: 100%; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
+  .login-week::before { top: 8px; opacity: 0.7; }
+  .login-week::after { top: 16px; left: 32px; right: 32px; opacity: 0.4; z-index: -1; }
+  .week-card { position: relative; z-index: 1; padding: 8px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-2); }
+  .week-card h3 { margin: 8px 12px 4px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .week-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: calc(var(--radius) - 4px); }
+  .week-row + .week-row { border-top: 1px solid var(--border); border-radius: 0; }
+  .week-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; }
+  .week-ico svg { width: 18px; height: 18px; }
+  .week-ico.ev { background: var(--primary-soft, color-mix(in oklab, var(--primary) 14%, transparent)); color: var(--primary); }
+  .week-ico.tk { background: var(--success-soft); color: var(--success); }
+  .week-ico.box { background: color-mix(in oklab, var(--secondary) 16%, transparent); color: var(--secondary); }
+  .week-row b { display: block; font-size: 14px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .week-row small { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 12px; color: var(--text-3); }
+  .week-row small .club-mark { width: 16px; height: 16px; border-radius: 4px; font-size: 8px; }
+  .week-row .badge { white-space: nowrap; }
   .auth-main { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 48px 24px; }
   .auth-box { width: 100%; max-width: 380px; }
   .auth-box h1 { font-size: 28px; letter-spacing: -0.02em; }
@@ -522,6 +543,9 @@
   .notif b { color: var(--text); font-weight: 600; }
   .notif small { display: block; color: var(--text-3); font-size: 12px; margin-top: 2px; }
   .notif .ico { width: 32px; height: 32px; }
+  /* Which club a notification belongs to, read first (INC-79). */
+  .notif-club { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; color: var(--text); font-size: 12px; font-weight: 600; }
+  .notif-club .club-mark { width: 18px; height: 18px; border-radius: 5px; font-size: 9px; }
 
   button.club-card { font: inherit; color: inherit; width: 100%; }
   button.event, button.task { width: calc(100% + 16px); border: 0; border-top: 1px solid var(--border); background: none; text-align: left; font: inherit; color: inherit; }
@@ -595,6 +619,7 @@
   .col { min-height: 240px; transition: background-color 150ms ease; outline: 2px dashed transparent; outline-offset: -4px; }
   .col.drop { outline-color: var(--primary); background: var(--primary-soft); }
   .tcard { cursor: grab; }
+  .tcard.locked { cursor: pointer; }
   .tcard.dragging { opacity: 0.45; }
   .tmeta { display: flex; align-items: center; gap: 12px; margin-top: 12px; color: var(--text-3); font-size: 12px; }
   .tmeta .avatar { margin-left: auto; width: 22px; height: 22px; font-size: 9px; }
@@ -849,6 +874,9 @@
   .qr rect { fill: var(--qr-ink); }
   .qr .qr-paper { fill: var(--qr-paper); }
   .att-cell { display: inline-flex; align-items: center; gap: 8px; }
+  .person-mail { display: block; color: var(--text-3); font-size: 12px; }
+  td.detail { min-width: 140px; white-space: normal; font-size: 14px; }
+  td.detail.nowrap { white-space: nowrap; min-width: 0; }
   .att-cell .bar { width: 64px; margin: 0; }
   .approval-open { display: block; min-width: 0; padding: 4px 8px; margin-left: -8px; border: 0; border-radius: 8px; background: none; text-align: left; font: inherit; color: inherit; }
   .approval-open:hover { background: var(--raised); }
@@ -888,6 +916,9 @@
   <span><strong>Working prototype</strong> with example data. Changes stay in this browser.</span>
   <nav aria-label="Screens" id="proposal-nav"></nav>
   <span class="spacer"></span>
+  <label class="as-user" for="as-user">View as <select id="as-user" title="See the app as another person, to compare an admin with a member">
+    <option value="aj">Alex Janssens, Club Admin</option><option value="sp">Sara Peeters, Club Admin</option>
+    <option value="tw">Tom Willems, Club Member</option><option value="lm">Lena Maes, Club Member</option><option value="jd">Jonas De Smet, Club Member</option></select></label>
   <button type="button" data-act="simulate" title="Pretend another member does something">Simulate activity</button>
   <button type="button" data-act="reset-demo">Reset demo</button>
   <button type="button" id="notes-toggle" aria-pressed="false">Show Linear stories</button>
@@ -930,10 +961,23 @@
   const HOUR = 3600e3
 
   /* ---------- Example data ---------- */
+  // What members filled in when they joined a club (INC-72), per 'club|person'. Lena skipped the optional field.
+  function seedDetails() {
+    return {
+      'lr|aj': { f1: '+32 470 12 34 56', f2: 'Naamsestraat 42, 3000 Leuven', f3: 'Marie Janssens, +32 476 98 76 54' },
+      'lr|sp': { f1: '+32 471 23 45 67', f2: 'Tiensestraat 8, 3000 Leuven', f3: 'Peter Peeters, +32 475 11 22 33' },
+      'lr|tw': { f1: '+32 472 34 56 78', f2: 'Brusselsestraat 115, 3000 Leuven', f3: 'Els Willems, +32 478 44 55 66' },
+      'lr|lm': { f1: '+32 473 45 67 89', f2: 'Diestsestraat 27, 3000 Leuven' },
+      'lr|jd': { f1: '+32 474 56 78 90', f2: 'Kapucijnenvoer 3, 3000 Leuven', f3: 'Koen De Smet, +32 479 77 88 99' },
+      'rn|mk': { r1: '+32 470 65 43 21', r2: 'Genk' }, 'rn|ea': { r1: '+32 471 76 54 32', r2: 'Hasselt' },
+      'rn|yd': { r1: '+32 472 87 65 43' }, 'rn|aj': { r1: '+32 470 12 34 56', r2: 'Leuven' },
+    }
+  }
   function seed() {
     const now = Date.now()
     return {
       auth: true, me: 'aj',
+      details: seedDetails(),
       people: {
         aj: { first: 'Alex', last: 'Janssens', email: 'alex@example.com' },
         sp: { first: 'Sara', last: 'Peeters', email: 'sara@example.com' },
@@ -1062,7 +1106,7 @@
   try { S = JSON.parse(localStorage.getItem(KEY)) } catch { S = null }
   if (!S || !S.prefs) S = seed()
   // Tasks have a list of assignees (up to 5); older data had one
-  const normalize = () => { S.tasks.forEach((x) => { if (!Array.isArray(x.assignees)) x.assignees = x.assignee ? [x.assignee] : []; delete x.assignee }); S.calView ??= 'month'; S.calWeek ??= '2026-11-30'; S.meetings ??= []; S.prefs.cal.meetings ??= true; S.prefs.notify.meeting ??= { app: true, email: true, push: false }; S.posts ??= []; S.polls ??= []; S.attendance ??= {}; S.prefs.notify.post ??= { app: true, email: true, push: true }; S.prefs.notify.poll ??= { app: true, email: false, push: false } }
+  const normalize = () => { S.details ??= seedDetails(); S.tasks.forEach((x) => { if (!Array.isArray(x.assignees)) x.assignees = x.assignee ? [x.assignee] : []; delete x.assignee }); S.calView ??= 'month'; S.calWeek ??= '2026-11-30'; S.meetings ??= []; S.prefs.cal.meetings ??= true; S.prefs.notify.meeting ??= { app: true, email: true, push: false }; S.posts ??= []; S.polls ??= []; S.attendance ??= {}; S.prefs.notify.post ??= { app: true, email: true, push: true }; S.prefs.notify.poll ??= { app: true, email: false, push: false } }
   normalize()
   { const base = seed().approvals; S.approvals.forEach((a) => { const b = base.find((x) => x.id === a.id); if (b && !('note' in a)) Object.assign(a, b); a.status ??= 'open' }); if (!S.approvals.some((a) => a.id === 'a4')) S.approvals.push(base.find((a) => a.id === 'a4')); S.prefs.notify.approval ??= { app: true, email: true, push: true } }
   S.prefs.cal ??= { events: true, tasks: S.prefs.calTasks ?? true, recurring: true, scope: 'club', hidden: [] }
@@ -1136,6 +1180,8 @@
   const roleIn = (c) => (c?.members.find((m) => m[0] === S.me) || [])[1]
   const isAdminIn = (id) => roleIn(clubById(id)) === 'Club Admin'
   const isAdmin = () => isAdminIn(S.current)
+  // Who may change a task's status: the people it is assigned to, and Club Admins (decision 2026-12-07).
+  const canMoveTask = (x) => isAdminIn(x.club) || (x.assignees || []).includes(S.me)
   const myClubs = () => S.clubs.filter((c) => roleIn(c))
   const fullName = (id) => { const p = S.people[id]; return p ? `${p.first} ${p.last}`.trim() : 'Unassigned' }
   const initialsOf = (txt) => txt.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('')
@@ -1195,12 +1241,7 @@
   }
   // Attendance per event occurrence
   const attOf = (eid, d) => S.attendance[`${eid}|${d}`] || []
-  function attendCell(uid) {
-    const sessions = Object.keys(S.attendance).filter((k) => eventById(k.split('|')[0])?.club === S.current)
-    if (!sessions.length) return '<span class="muted">No check-ins yet</span>'
-    const n = sessions.filter((k) => S.attendance[k].includes(uid)).length
-    return `<span class="att-cell" title="Checked in at ${n} of ${sessions.length} activities"><span class="bar"><span style="width:${Math.round((n / sessions.length) * 100)}%"></span></span><span class="num">${n} of ${sessions.length}</span></span>`
-  }
+
   let installEvt = null
   const meetOne = (c) => c?.meet || 'Meeting'
   const meetMany = (c) => { const n = meetOne(c); return /meeting$/i.test(n) ? n + 's' : n }
@@ -1507,7 +1548,7 @@
       const list = S.tasks.filter((x) => x.club === S.current && (S.boardFilter === 'all' || x.assignees.includes(S.me)))
       const card = (x) => {
         const ev = x.event && evAt(x.event)
-        return `<article class="card tcard${x.assignees.includes(S.me) ? ' mine' : ''}" draggable="true" tabindex="0" role="button" data-act="open-task" data-id="${x.id}" aria-label="${esc(x.title)}, ${statusLabel(x.status)}">
+        return `<article class="card tcard${x.assignees.includes(S.me) ? ' mine' : ''}${canMoveTask(x) ? '' : ' locked'}" draggable="${canMoveTask(x)}" tabindex="0" role="button" data-act="open-task" data-id="${x.id}" aria-label="${esc(x.title)}, ${statusLabel(x.status)}">
           <h3>${esc(x.title)}</h3>${x.desc ? `<p>${esc(x.desc)}</p>` : ''}
           ${ev ? `<span class="ev-chip" data-act="open-event" data-id="${ev.id}" title="Open event">${ICON.ev}<span>${esc(ev.title)}, ${dayLabel(ev.date)}</span></span>` : ''}${x.meeting && meetingById(x.meeting) ? `<span class="ev-chip mt-chip" data-act="open-meeting" data-id="${x.meeting}" title="Made from a decision">${ICON.meet}<span>From the ${esc(meetOne(club()).toLowerCase())}</span></span>` : ''}
           <div class="tmeta">${x.due ? `<span class="${x.due < TODAY && x.status !== 'done' ? 'late' : ''}">${dayLabel(x.due)}</span>` : ''}${x.repeat ? `<span title="${repeatText(x.repeat, x.due)}">${ICON.repeat} ${repeatShort[x.repeat]}</span>` : ''}${x.comments.length ? `<span>${ICON.chat} ${x.comments.length}</span>` : ''}${avatars(x)}</div>
@@ -1528,11 +1569,11 @@
       return `${head(t('members'), `<span class="num">${c.members.length}</span> people in this club`)}
       <div class="card table-wrap">
         <table>
-          <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Joined</th>${admin ? '<th scope="col">Attendance</th>' : ''}<th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Joined</th>${admin ? c.fields.map((f) => `<th scope="col">${esc(f.label)}</th>`).join('') : ''}<th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
           <tbody>${c.members.map(([id, role, joined]) => `<tr>
-            <td><span class="person">${avatar(id)}${esc(fullName(id))}</span></td><td class="muted">${esc(S.people[id].email)}</td>
+            <td><span class="person">${avatar(id)}<span>${esc(fullName(id))}<small class="person-mail">${esc(S.people[id].email)}</small></span></span></td>
             <td>${admin && id !== S.me ? `<label class="sr-only" for="role-${id}">Role of ${esc(fullName(id))}</label><select class="inline" id="role-${id}" data-role="${id}"><option ${role === 'Club Admin' ? 'selected' : ''}>Club Admin</option><option ${role === 'Club Member' ? 'selected' : ''}>Club Member</option></select>` : roleBadge(role)}</td>
-            <td class="muted num">${fmtDate(joined, { day: 'numeric', month: 'short', year: 'numeric' })}</td>${admin ? `<td>${attendCell(id)}</td>` : ''}
+            <td class="muted num">${fmtDate(joined, { day: 'numeric', month: 'short', year: 'numeric' })}</td>${admin ? c.fields.map((f) => { const v = (S.details[`${c.id}|${id}`] || {})[f.id]; return v ? `<td class="detail${f.type === 'Phone' ? ' num nowrap' : ''}">${esc(v)}</td>` : `<td class="muted">${f.req ? 'Missing' : 'Not filled in'}</td>` }).join('') : ''}
             <td style="text-align:right">${id === S.me ? '<span class="muted">You</span>' : admin ? `<button type="button" class="btn btn-danger btn-sm" data-act="remove-member" data-id="${id}">Remove</button>` : ''}</td></tr>`).join('')}</tbody>
         </table>
       </div>
@@ -1695,7 +1736,12 @@
     </div>`,
     login: () => `<div class="auth">
       <aside class="auth-side"><a class="brand" href="#landing">${LOGO}<span>ClubConnect</span></a>
-        <div><h2>Your clubs are waiting for you.</h2><p class="quote" style="margin-top:20px">Log in to see this week’s events and the tasks assigned to you.</p></div><p class="muted" style="font-size:12px">© 2026 ClubConnect</p></aside>
+        <div><h2>Pick up where you left off.</h2><p class="lead">Your week is ready the moment you log in.</p>
+          <div class="login-week" aria-label="Example of your week"><div class="week-card"><h3>This week in your clubs</h3>
+            <div class="week-row"><span class="week-ico ev">${ICON.ev}</span><span><b>Demo Day</b><small>${clubMark(clubById('lr'))}Friday 18 December, 13:00</small></span><span class="badge live">Going</span></div>
+            <div class="week-row"><span class="week-ico tk">${ICON.tk}</span><span><b>Order 10 copies of Küçük Sözler</b><small>${clubMark(clubById('rn'))}Due Wednesday 9 December</small></span><span class="badge">To do</span></div>
+            <div class="week-row"><span class="week-ico box">${ICON.box}</span><span><b>Key, lab 2</b><small>${clubMark(clubById('lr'))}At the key box at reception</small></span><span class="badge">Available</span></div>
+          </div></div></div><p class="muted" style="font-size:12px">© 2026 ClubConnect</p></aside>
       <main class="auth-main"><form class="auth-box noted" data-form="login" novalidate>${N('INC-68 login looks different from sign up', 'right: 0; top: -18px;')}
         <h1>Welcome back</h1><p>Log in to continue to your clubs.</p>
         <div class="field"><label for="login-email">Email</label><input id="login-email" name="email" type="email" value="${esc(S.people[S.me].email)}" autocomplete="email"><span class="err" hidden></span></div>
@@ -2005,6 +2051,7 @@
       const task = id ? S.tasks.find((x) => x.id === id) : { title: o.title || '', desc: '', status: 'todo', assignees: [], meeting: o.meeting || '', due: o.event ? evAt(o.event).date : '', event: o.event || '', comments: [] }
       if (!task) return `${X}<h2 id="sheet-title">This task no longer exists</h2>`
       const admin = isAdminIn(task.club || S.current), dis = admin ? '' : 'disabled'
+      const mover = !id || canMoveTask({ ...task, club: task.club || S.current })
       const c = clubById(task.club || S.current)
       const evs = S.events.filter((e) => e.club === c.id).map(nextOf).filter((e) => e.date >= TODAY || e.id === task.event).sort(byDate)
       const ev = task.event && evAt(task.event)
@@ -2014,7 +2061,7 @@
         ${field('tk-title', 'Title', `<input id="tk-title" name="title" value="${esc(task.title)}" ${dis}>`)}
         ${field('tk-desc', 'Description', `<textarea id="tk-desc" name="desc" ${dis}>${esc(task.desc)}</textarea>`)}
         <div class="field-row">
-          ${field('tk-status', 'Status', `<select id="tk-status" name="status">${['todo', 'in_progress', 'done'].map((s) => `<option value="${s}" ${task.status === s ? 'selected' : ''}>${statusLabel(s)}</option>`).join('')}</select>`)}
+          ${field('tk-status', 'Status', `<select id="tk-status" name="status" ${mover ? '' : 'disabled'}>${['todo', 'in_progress', 'done'].map((s) => `<option value="${s}" ${task.status === s ? 'selected' : ''}>${statusLabel(s)}</option>`).join('')}</select>`)}
           <span></span>
         </div>
         <div class="field noted">${N('INC-89 up to 5 assignees', 'right: 0; top: -14px;')}<span class="field-label" id="tk-who-l">Assignees <span class="muted" style="font-weight:400">(up to 5)</span></span>
@@ -2026,9 +2073,9 @@
           ${field('tk-due', 'Due date', `<input id="tk-due" name="due" type="date" value="${task.due}" ${dis}>`, '<span class="hint" id="tk-hint" hidden>Set to the event date. You can change it.</span>')}
         </div>
         <div class="field-row">${field('tk-repeat', 'Repeat', repeatSelect('tk-repeat', task.repeat, dis))}<span></span></div>
-        ${admin ? '' : '<p class="muted" style="font-size:12px">Only admins can change the details. You can change the status.</p>'}
+        ${admin ? '' : mover ? '<p class="muted" style="font-size:12px">Only admins can change the details. You can change the status, because this task is assigned to you.</p>' : '<p class="muted" style="font-size:12px">Only the people assigned to this task and admins can change it. You can still comment.</p>'}
         <div class="dialog-actions">${id && admin ? `<button type="button" class="btn btn-danger" data-act="delete-task" data-id="${id}">Delete</button>` : '<span></span>'}
-          <span style="display:flex;gap:8px"><button type="button" class="btn btn-secondary" data-close>Cancel</button><button class="btn btn-primary">${id ? 'Save' : 'Create task'}</button></span></div>
+          <span style="display:flex;gap:8px"><button type="button" class="btn btn-secondary" data-close>${admin || mover ? 'Cancel' : 'Close'}</button>${admin || mover ? `<button class="btn btn-primary">${id ? 'Save' : 'Create task'}</button>` : ''}</span></div>
       </form>
       ${id ? `<section class="noted" style="margin-top:8px">${N('INC-39 read, INC-40 add comments', 'right: 0; top: 16px;')}
         <div class="section-h"><h3>${sm(ICON.chat)} Comments <span class="muted num">${task.comments.length}</span></h3></div>
@@ -2194,7 +2241,7 @@
       <button type="button" class="avatar-btn" id="avatar-btn" data-act="avatar" aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu"><span class="avatar">${esc(initialsOf(name))}</span><span class="who">${esc(name)}</span>${ICON.chev.replace('<svg', '<svg width="14" height="14"')}</button>
       <div class="notif-panel" id="notif-panel" hidden>
         <header><h2>${t('notifications')}</h2>${unread ? `<button type="button" class="linkish" data-act="mark-all">${t('markAll')}</button>` : ''}</header>
-        <div class="notif-list">${list.slice(0, 12).map((n) => `<button type="button" class="notif${n.read ? '' : ' unread'}" data-act="notif" data-id="${n.id}"><span class="ico ${tico[n.type][0]}">${tico[n.type][1]}</span><span>${n.html}<small>${esc(clubById(n.club).name)}, ${relTime(n.at)}</small></span></button>`).join('') || '<p class="empty">No notifications yet.</p>'}</div>
+        <div class="notif-list">${list.slice(0, 12).map((n) => `<button type="button" class="notif${n.read ? '' : ' unread'}" data-act="notif" data-id="${n.id}"><span class="ico ${tico[n.type][0]}">${tico[n.type][1]}</span><span><span class="notif-club">${clubMark(clubById(n.club))}${esc(clubById(n.club).name)}</span>${n.html}<small>${relTime(n.at)}</small></span></button>`).join('') || '<p class="empty">No notifications yet.</p>'}</div>
         <footer><a class="linkish" href="#settings/notifications">${t('notifSettings')}</a></footer>
       </div>
       <div class="menu" id="user-menu" role="menu" hidden>
@@ -2258,6 +2305,14 @@
       const p = $('#page'); p.classList.remove('enter'); void p.offsetWidth; p.classList.add('enter')
       window.scrollTo(0, 0)
     }
+  }
+  // Prototype only: look at the app as another person (admin vs member).
+  const syncAsUser = () => { const sel = document.getElementById('as-user'); if (sel) sel.value = S.me }
+  function switchUser(id) {
+    S.me = id; S.auth = true
+    if (!roleIn(club())) S.current = (myClubs()[0] || S.clubs[0]).id
+    closeSheet(); refresh()
+    toast(`You now see the app as ${fullName(id)}, ${roleIn(club()) || 'not in this club'} in ${club().name}.`)
   }
   const go = (r) => { if (location.hash === '#' + r) onHash(); else location.hash = r }
   function refresh() { save(); render(); if (sheet) renderSheet(false) }
@@ -2471,7 +2526,7 @@
         if (!roleIn(clubById('lr'))) { toast('Join Leuven Robotics Club first (reset the demo).'); return }
         SIM[S.sim % SIM.length](); S.sim++; save(); render()
       },
-      'reset-demo': () => { S = seed(); normalize(); save(); closeSheet(); applyPrefs(); go('overview'); toast('Demo data is back to the start.') },
+      'reset-demo': () => { S = seed(); normalize(); save(); closeSheet(); applyPrefs(); syncAsUser(); go('overview'); toast('Demo data is back to the start.') },
     }
     if (A[act]) { e.preventDefault(); A[act]() }
   })
@@ -2498,6 +2553,7 @@
   /* ---------- Events: changes ---------- */
   document.addEventListener('change', (e) => {
     const el = e.target
+    if (el.id === 'as-user') { switchUser(el.value); return }
     if (el.dataset.checkin) {
       const [eid, d, pid] = el.dataset.checkin.split('|'), k = `${eid}|${d}`, set = new Set(S.attendance[k] || [])
       el.checked ? set.add(pid) : set.delete(pid); S.attendance[k] = [...set]; refresh(); return
@@ -2553,6 +2609,8 @@
   let dragId = null
   document.addEventListener('dragstart', (e) => {
     const card = e.target.closest?.('.tcard'); if (!card) return
+    const t0 = S.tasks.find((x) => x.id === card.dataset.id)
+    if (t0 && !canMoveTask(t0)) { e.preventDefault(); toast('Only the people assigned to this task and admins can move it.'); return }
     dragId = card.dataset.id; card.classList.add('dragging')
     e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId)
   })
@@ -2562,6 +2620,7 @@
     const col = e.target.closest?.('.col'); if (!col || !dragId) return
     e.preventDefault()
     const task = S.tasks.find((x) => x.id === dragId)
+    if (task && !canMoveTask(task)) return
     if (task && task.status !== col.dataset.col) { task.status = col.dataset.col; const rolled = rollRecurring(task); refresh(); toast(rolled ? `${task.title} is done.${rolled}` : `${task.title} moved to ${statusLabel(task.status)}.`) }
   })
 
@@ -2571,7 +2630,9 @@
     login(f) {
       const ok = [setErr(f, 'email', emailOk(val(f, 'email')) ? '' : 'Enter a valid email address.'), setErr(f, 'pw', val(f, 'pw').length >= 8 ? '' : 'Your password has at least 8 characters.')].every(Boolean)
       if (!ok) return
-      S.auth = true; save(); go(myClubs().length ? 'clubs' : 'clubs')
+      const who = Object.keys(S.people).find((k) => S.people[k].email.toLowerCase() === val(f, 'email').trim().toLowerCase())
+      if (who) S.me = who
+      syncAsUser(); S.auth = true; save(); go(myClubs().length ? 'clubs' : 'clubs')
     },
     register(f) {
       const ok = [
@@ -2797,6 +2858,7 @@
   FORMS.join.finish = () => {
     const target = clubById(sheet.data.clubId)
     target.members.push([S.me, 'Club Member', TODAY])
+    S.details[`${target.id}|${S.me}`] = Object.fromEntries(target.fields.map((fl) => [fl.id, (sheet.data[fl.id] || '').trim()]).filter(([, v]) => v))
     S.current = target.id; S.lastOpened = target.id
     closeSheet(); save(); go('overview'); toast(`You joined ${target.name}.`)
   }
@@ -2820,7 +2882,7 @@
   $('#proposal-nav').addEventListener('click', (e) => { if (e.target.closest('[data-demo]') && !S.auth) { S.auth = true; save() } })
 
   try { document.body.classList.toggle('collapsed', localStorage.getItem('cc-mock-collapsed') === '1') } catch {}
-  applyPrefs()
+  applyPrefs(); syncAsUser()
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e })
   window.addEventListener('hashchange', onHash)
   onHash()
