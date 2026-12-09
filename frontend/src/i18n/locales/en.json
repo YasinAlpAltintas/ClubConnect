@@ -682,6 +682,31 @@
     "account": {
       "name": "Name",
       "email": "E-mail address"
+    },
+    "appearance": {
+      "accent": "Accent colour",
+      "accentHint": "Used for buttons, links and focus rings.",
+      "density": "Density",
+      "savedOnDevice": "Changes apply right away and are saved on this device.",
+      "accents": {
+        "default": "Theme default",
+        "indigo": "Indigo",
+        "blue": "Blue",
+        "teal": "Teal",
+        "green": "Green",
+        "orange": "Orange",
+        "pink": "Pink"
+      },
+      "densities": {
+        "comfortable": {
+          "title": "Comfortable",
+          "hint": "More space between items."
+        },
+        "compact": {
+          "title": "Compact",
+          "hint": "More on screen at once."
+        }
+      }
     }
   }
 }

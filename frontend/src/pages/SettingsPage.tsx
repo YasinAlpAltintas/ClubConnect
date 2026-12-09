@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { AppHeader, Card } from '../components/ui'
 import SiteFooter from '../components/SiteFooter'
 import UserMenu from '../components/UserMenu'
+import AppearanceSettings from '../components/AppearanceSettings'
 import type { SupportedLanguage } from '../i18n'
-import { THEME_CHOICES, useTheme } from '../lib/useTheme'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import type { AuthenticatedMember } from './LobbyPage'
 
@@ -29,7 +29,6 @@ const optionClass =
 /** Settings (INC-54): one page with Appearance, Motion & accessibility, Language and Profile & account. */
 export default function SettingsPage({ member, onLogout, onBack }: SettingsPageProps) {
   const { t, i18n } = useTranslation()
-  const { choice, setChoice } = useTheme()
   useDocumentTitle(t('settings.documentTitle'))
 
   return (
@@ -83,24 +82,7 @@ export default function SettingsPage({ member, onLogout, onBack }: SettingsPageP
 
           <div className="space-y-6">
             <SettingsSectionCard section="appearance">
-              <fieldset>
-                <legend className="text-sm font-semibold text-aurora-text">{t('header.theme')}</legend>
-                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {THEME_CHOICES.map((option) => (
-                    <label key={option} className={optionClass} data-testid={`settings-theme-${option}`}>
-                      <input
-                        type="radio"
-                        name="theme"
-                        value={option}
-                        checked={choice === option}
-                        onChange={() => setChoice(option)}
-                        className="h-4 w-4 accent-aurora-primary"
-                      />
-                      {t(`theme.names.${option}`)}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+              <AppearanceSettings />
             </SettingsSectionCard>
 
             <SettingsSectionCard section="motion">

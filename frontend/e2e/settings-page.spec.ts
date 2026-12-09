@@ -60,7 +60,7 @@ test.describe('INC-54: Settings page', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
     await openSettingsFromMenu(page)
 
-    await page.getByRole('radio', { name: 'Sunset' }).check()
+    await page.getByTestId('settings-theme-sunset').click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'sunset')
 
     await page.getByRole('radio', { name: 'Nederlands' }).check()

@@ -223,6 +223,88 @@
   color-scheme: dark;
 }
 
+/* Accent colours (INC-55). Without data-accent the theme's own accent applies. Each fill carries
+   white text at 4.5:1 and stands out 3:1 from every theme background; the link colour is 4.5:1
+   on the dark themes (.dark) and the light themes (.theme-light). These blocks come after the theme
+   blocks, so on the same element they win; theme previews set them on their own element. */
+[data-accent='indigo'] {
+  --primary-color: #6266EE;
+  --primary-hover: #5657DE;
+}
+.dark[data-accent='indigo'] {
+  --link-color: #A5B4FC;
+  --muted-accent: #A5B4FC;
+}
+.theme-light[data-accent='indigo'] {
+  --link-color: #4338CA;
+  --muted-accent: #4338CA;
+}
+[data-accent='blue'] {
+  --primary-color: #2C72E6;
+  --primary-hover: #1C63D6;
+}
+.dark[data-accent='blue'] {
+  --link-color: #93C5FD;
+  --muted-accent: #93C5FD;
+}
+.theme-light[data-accent='blue'] {
+  --link-color: #1D4ED8;
+  --muted-accent: #1D4ED8;
+}
+[data-accent='teal'] {
+  --primary-color: #00857A;
+  --primary-hover: #00766B;
+}
+.dark[data-accent='teal'] {
+  --link-color: #5EEAD4;
+  --muted-accent: #5EEAD4;
+}
+.theme-light[data-accent='teal'] {
+  --link-color: #0F766E;
+  --muted-accent: #0F766E;
+}
+[data-accent='green'] {
+  --primary-color: #18883A;
+  --primary-hover: #00792B;
+}
+.dark[data-accent='green'] {
+  --link-color: #86EFAC;
+  --muted-accent: #86EFAC;
+}
+.theme-light[data-accent='green'] {
+  --link-color: #166534;
+  --muted-accent: #166534;
+}
+[data-accent='orange'] {
+  --primary-color: #C95100;
+  --primary-hover: #B84100;
+}
+.dark[data-accent='orange'] {
+  --link-color: #FDBA74;
+  --muted-accent: #FDBA74;
+}
+.theme-light[data-accent='orange'] {
+  --link-color: #C2410C;
+  --muted-accent: #C2410C;
+}
+[data-accent='pink'] {
+  --primary-color: #D23984;
+  --primary-hover: #C12576;
+}
+.dark[data-accent='pink'] {
+  --link-color: #F9A8D4;
+  --muted-accent: #F9A8D4;
+}
+.theme-light[data-accent='pink'] {
+  --link-color: #BE185D;
+  --muted-accent: #BE185D;
+}
+
+/* Density (INC-55): Compact shrinks all Tailwind spacing (padding, gaps, margins, sizes) to 85%. */
+html[data-density='compact'] {
+  --spacing: 0.2125rem;
+}
+
 body {
   margin: 0;
   background-color: var(--bg-app);
