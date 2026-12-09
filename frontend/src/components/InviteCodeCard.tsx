@@ -77,7 +77,7 @@ export default function InviteCodeCard({
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-aurora-primary/15 text-aurora-primary text-xs">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-aurora-primary/15 text-aurora-link text-xs">
                 ✉️
               </span>
               <h2 className="text-sm font-semibold text-aurora-text">
@@ -102,7 +102,7 @@ export default function InviteCodeCard({
               </span>
               <span
                 data-testid="invite-code-value"
-                className="font-mono text-base font-bold tracking-widest text-aurora-primary"
+                className="font-mono text-base font-bold tracking-widest text-aurora-link"
               >
                 {code}
               </span>

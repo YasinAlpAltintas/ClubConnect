@@ -71,7 +71,7 @@ export default function LoginPage({
 
       <div className="flex flex-1 items-center justify-center gap-16 px-4 pb-16">
         <section className="w-full max-w-md rounded-2xl bg-aurora-surface p-8 shadow-xl ring-1 ring-aurora-border">
-          <div className="mb-6 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-aurora-primary/10 text-aurora-primary ring-1 ring-aurora-primary/20">
+          <div className="mb-6 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-aurora-primary/10 text-aurora-link ring-1 ring-aurora-primary/20">
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
             </svg>
@@ -167,7 +167,7 @@ export default function LoginPage({
             <button
               type="button"
               onClick={onNavigateToRegister}
-              className="font-medium text-aurora-primary hover:text-aurora-muted underline cursor-pointer"
+              className="font-medium text-aurora-link hover:text-aurora-muted underline cursor-pointer"
             >
               {t('login.registerLink')}
             </button>

@@ -538,12 +538,12 @@ export default function ClubCalendarGrid({
                       {cell.dayNumber}
                     </span>
                     {cell.isToday && (
-                      <span className="hidden sm:inline-block text-[10px] font-semibold text-aurora-primary uppercase tracking-wider">
+                      <span className="hidden sm:inline-block text-[10px] font-semibold text-aurora-link uppercase tracking-wider">
                         {t('calendar.today', 'Today')}
                       </span>
                     )}
                     {isAdmin && (
-                      <span className="opacity-0 hover:opacity-100 text-[10px] text-aurora-primary font-bold">
+                      <span className="opacity-0 hover:opacity-100 text-[10px] text-aurora-link font-bold">
                         +
                       </span>
                     )}
@@ -794,7 +794,7 @@ export default function ClubCalendarGrid({
 
                 <div className="mt-4 space-y-3 text-xs">
                   <div className="flex items-center space-x-2 text-aurora-text-secondary">
-                    <svg className="h-4 w-4 text-aurora-primary shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg className="h-4 w-4 text-aurora-link shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <span data-testid="calendar-modal-time">
@@ -851,7 +851,7 @@ export default function ClubCalendarGrid({
                             data-testid={`event-attendee-${att.memberId}`}
                             className="flex items-center space-x-2 text-xs py-0.5"
                           >
-                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-aurora-elevated text-[10px] font-bold text-aurora-primary ring-1 ring-aurora-border">
+                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-aurora-elevated text-[10px] font-bold text-aurora-link ring-1 ring-aurora-border">
                               {((att.displayName?.trim() || att.email || 'M')[0] || 'M').toUpperCase()}
                             </span>
                             <span className="font-medium text-aurora-text">{att.displayName?.trim() || att.email}</span>

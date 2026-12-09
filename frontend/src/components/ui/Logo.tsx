@@ -9,7 +9,7 @@ import { cn } from './cn'
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" className={cn('h-8 w-8 shrink-0', className)}>
-      <rect width="32" height="32" rx="9" className="fill-aurora-primary" />
+      <rect width="32" height="32" rx="9" className="fill-aurora-link" />
       <circle cx="11" cy="12" r="3.6" className="fill-aurora-on-accent" />
       <circle cx="21" cy="12" r="3.6" className="fill-aurora-on-accent" fillOpacity="0.75" />
       <path

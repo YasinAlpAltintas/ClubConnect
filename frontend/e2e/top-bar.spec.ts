@@ -42,10 +42,10 @@ test.describe('INC-64: Clean and consistent top bar', () => {
     // The avatar menu holds theme, language and log out.
     await page.getByTestId('user-menu-btn').click()
     await expect(page.getByRole('menu')).toBeVisible()
-    const before = await page.locator('html').getAttribute('data-theme')
     await page.getByTestId('user-menu-theme').click()
-    await expect(page.locator('html')).not.toHaveAttribute('data-theme', before ?? '')
-    await page.getByTestId('user-menu-theme').click()
+    await page.getByTestId('theme-option-midnight').click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'midnight')
+    await page.getByTestId('theme-option-system').click()
 
     await page.getByTestId('user-menu-language').click()
     await expect(header.getByTestId('header-module-crumb')).toHaveText('Takenbord')

@@ -119,7 +119,7 @@ function TaskCard({
             type="button"
             data-testid="kanban-task-open"
             onClick={onOpen}
-            className="cursor-pointer rounded text-left hover:text-aurora-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
+            className="cursor-pointer rounded text-left hover:text-aurora-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
           >
             {task.title}
           </button>

@@ -643,5 +643,15 @@
     "expand": "Expand sidebar",
     "open": "Open menu",
     "close": "Close menu"
+  },
+  "theme": {
+    "names": {
+      "system": "System",
+      "aurora-dark": "Aurora Dark",
+      "aurora-light": "Aurora Light",
+      "midnight": "Midnight",
+      "sunset": "Sunset",
+      "forest": "Forest"
+    }
   }
 }

@@ -4,6 +4,29 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // INC-51: apply the stored theme before the first paint, so the page never flashes the wrong theme.
+      // Keep in step with src/lib/useTheme.ts.
+      (function () {
+        var ids = ['aurora-dark', 'aurora-light', 'midnight', 'sunset', 'forest']
+        var choice = 'system'
+        try {
+          var stored = localStorage.getItem('clubconnect_theme')
+          if (stored === 'dark') choice = 'aurora-dark'
+          else if (stored === 'light') choice = 'aurora-light'
+          else if (stored && ids.indexOf(stored) >= 0) choice = stored
+        } catch (e) {}
+        if (choice === 'system') {
+          var light = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+          choice = light ? 'aurora-light' : 'aurora-dark'
+        }
+        var isLight = choice === 'aurora-light' || choice === 'sunset'
+        var root = document.documentElement
+        root.setAttribute('data-theme', choice)
+        root.classList.toggle('theme-light', isLight)
+        root.classList.toggle('dark', !isLight)
+      })()
+    </script>
     <title>ClubConnect — run your club in one place</title>
     <meta name="description" content="ClubConnect brings the events, tasks and members of your club together in one place." />
   </head>

@@ -139,7 +139,7 @@ export default function RegisterPage({ onNavigateToLogin }: RegisterPageProps = 
           <RegisterBenefits />
         </div>
         <section className="w-full max-w-md rounded-2xl bg-aurora-surface p-8 shadow-xl ring-1 ring-aurora-border">
-          <div className="mb-6 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-aurora-primary/10 text-aurora-primary ring-1 ring-aurora-primary/20">
+          <div className="mb-6 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-aurora-primary/10 text-aurora-link ring-1 ring-aurora-primary/20">
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
             </svg>
@@ -224,7 +224,7 @@ export default function RegisterPage({ onNavigateToLogin }: RegisterPageProps = 
                       type="button"
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={onNavigateToLogin}
-                      className="ml-2 font-medium text-aurora-primary hover:text-aurora-muted underline cursor-pointer"
+                      className="ml-2 font-medium text-aurora-link hover:text-aurora-muted underline cursor-pointer"
                     >
                       {t('register.loginLink')}
                     </button>
@@ -293,7 +293,7 @@ export default function RegisterPage({ onNavigateToLogin }: RegisterPageProps = 
                     target="_blank"
                     rel="noopener"
                     data-testid="register-privacy-link"
-                    className="font-medium text-aurora-primary underline hover:text-aurora-muted"
+                    className="font-medium text-aurora-link underline hover:text-aurora-muted"
                   >
                     {t('register.privacyLink')}
                   </a>
@@ -321,7 +321,7 @@ export default function RegisterPage({ onNavigateToLogin }: RegisterPageProps = 
               <button
                 type="button"
                 onClick={onNavigateToLogin}
-                className="font-medium text-aurora-primary hover:text-aurora-muted underline cursor-pointer"
+                className="font-medium text-aurora-link hover:text-aurora-muted underline cursor-pointer"
               >
                 {t('register.loginLink')}
               </button>

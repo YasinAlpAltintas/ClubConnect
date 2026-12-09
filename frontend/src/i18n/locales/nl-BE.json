@@ -643,5 +643,15 @@
     "expand": "Zijbalk uitklappen",
     "open": "Menu openen",
     "close": "Menu sluiten"
+  },
+  "theme": {
+    "names": {
+      "system": "Systeem",
+      "aurora-dark": "Aurora Donker",
+      "aurora-light": "Aurora Licht",
+      "midnight": "Middernacht",
+      "sunset": "Zonsondergang",
+      "forest": "Bos"
+    }
   }
 }

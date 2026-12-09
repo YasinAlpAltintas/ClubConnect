@@ -9,6 +9,8 @@
   --color-aurora-primary-hover: var(--primary-hover, #7A71F4);
   --color-aurora-secondary: var(--secondary-color, #67C7DF);
   --color-aurora-muted: var(--muted-accent, #A9A4F5);
+  /* Link and accent text (INC-51): lighter than the primary fill in dark themes, so both meet AA. */
+  --color-aurora-link: var(--link-color, #A9A4F5);
   --color-aurora-accent: var(--primary-color, #8B83F6);
   --color-aurora-text: var(--text-primary, #F1F3F9);
   --color-aurora-text-secondary: var(--text-secondary, #A1AABD);
@@ -46,29 +48,36 @@
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-:root {
+/* Themes (INC-51). Each theme sets the same token list. Every pair of text and background,
+   and white text on every fill, meets WCAG AA (4.5:1); the primary colour and the danger
+   border meet 3:1 as UI elements. In the light themes the status 'soft' and 'bright' shades
+   are the dark ones, because they are used as text. Aurora Dark is also the :root default. */
+/* Aurora Dark: the default dark theme. */
+:root,
+[data-theme='aurora-dark'] {
   --bg-app: #101522;
   --bg-surface: #171E2D;
   --bg-elevated: #1D2637;
   --border-color: #293347;
-  --primary-color: #8B83F6;
-  --primary-hover: #7A71F4;
+  --primary-color: #6C63EA;
+  --primary-hover: #5B52DB;
+  --link-color: #A9A4F5;
   --secondary-color: #67C7DF;
-  --muted-accent: #A9A4F5;
+  --muted-accent: #C4C0F8;
   --text-primary: #F1F3F9;
   --text-secondary: #A1AABD;
-  --text-muted: #737F94;
+  --text-muted: #8E99AE;
   --danger-soft: oklch(80.8% 0.114 19.571);
   --danger-bright: oklch(70.4% 0.191 22.216);
-  --danger-color: oklch(63.7% 0.237 25.331);
-  --danger-strong: oklch(57.7% 0.245 27.325);
+  --danger-color: oklch(57.7% 0.245 27.325);
+  --danger-strong: oklch(50.5% 0.213 27.518);
   --success-soft: oklch(84.5% 0.143 164.978);
   --success-bright: oklch(76.5% 0.177 163.223);
-  --success-color: oklch(69.6% 0.17 162.48);
+  --success-color: oklch(50.8% 0.118 165.612);
   --warning-soft: oklch(87.9% 0.169 91.605);
   --warning-bright: oklch(82.8% 0.189 84.429);
-  --warning-color: oklch(76.9% 0.188 70.08);
-  --warning-strong: oklch(66.6% 0.179 58.318);
+  --warning-color: oklch(55.5% 0.163 48.998);
+  --warning-strong: oklch(47.3% 0.137 46.201);
   --on-accent: #FFFFFF;
   --scrim-color: #000000;
   --elevation-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 1px rgb(0 0 0 / 0.2);
@@ -78,35 +87,31 @@
   color-scheme: dark;
 }
 
-:root.theme-light,
-html.theme-light,
-body.theme-light,
-[data-theme='light'],
-.theme-light {
+/* Aurora Light: the default light theme. */
+[data-theme='aurora-light'] {
   --bg-app: #F8FAFC;
   --bg-surface: #FFFFFF;
   --bg-elevated: #F1F5F9;
   --border-color: #E2E8F0;
-  --primary-color: #6366F1;
+  --primary-color: #5B5BD6;
   --primary-hover: #4F46E5;
-  --secondary-color: #0284C7;
-  --muted-accent: #818CF8;
+  --link-color: #4F46E5;
+  --secondary-color: #0369A1;
+  --muted-accent: #4338CA;
   --text-primary: #0F172A;
   --text-secondary: #475569;
-  --text-muted: #94A3B8;
-  /* Same values as dark for now, so the light theme looks unchanged (INC-50).
-     INC-51 can tune these per theme for better contrast. */
-  --danger-soft: oklch(80.8% 0.114 19.571);
-  --danger-bright: oklch(70.4% 0.191 22.216);
-  --danger-color: oklch(63.7% 0.237 25.331);
-  --danger-strong: oklch(57.7% 0.245 27.325);
-  --success-soft: oklch(84.5% 0.143 164.978);
-  --success-bright: oklch(76.5% 0.177 163.223);
-  --success-color: oklch(69.6% 0.17 162.48);
-  --warning-soft: oklch(87.9% 0.169 91.605);
-  --warning-bright: oklch(82.8% 0.189 84.429);
-  --warning-color: oklch(76.9% 0.188 70.08);
-  --warning-strong: oklch(66.6% 0.179 58.318);
+  --text-muted: #5B6577;
+  --danger-soft: oklch(44.4% 0.177 26.899);
+  --danger-bright: oklch(50.5% 0.213 27.518);
+  --danger-color: oklch(57.7% 0.245 27.325);
+  --danger-strong: oklch(50.5% 0.213 27.518);
+  --success-soft: oklch(43.2% 0.095 166.913);
+  --success-bright: oklch(50.8% 0.118 165.612);
+  --success-color: oklch(50.8% 0.118 165.612);
+  --warning-soft: oklch(47.3% 0.137 46.201);
+  --warning-bright: oklch(47.3% 0.137 46.201);
+  --warning-color: oklch(55.5% 0.163 48.998);
+  --warning-strong: oklch(47.3% 0.137 46.201);
   --on-accent: #FFFFFF;
   --scrim-color: #000000;
   --elevation-1: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 1px rgb(15 23 42 / 0.04);
@@ -114,6 +119,108 @@ body.theme-light,
   --elevation-3: 0 24px 48px -12px rgb(15 23 42 / 0.22), 0 8px 16px -8px rgb(15 23 42 / 0.1);
   --glass-opacity: 78%;
   color-scheme: light;
+}
+
+/* Midnight: near-black for OLED screens, with a blue accent. */
+[data-theme='midnight'] {
+  --bg-app: #000000;
+  --bg-surface: #0A0D14;
+  --bg-elevated: #121722;
+  --border-color: #1F2633;
+  --primary-color: #2563EB;
+  --primary-hover: #1D4ED8;
+  --link-color: #7EA8FF;
+  --secondary-color: #38BDF8;
+  --muted-accent: #A9C4FF;
+  --text-primary: #E8ECF4;
+  --text-secondary: #9AA4B5;
+  --text-muted: #8792A5;
+  --danger-soft: oklch(80.8% 0.114 19.571);
+  --danger-bright: oklch(70.4% 0.191 22.216);
+  --danger-color: oklch(57.7% 0.245 27.325);
+  --danger-strong: oklch(50.5% 0.213 27.518);
+  --success-soft: oklch(84.5% 0.143 164.978);
+  --success-bright: oklch(76.5% 0.177 163.223);
+  --success-color: oklch(50.8% 0.118 165.612);
+  --warning-soft: oklch(87.9% 0.169 91.605);
+  --warning-bright: oklch(82.8% 0.189 84.429);
+  --warning-color: oklch(55.5% 0.163 48.998);
+  --warning-strong: oklch(47.3% 0.137 46.201);
+  --on-accent: #FFFFFF;
+  --scrim-color: #000000;
+  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 1px rgb(0 0 0 / 0.2);
+  --elevation-2: 0 6px 16px -4px rgb(0 0 0 / 0.45), 0 2px 6px -2px rgb(0 0 0 / 0.3);
+  --elevation-3: 0 24px 48px -12px rgb(0 0 0 / 0.6), 0 8px 16px -8px rgb(0 0 0 / 0.4);
+  --glass-opacity: 80%;
+  color-scheme: dark;
+}
+
+/* Sunset: warm cream and orange, light. */
+[data-theme='sunset'] {
+  --bg-app: #FFF7F0;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FDEEE3;
+  --border-color: #F3D9C8;
+  --primary-color: #C2410C;
+  --primary-hover: #9A3412;
+  --link-color: #B23A0B;
+  --secondary-color: #BE185D;
+  --muted-accent: #9D174D;
+  --text-primary: #2B1A14;
+  --text-secondary: #6B4A3C;
+  --text-muted: #86604F;
+  --danger-soft: oklch(44.4% 0.177 26.899);
+  --danger-bright: oklch(50.5% 0.213 27.518);
+  --danger-color: oklch(57.7% 0.245 27.325);
+  --danger-strong: oklch(50.5% 0.213 27.518);
+  --success-soft: oklch(43.2% 0.095 166.913);
+  --success-bright: oklch(50.8% 0.118 165.612);
+  --success-color: oklch(50.8% 0.118 165.612);
+  --warning-soft: oklch(47.3% 0.137 46.201);
+  --warning-bright: oklch(47.3% 0.137 46.201);
+  --warning-color: oklch(55.5% 0.163 48.998);
+  --warning-strong: oklch(47.3% 0.137 46.201);
+  --on-accent: #FFFFFF;
+  --scrim-color: #000000;
+  --elevation-1: 0 1px 2px rgb(67 32 16 / 0.06), 0 1px 1px rgb(67 32 16 / 0.04);
+  --elevation-2: 0 6px 16px -4px rgb(67 32 16 / 0.1), 0 2px 6px -2px rgb(67 32 16 / 0.06);
+  --elevation-3: 0 24px 48px -12px rgb(67 32 16 / 0.22), 0 8px 16px -8px rgb(67 32 16 / 0.1);
+  --glass-opacity: 80%;
+  color-scheme: light;
+}
+
+/* Forest: deep green and earthy, dark. */
+[data-theme='forest'] {
+  --bg-app: #0D1712;
+  --bg-surface: #13211A;
+  --bg-elevated: #1A2C22;
+  --border-color: #28402F;
+  --primary-color: #31834F;
+  --primary-hover: #256840;
+  --link-color: #86D3A3;
+  --secondary-color: #D4B26A;
+  --muted-accent: #B4E5C5;
+  --text-primary: #EEF4EF;
+  --text-secondary: #A8BDAE;
+  --text-muted: #8FA696;
+  --danger-soft: oklch(80.8% 0.114 19.571);
+  --danger-bright: oklch(70.4% 0.191 22.216);
+  --danger-color: oklch(57.7% 0.245 27.325);
+  --danger-strong: oklch(50.5% 0.213 27.518);
+  --success-soft: oklch(84.5% 0.143 164.978);
+  --success-bright: oklch(76.5% 0.177 163.223);
+  --success-color: oklch(50.8% 0.118 165.612);
+  --warning-soft: oklch(87.9% 0.169 91.605);
+  --warning-bright: oklch(82.8% 0.189 84.429);
+  --warning-color: oklch(55.5% 0.163 48.998);
+  --warning-strong: oklch(47.3% 0.137 46.201);
+  --on-accent: #FFFFFF;
+  --scrim-color: #000000;
+  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 1px rgb(0 0 0 / 0.2);
+  --elevation-2: 0 6px 16px -4px rgb(0 0 0 / 0.45), 0 2px 6px -2px rgb(0 0 0 / 0.3);
+  --elevation-3: 0 24px 48px -12px rgb(0 0 0 / 0.6), 0 8px 16px -8px rgb(0 0 0 / 0.4);
+  --glass-opacity: 74%;
+  color-scheme: dark;
 }
 
 body {
