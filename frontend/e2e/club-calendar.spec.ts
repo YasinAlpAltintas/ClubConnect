@@ -107,10 +107,10 @@ test.describe('INC-23: View Monthly Calendar Grid', () => {
 
     // 5. On Overview page, verify Club Header and Calendar module
     await expect(page.getByTestId('dashboard-club-name')).toHaveText('Astronomy & Stargazing')
-    await expect(page.getByTestId('dashboard-calendar-btn')).toBeVisible()
+    await expect(page.getByTestId('sidebar-nav-calendar')).toBeVisible()
 
     // 6. Navigate to Calendar via Overview module button
-    await page.getByTestId('dashboard-calendar-btn').click()
+    await page.getByTestId('sidebar-nav-calendar').click()
     await expect(page).toHaveURL(new RegExp(`.*#dashboard/${club.id}/calendar`))
 
     // 7. Verify Calendar Grid elements
@@ -141,7 +141,7 @@ test.describe('INC-23: View Monthly Calendar Grid', () => {
     await expect(page).toHaveURL(new RegExp(`.*#dashboard/${club.id}`))
 
     // 11. Navigate to Calendar via overview module button
-    await page.getByTestId('dashboard-calendar-btn').click()
+    await page.getByTestId('sidebar-nav-calendar').click()
     await expect(page.getByTestId('calendar-page-heading')).toBeVisible()
 
     // 12. Return to Dashboard Overview via the back link above the calendar

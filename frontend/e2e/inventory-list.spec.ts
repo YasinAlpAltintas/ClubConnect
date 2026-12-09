@@ -31,7 +31,7 @@ test.describe('INC-41: Inventory list', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
 
-    await page.getByTestId('dashboard-inventory-btn').click()
+    await page.getByTestId('sidebar-nav-inventory').click()
     await expect(page).toHaveURL(new RegExp(`#dashboard/${club.id}/inventory$`))
     await expect(page.getByTestId('inventory-page-heading')).toHaveText(/Inventory|Inventaris/)
     await expect(page.getByTestId('inventory-empty')).toBeVisible()
@@ -40,7 +40,7 @@ test.describe('INC-41: Inventory list', () => {
     await page.reload()
     await expect(page.getByTestId('inventory-empty')).toBeVisible()
     await page.getByTestId('inventory-back-to-dashboard-link').click()
-    await expect(page.getByTestId('dashboard-inventory-btn')).toBeVisible()
+    await expect(page.getByTestId('sidebar-nav-inventory')).toBeVisible()
   })
 
   test('API: members read the inventory; other clubs get 403 (TC-41-03)', async ({ request }) => {

@@ -30,7 +30,7 @@ test.describe('INC-36: Drag and drop a task between columns', () => {
     await page.click('button[type="submit"]')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
-    await page.getByTestId('dashboard-tasks-btn').click()
+    await page.getByTestId('sidebar-nav-tasks').click()
 
     const column = (status: string) => page.getByTestId(`kanban-column-${status}`)
     const card = page.getByTestId(`kanban-task-${task.id}`)
@@ -62,7 +62,7 @@ test.describe('INC-36: Drag and drop a task between columns', () => {
     await page.click('button[type="submit"]')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
-    await page.getByTestId('dashboard-tasks-btn').click()
+    await page.getByTestId('sidebar-nav-tasks').click()
 
     // Make the status update fail on the server side.
     await page.route(`**/api/clubs/${club.id}/tasks/${task.id}/status`, (route) => route.fulfill({ status: 500, body: '' }))
@@ -100,7 +100,7 @@ test.describe('INC-36: Drag and drop a task between columns', () => {
     await page.click('button[type="submit"]')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
-    await page.getByTestId('dashboard-tasks-btn').click()
+    await page.getByTestId('sidebar-nav-tasks').click()
 
     const column = (status: string) => page.getByTestId(`kanban-column-${status}`)
     await expect(page.getByTestId('kanban-move-hint')).toBeVisible()

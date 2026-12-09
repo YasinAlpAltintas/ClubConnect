@@ -129,7 +129,7 @@ test.describe('INC-15: View Club Members', () => {
     expect(page.url()).toContain(`#dashboard/${club1.id}`)
 
     // 5. Open Members overview via "Members" button
-    const membersBtn = page.getByTestId('dashboard-members-btn')
+    const membersBtn = page.getByTestId('sidebar-nav-members')
     await expect(membersBtn).toBeVisible()
     await membersBtn.click()
 
@@ -218,7 +218,7 @@ test.describe('INC-15: View Club Members', () => {
     await expect(page.getByTestId('dashboard-club-name')).toHaveText('Leuven Debate Union')
 
     // 5. Verify Members button is NOT visible for ordinary member
-    await expect(page.getByTestId('dashboard-members-btn')).not.toBeVisible()
+    await expect(page.getByTestId('sidebar-nav-members')).not.toBeVisible()
     await expect(page.getByTestId('dashboard-members-nav-btn')).not.toBeVisible()
 
     // 6. Direct URL navigation attempt to members view (#dashboard/:id/members)

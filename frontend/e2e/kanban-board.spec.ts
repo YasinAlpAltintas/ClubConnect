@@ -65,7 +65,7 @@ test.describe('INC-27: Kanban Task Board', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
 
-    await page.getByTestId('dashboard-tasks-btn').click()
+    await page.getByTestId('sidebar-nav-tasks').click()
     await expect(page).toHaveURL(new RegExp(`.*#dashboard/${club.id}/tasks`))
 
     await expect(page.getByTestId('tasks-page-heading')).toBeVisible()

@@ -161,7 +161,7 @@ test.describe('INC-24: Schedule Club Activities ("New Event" Form for Club Admin
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
 
     // 6. Navigate to Calendar view
-    await page.getByTestId('dashboard-calendar-btn').click()
+    await page.getByTestId('sidebar-nav-calendar').click()
     await expect(page).toHaveURL(new RegExp(`.*#dashboard/${club.id}/calendar`))
 
     // 7. Verify Club Admin sees "+ New Event" button
@@ -216,7 +216,7 @@ test.describe('INC-24: Schedule Club Activities ("New Event" Form for Club Admin
     // 15. Enter Club Dashboard -> Calendar
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
-    await page.getByTestId('dashboard-calendar-btn').click()
+    await page.getByTestId('sidebar-nav-calendar').click()
 
     // 16. Verify Member sees the event badge scheduled by Admin
     await expect(page.getByTestId('calendar-grid').getByText('Annual Robotics Showcase')).toBeVisible()

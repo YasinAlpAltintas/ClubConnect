@@ -98,7 +98,7 @@ test.describe('INC-16: View and Share Club Invite Code', () => {
     await expect(copyOverviewBtn).toContainText(/Copied!|Gekopieerd!/i)
 
     // 4. Navigate to Club Members view
-    await page.getByTestId('dashboard-members-btn').click()
+    await page.getByTestId('sidebar-nav-members').click()
     await expect(page.getByTestId('members-page-heading')).toBeVisible()
 
     // 5. Verify dedicated InviteCodeCard in Members view
@@ -139,6 +139,6 @@ test.describe('INC-16: View and Share Club Invite Code', () => {
 
     // 7. Verify Invite Code is strictly hidden for Member
     await expect(page.getByTestId('dashboard-invite-code-section')).not.toBeVisible()
-    await expect(page.getByTestId('dashboard-members-btn')).not.toBeVisible()
+    await expect(page.getByTestId('sidebar-nav-members')).not.toBeVisible()
   })
 })

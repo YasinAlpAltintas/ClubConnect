@@ -188,7 +188,7 @@ test.describe('INC-25: Complete Event Details (Validation & Edit Event for Club 
     // 5. Navigate to Club Dashboard -> Calendar
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
-    await page.getByTestId('dashboard-calendar-btn').click()
+    await page.getByTestId('sidebar-nav-calendar').click()
     await expect(page).toHaveURL(new RegExp(`.*#dashboard/${club.id}/calendar`))
 
     // 6. Admin creates an event using day cell
@@ -270,7 +270,7 @@ test.describe('INC-25: Complete Event Details (Validation & Edit Event for Club 
     // 18. Enter Club Dashboard -> Calendar
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
-    await page.getByTestId('dashboard-calendar-btn').click()
+    await page.getByTestId('sidebar-nav-calendar').click()
 
     // 19. Ordinary Member sees updated event on grid
     const memberViewEventBadge = page.getByTestId('calendar-grid').getByText('Finalized Showcase 2.0')

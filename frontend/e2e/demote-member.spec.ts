@@ -138,7 +138,7 @@ test.describe('INC-19: Demote Club Admin to Club Member', () => {
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
     await expect(page.getByTestId('club-dashboard-page')).toBeVisible()
 
-    await page.getByTestId('dashboard-members-btn').click()
+    await page.getByTestId('sidebar-nav-members').click()
     await expect(page.getByTestId('members-page-heading')).toBeVisible()
 
     // 4. Verify Admin 2 row has "Demote" button
@@ -192,6 +192,6 @@ test.describe('INC-19: Demote Club Admin to Club Member', () => {
     // Verify demoted member only sees Club Member role, no invite code, and no members management button
     await expect(page.getByTestId('dashboard-role-badge')).toHaveText(/Club Member|Clublid/i)
     await expect(page.getByTestId('dashboard-invite-code-section')).not.toBeVisible()
-    await expect(page.getByTestId('dashboard-members-btn')).not.toBeVisible()
+    await expect(page.getByTestId('sidebar-nav-members')).not.toBeVisible()
   })
 })

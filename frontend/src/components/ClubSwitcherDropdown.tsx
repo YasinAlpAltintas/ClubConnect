@@ -9,6 +9,8 @@ export interface ClubSwitcherDropdownProps {
   onSelectClub: (clubId: string) => void
   onClearActiveClub?: () => void
   hideSingleIndicator?: boolean
+  /** Fill the width of the parent, e.g. at the top of the club sidebar (INC-63). */
+  fullWidth?: boolean
 }
 
 export default function ClubSwitcherDropdown({
@@ -16,6 +18,7 @@ export default function ClubSwitcherDropdown({
   activeClubId,
   onSelectClub,
   hideSingleIndicator = false,
+  fullWidth = false,
 }: ClubSwitcherDropdownProps) {
   const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
@@ -119,7 +122,7 @@ export default function ClubSwitcherDropdown({
   }
 
   return (
-    <div ref={containerRef} className="relative inline-block text-left" data-testid="club-switcher">
+    <div ref={containerRef} className={`relative text-left ${fullWidth ? 'block w-full' : 'inline-block'}`} data-testid="club-switcher">
       <button
         ref={triggerRef}
         type="button"
@@ -130,7 +133,7 @@ export default function ClubSwitcherDropdown({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-label={t('clubSwitcher.label')}
-        className="btn-tactile inline-flex items-center justify-between gap-2 rounded-xl bg-aurora-surface px-3 py-1.5 text-xs font-semibold text-aurora-text shadow-aurora-1 ring-1 ring-aurora-border hover:bg-aurora-elevated hover:ring-aurora-primary/40 focus:outline-none focus:ring-2 focus:ring-aurora-primary/30 cursor-pointer max-w-[260px]"
+        className={`btn-tactile inline-flex items-center justify-between gap-2 rounded-xl bg-aurora-surface px-3 py-1.5 text-xs font-semibold text-aurora-text shadow-aurora-1 ring-1 ring-aurora-border hover:bg-aurora-elevated hover:ring-aurora-primary/40 focus:outline-none focus:ring-2 focus:ring-aurora-primary/30 cursor-pointer ${fullWidth ? 'w-full' : 'max-w-[260px]'}`}
       >
         <span className="flex items-center space-x-2 truncate">
           <span className="h-2 w-2 shrink-0 rounded-full bg-aurora-success-bright" aria-hidden="true" />

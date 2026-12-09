@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react'
+import { useCallback, useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { type AuthenticatedMember } from './LobbyPage'
 import { type ClubDto, type InventoryItemDto, getMemberClubs, getClubDetails, getClubMembers, updateMemberRole, removeClubMember, getClubEvents, getClubTasks, assignClubTask, updateClubTaskStatus, getClubInventory, returnInventoryItem } from '../lib/api'
 import { useActiveClub } from '../lib/useActiveClub'
-import ClubSwitcherDropdown from '../components/ClubSwitcherDropdown'
+import ClubSidebar, { SidebarMenuButton } from '../components/ClubSidebar'
+import { readSidebarCollapsed, storeSidebarCollapsed } from '../lib/sidebarPreference'
 import ClubMembersTable from '../components/ClubMembersTable'
 import ClubCalendarGrid from '../components/ClubCalendarGrid'
 import KanbanBoard from '../components/KanbanBoard'
@@ -21,54 +22,6 @@ import SiteFooter from '../components/SiteFooter'
 import UserMenu from '../components/UserMenu'
 
 type DashboardSubView = 'overview' | 'members' | 'calendar' | 'tasks' | 'inventory'
-
-const MODULE_ACCENTS = {
-  primary: 'bg-aurora-primary/10 text-aurora-primary ring-aurora-primary/20',
-  secondary: 'bg-aurora-secondary/10 text-aurora-secondary ring-aurora-secondary/20',
-  success: 'bg-aurora-success/10 text-aurora-success-bright ring-aurora-success/20',
-} as const
-
-interface ModuleCardProps {
-  accent: keyof typeof MODULE_ACCENTS
-  /** SVG path data for the 24×24 outline icon. */
-  icon: string
-  title: string
-  description: string
-  badge?: string
-  action?: { label: string; testId: string; onClick: () => void }
-}
-
-/** A club module tile on the dashboard overview (calendar, tasks, logistics). */
-function ModuleCard({ accent, icon, title, description, badge, action }: ModuleCardProps) {
-  return (
-    <Card as="article" interactive className="flex flex-col justify-between">
-      <div>
-        <div className="flex items-center justify-between">
-          <div className={`flex h-10 w-10 items-center justify-center rounded-xl ring-1 ${MODULE_ACCENTS[accent]}`}>
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
-            </svg>
-          </div>
-          {badge && (
-            <Badge tone="muted" size="sm">
-              {badge}
-            </Badge>
-          )}
-        </div>
-        <h3 className="mt-4 font-semibold text-aurora-text">{title}</h3>
-        <p className="mt-1 text-xs leading-relaxed text-aurora-text-secondary">{description}</p>
-      </div>
-      {action && (
-        <div className="mt-4 border-t border-aurora-border/60 pt-3">
-          <Button variant="secondary" fullWidth data-testid={action.testId} onClick={action.onClick}>
-            <span>{action.label}</span>
-            <span aria-hidden="true">→</span>
-          </Button>
-        </div>
-      )}
-    </Card>
-  )
-}
 
 function buildDashboardHash(clubId: string, view: DashboardSubView): string {
   return view === 'overview' ? `#dashboard/${clubId}` : `#dashboard/${clubId}/${view}`
@@ -113,6 +66,10 @@ export default function DashboardPage({
   }
 
   const [subView, setSubView] = useState<DashboardSubView>(getSubViewFromHash)
+  // Sidebar (INC-63): collapsed to icons on desktop (remembered), drawer on small screens.
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(readSidebarCollapsed)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const closeDrawer = useCallback(() => setDrawerOpen(false), [])
   const [promotingMemberId, setPromotingMemberId] = useState<string | null>(null)
   const [promoteNotification, setPromoteNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
   const [removingMemberId, setRemovingMemberId] = useState<string | null>(null)
@@ -449,384 +406,345 @@ export default function DashboardPage({
       <AppHeader
         location={[
           { label: t('header.myClubs'), onClick: onNavigateToLobby, testId: 'back-to-lobby-btn' },
-          {
-            label:
-              clubs.length > 1 ? (
-                <ClubSwitcherDropdown
-                  clubs={clubs}
-                  activeClubId={targetClubId}
-                  onSelectClub={handleSelectClub}
-                  hideSingleIndicator={true}
-                />
-              ) : (
-                currentClub?.name
-              ),
-            testId: 'header-club-crumb',
-          },
+          { label: currentClub?.name, testId: 'header-club-crumb' },
           ...(subView !== 'overview' ? [{ label: t(`${subViewTitleKey}.title`), testId: 'header-module-crumb' }] : []),
         ]}
+        leading={<SidebarMenuButton open={drawerOpen} onClick={() => setDrawerOpen(true)} />}
         end={userMenu}
       />
 
-      {/* Main Dashboard Body */}
-      {subView === 'members' ? (
-        <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6" data-testid="members-page">
-          <PageHeader
-            back={{ label: t('members.backToDashboard'), onClick: () => navigateToSubView('overview'), testId: 'back-to-dashboard-link' }}
-            title={t('members.title')}
-            titleTestId="members-page-heading"
-            badge={
-              !isLoadingMembers && (
-                <Badge data-testid="members-count-badge">{t('members.memberCount', { count: clubMembers.length })}</Badge>
-              )
-            }
-            subtitle={currentClub && t('members.subtitle', { clubName: currentClub.name })}
-            subtitleTestId="members-page-subtitle"
-          />
+      <div className="flex flex-1">
+        <ClubSidebar
+          clubs={clubs}
+          activeClubId={targetClubId}
+          activeClubName={currentClub?.name}
+          onSelectClub={handleSelectClub}
+          current={subView}
+          isAdmin={isClubAdmin}
+          onNavigate={(module) => {
+            if (module === 'calendar') setCalendarFocusDate(undefined)
+            navigateToSubView(module)
+          }}
+          collapsed={sidebarCollapsed}
+          onToggleCollapsed={() => {
+            setSidebarCollapsed((previous) => {
+              storeSidebarCollapsed(!previous)
+              return !previous
+            })
+          }}
+          drawerOpen={drawerOpen}
+          onCloseDrawer={closeDrawer}
+        />
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Main Dashboard Body */}
+          {subView === 'members' ? (
+            <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6" data-testid="members-page">
+              <PageHeader
+                back={{ label: t('members.backToDashboard'), onClick: () => navigateToSubView('overview'), testId: 'back-to-dashboard-link' }}
+                title={t('members.title')}
+                titleTestId="members-page-heading"
+                badge={
+                  !isLoadingMembers && (
+                    <Badge data-testid="members-count-badge">{t('members.memberCount', { count: clubMembers.length })}</Badge>
+                  )
+                }
+                subtitle={currentClub && t('members.subtitle', { clubName: currentClub.name })}
+                subtitleTestId="members-page-subtitle"
+              />
 
-          {currentClub && isClubAdmin && currentClub.inviteCode && (
-            <div className="mb-6">
-              <InviteCodeCard
-                code={currentClub.inviteCode}
-                clubName={currentClub.name}
-                role={currentClub.role}
-                variant="members"
+              {currentClub && isClubAdmin && currentClub.inviteCode && (
+                <div className="mb-6">
+                  <InviteCodeCard
+                    code={currentClub.inviteCode}
+                    clubName={currentClub.name}
+                    role={currentClub.role}
+                    variant="members"
+                  />
+                </div>
+              )}
+
+              {(
+                [
+                  ['promote', promoteNotification, setPromoteNotification],
+                  ['remove', removeNotification, setRemoveNotification],
+                  ['demote', demoteNotification, setDemoteNotification],
+                ] as const
+              ).map(
+                ([action, notification, setNotification]) =>
+                  notification && (
+                    <Alert
+                      key={action}
+                      tone={notification.type === 'success' ? 'success' : 'danger'}
+                      role="alert"
+                      data-testid={`${action}-${notification.type}-alert`}
+                      onDismiss={() => setNotification(null)}
+                      className="mb-6"
+                    >
+                      {notification.message}
+                    </Alert>
+                  ),
+              )}
+
+              <ClubMembersTable
+                members={clubMembers}
+                isLoading={isLoadingMembers}
+                isError={isMembersError}
+                errorMessage={membersError instanceof Error ? membersError.message : undefined}
+                onRetry={() => void refetchMembers()}
+                isClubAdmin={isClubAdmin}
+                currentMemberId={member.memberId}
+                onPromoteMember={handlePromoteMember}
+                isPromotingMemberId={promotingMemberId}
+                onRemoveMember={handleRemoveMember}
+                isRemovingMemberId={removingMemberId}
+                onDemoteMember={handleDemoteMember}
+                isDemotingMemberId={demotingMemberId}
               />
             </div>
-          )}
-
-          {(
-            [
-              ['promote', promoteNotification, setPromoteNotification],
-              ['remove', removeNotification, setRemoveNotification],
-              ['demote', demoteNotification, setDemoteNotification],
-            ] as const
-          ).map(
-            ([action, notification, setNotification]) =>
-              notification && (
-                <Alert
-                  key={action}
-                  tone={notification.type === 'success' ? 'success' : 'danger'}
-                  role="alert"
-                  data-testid={`${action}-${notification.type}-alert`}
-                  onDismiss={() => setNotification(null)}
-                  className="mb-6"
-                >
-                  {notification.message}
-                </Alert>
-              ),
-          )}
-
-          <ClubMembersTable
-            members={clubMembers}
-            isLoading={isLoadingMembers}
-            isError={isMembersError}
-            errorMessage={membersError instanceof Error ? membersError.message : undefined}
-            onRetry={() => void refetchMembers()}
-            isClubAdmin={isClubAdmin}
-            currentMemberId={member.memberId}
-            onPromoteMember={handlePromoteMember}
-            isPromotingMemberId={promotingMemberId}
-            onRemoveMember={handleRemoveMember}
-            isRemovingMemberId={removingMemberId}
-            onDemoteMember={handleDemoteMember}
-            isDemotingMemberId={demotingMemberId}
-          />
-        </div>
-      ) : subView === 'calendar' ? (
-        <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6" data-testid="calendar-page">
-          <PageHeader
-            back={{ label: t('calendar.backToDashboard'), onClick: () => navigateToSubView('overview'), testId: 'calendar-back-to-dashboard-link' }}
-            title={t('calendar.title')}
-            titleTestId="calendar-page-heading"
-            subtitle={currentClub && t('calendar.subtitle', { clubName: currentClub.name })}
-            subtitleTestId="calendar-page-subtitle"
-          />
-
-          <ClubCalendarGrid
-            key={calendarFocusDate?.toISOString() ?? 'today'}
-            initialDate={calendarFocusDate}
-            events={clubEvents}
-            isLoading={isLoadingEvents}
-            isError={isEventsError}
-            errorMessage={eventsError instanceof Error ? eventsError.message : undefined}
-            onRetry={() => void refetchEvents()}
-            clubName={currentClub?.name ?? ''}
-            clubId={currentClub?.id}
-            token={member.token}
-            isAdmin={currentClub?.role === 'Club Admin'}
-            onEventCreated={() => void refetchEvents()}
-            onEventUpdated={() => void refetchEvents()}
-          />
-        </div>
-      ) : subView === 'inventory' ? (
-        <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6" data-testid="inventory-page">
-          <PageHeader
-            back={{ label: t('inventory.backToDashboard'), onClick: () => navigateToSubView('overview'), testId: 'inventory-back-to-dashboard-link' }}
-            title={t('inventory.title')}
-            titleTestId="inventory-page-heading"
-            subtitle={currentClub && t('inventory.subtitle', { clubName: currentClub.name })}
-            actions={
-              isClubAdmin ? (
-                <Button data-testid="add-item-btn" onClick={() => setIsAddItemOpen(true)}>
-                  <span aria-hidden="true">+</span>
-                  <span>{t('inventory.add.button')}</span>
-                </Button>
-              ) : undefined
-            }
-          />
-
-          {!isClubAdmin && (
-            <p data-testid="inventory-members-hint" className="mb-4 text-xs text-aurora-text-secondary">
-              {t('inventory.membersHint')}
-            </p>
-          )}
-
-          {itemAddedNotice && (
-            <Alert tone="success" data-testid="item-added-notice" className="mb-4" role="status">
-              {itemAddedNotice}
-            </Alert>
-          )}
-
-          {isAddItemOpen && currentClub && (
-            <AddInventoryItemModal
-              clubId={currentClub.id}
-              token={member.token}
-              onClose={() => setIsAddItemOpen(false)}
-              onAdded={(items) => {
-                setIsAddItemOpen(false)
-                setItemAddedNotice(
-                  items.length > 1 ? t('inventory.add.addedMany', { count: items.length }) : t('inventory.add.added', { name: items[0]?.name }),
-                )
-                setTimeout(() => setItemAddedNotice(null), 4000)
-                void refetchInventory()
-              }}
-            />
-          )}
-
-          {borrowingItem && currentClub && (
-            <BorrowItemModal
-              clubId={currentClub.id}
-              item={borrowingItem}
-              token={member.token}
-              onClose={() => setBorrowingItem(null)}
-              onBorrowed={(item) => {
-                setBorrowingItem(null)
-                setItemAddedNotice(t('inventory.borrow.borrowed', { name: item.name }))
-                setTimeout(() => setItemAddedNotice(null), 4000)
-                void refetchInventory()
-              }}
-              onConflict={() => void refetchInventory()}
-            />
-          )}
-
-          <InventoryList
-            items={inventoryItems}
-            isLoading={isLoadingInventory}
-            isError={isInventoryError}
-            onRetry={() => void refetchInventory()}
-            currentMemberId={member.memberId}
-            onBorrow={setBorrowingItem}
-            canReturnAll={isClubAdmin}
-            onReturn={async (item) => {
-              try {
-                await returnInventoryItem(currentClub!.id, item.id, member.token)
-                setItemAddedNotice(t('inventory.return.returned', { name: item.name }))
-                setTimeout(() => setItemAddedNotice(null), 4000)
-              } catch (err) {
-                if ((err as { status?: number }).status === 409) {
-                  throw new Error(t('inventory.return.notBorrowed'))
-                }
-                throw err
-              } finally {
-                void refetchInventory()
-              }
-            }}
-          />
-        </div>
-      ) : subView === 'tasks' ? (
-        <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6" data-testid="tasks-page">
-          <PageHeader
-            back={{ label: t('tasks.backToDashboard'), onClick: () => navigateToSubView('overview'), testId: 'tasks-back-to-dashboard-link' }}
-            title={t('tasks.title')}
-            titleTestId="tasks-page-heading"
-            subtitle={currentClub && t('tasks.subtitle', { clubName: currentClub.name })}
-            subtitleTestId="tasks-page-subtitle"
-            actions={
-              isClubAdmin ? (
-                <Button data-testid="new-task-btn" onClick={() => setIsCreateTaskOpen(true)}>
-                  <span aria-hidden="true">+</span>
-                  <span>{t('tasks.newTaskButton')}</span>
-                </Button>
-              ) : undefined
-            }
-          />
-
-          {taskCreatedNotice && (
-            <Alert tone="success" data-testid="task-created-notice" className="mb-4" role="status">
-              {taskCreatedNotice}
-            </Alert>
-          )}
-
-          {isCreateTaskOpen && currentClub && (
-            <CreateTaskModal
-              clubId={currentClub.id}
-              token={member.token}
-              members={clubMembers}
-              onClose={() => setIsCreateTaskOpen(false)}
-              onCreated={(task) => {
-                setIsCreateTaskOpen(false)
-                setTaskCreatedNotice(t('tasks.created', { title: task.title }))
-                setTimeout(() => setTaskCreatedNotice(null), 4000)
-                void refetchTasks()
-              }}
-            />
-          )}
-
-          <KanbanBoard
-            tasks={clubTasks}
-            isLoading={isLoadingTasks}
-            isError={isTasksError}
-            onRetry={() => void refetchTasks()}
-            canManage={isClubAdmin}
-            currentMemberId={member.memberId}
-            members={clubMembers}
-            onAssign={async (taskId, assigneeMemberId) => {
-              await assignClubTask(currentClub!.id, taskId, assigneeMemberId, member.token)
-              await refetchTasks()
-            }}
-            onStatusChange={async (taskId, status) => {
-              await updateClubTaskStatus(currentClub!.id, taskId, status, member.token)
-              await refetchTasks()
-            }}
-            onOpenTask={setOpenTaskId}
-          />
-        </div>
-      ) : (
-        <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
-          {currentClub && (
-            <Card as="section" className="mb-8 text-aurora-text" aria-label="Club Overview">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <div className="flex items-center space-x-3">
-                    <h1
-                      data-testid="dashboard-club-name"
-                      className="text-2xl font-bold tracking-tight text-aurora-text sm:text-3xl"
-                    >
-                      {currentClub.name}
-                    </h1>
-                    {currentClub.role && (
-                      <Badge data-testid="dashboard-role-badge" tone={currentClub.role === 'Club Admin' ? 'warning' : 'primary'}>
-                        {currentClub.role === 'Club Admin' ? t('dashboard.roleAdmin') : t('dashboard.roleMember')}
-                      </Badge>
-                    )}
-                  </div>
-                  {currentClub.description && (
-                    <p
-                      data-testid="dashboard-club-description"
-                      className="mt-2 max-w-2xl text-sm text-aurora-text-secondary leading-relaxed"
-                    >
-                      {currentClub.description}
-                    </p>
-                  )}
-                </div>
-
-                {isClubAdmin && (
-                  <div className="flex items-center space-x-3 sm:self-start">
-                    <Button variant="secondary" data-testid="dashboard-members-btn" onClick={() => navigateToSubView('members')}>
-                      <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                      </svg>
-                      <span>{t('members.title')}</span>
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              {currentClub.role === 'Club Admin' && currentClub.inviteCode && (
-                <InviteCodeCard
-                  code={currentClub.inviteCode}
-                  clubName={currentClub.name}
-                  role={currentClub.role}
-                  variant="overview"
-                />
-              )}
-            </Card>
-          )}
-
-          {/* Personal widgets (INC-20, INC-21) */}
-          {currentClub && (
-            <section aria-label={t('widgets.title')} className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-2">
-              <MyTasksWidget
-                tasks={clubTasks}
-                memberId={member.memberId}
-                isLoading={isLoadingTasks}
-                isError={isTasksError}
-                onRetry={() => void refetchTasks()}
-                onOpenTask={setOpenTaskId}
-                onOpenBoard={() => navigateToSubView('tasks')}
+          ) : subView === 'calendar' ? (
+            <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6" data-testid="calendar-page">
+              <PageHeader
+                back={{ label: t('calendar.backToDashboard'), onClick: () => navigateToSubView('overview'), testId: 'calendar-back-to-dashboard-link' }}
+                title={t('calendar.title')}
+                titleTestId="calendar-page-heading"
+                subtitle={currentClub && t('calendar.subtitle', { clubName: currentClub.name })}
+                subtitleTestId="calendar-page-subtitle"
               />
-              <NextEventsWidget
+
+              <ClubCalendarGrid
+                key={calendarFocusDate?.toISOString() ?? 'today'}
+                initialDate={calendarFocusDate}
                 events={clubEvents}
                 isLoading={isLoadingEvents}
                 isError={isEventsError}
+                errorMessage={eventsError instanceof Error ? eventsError.message : undefined}
                 onRetry={() => void refetchEvents()}
-                onOpenEvent={(event) => {
-                  setCalendarFocusDate(new Date(event.startTimeUtc))
-                  navigateToSubView('calendar')
-                }}
-                onOpenCalendar={() => {
-                  setCalendarFocusDate(undefined)
-                  navigateToSubView('calendar')
+                clubName={currentClub?.name ?? ''}
+                clubId={currentClub?.id}
+                token={member.token}
+                isAdmin={currentClub?.role === 'Club Admin'}
+                onEventCreated={() => void refetchEvents()}
+                onEventUpdated={() => void refetchEvents()}
+              />
+            </div>
+          ) : subView === 'inventory' ? (
+            <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6" data-testid="inventory-page">
+              <PageHeader
+                back={{ label: t('inventory.backToDashboard'), onClick: () => navigateToSubView('overview'), testId: 'inventory-back-to-dashboard-link' }}
+                title={t('inventory.title')}
+                titleTestId="inventory-page-heading"
+                subtitle={currentClub && t('inventory.subtitle', { clubName: currentClub.name })}
+                actions={
+                  isClubAdmin ? (
+                    <Button data-testid="add-item-btn" onClick={() => setIsAddItemOpen(true)}>
+                      <span aria-hidden="true">+</span>
+                      <span>{t('inventory.add.button')}</span>
+                    </Button>
+                  ) : undefined
+                }
+              />
+
+              {!isClubAdmin && (
+                <p data-testid="inventory-members-hint" className="mb-4 text-xs text-aurora-text-secondary">
+                  {t('inventory.membersHint')}
+                </p>
+              )}
+
+              {itemAddedNotice && (
+                <Alert tone="success" data-testid="item-added-notice" className="mb-4" role="status">
+                  {itemAddedNotice}
+                </Alert>
+              )}
+
+              {isAddItemOpen && currentClub && (
+                <AddInventoryItemModal
+                  clubId={currentClub.id}
+                  token={member.token}
+                  onClose={() => setIsAddItemOpen(false)}
+                  onAdded={(items) => {
+                    setIsAddItemOpen(false)
+                    setItemAddedNotice(
+                      items.length > 1 ? t('inventory.add.addedMany', { count: items.length }) : t('inventory.add.added', { name: items[0]?.name }),
+                    )
+                    setTimeout(() => setItemAddedNotice(null), 4000)
+                    void refetchInventory()
+                  }}
+                />
+              )}
+
+              {borrowingItem && currentClub && (
+                <BorrowItemModal
+                  clubId={currentClub.id}
+                  item={borrowingItem}
+                  token={member.token}
+                  onClose={() => setBorrowingItem(null)}
+                  onBorrowed={(item) => {
+                    setBorrowingItem(null)
+                    setItemAddedNotice(t('inventory.borrow.borrowed', { name: item.name }))
+                    setTimeout(() => setItemAddedNotice(null), 4000)
+                    void refetchInventory()
+                  }}
+                  onConflict={() => void refetchInventory()}
+                />
+              )}
+
+              <InventoryList
+                items={inventoryItems}
+                isLoading={isLoadingInventory}
+                isError={isInventoryError}
+                onRetry={() => void refetchInventory()}
+                currentMemberId={member.memberId}
+                onBorrow={setBorrowingItem}
+                canReturnAll={isClubAdmin}
+                onReturn={async (item) => {
+                  try {
+                    await returnInventoryItem(currentClub!.id, item.id, member.token)
+                    setItemAddedNotice(t('inventory.return.returned', { name: item.name }))
+                    setTimeout(() => setItemAddedNotice(null), 4000)
+                  } catch (err) {
+                    if ((err as { status?: number }).status === 409) {
+                      throw new Error(t('inventory.return.notBorrowed'))
+                    }
+                    throw err
+                  } finally {
+                    void refetchInventory()
+                  }
                 }}
               />
-            </section>
+            </div>
+          ) : subView === 'tasks' ? (
+            <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6" data-testid="tasks-page">
+              <PageHeader
+                back={{ label: t('tasks.backToDashboard'), onClick: () => navigateToSubView('overview'), testId: 'tasks-back-to-dashboard-link' }}
+                title={t('tasks.title')}
+                titleTestId="tasks-page-heading"
+                subtitle={currentClub && t('tasks.subtitle', { clubName: currentClub.name })}
+                subtitleTestId="tasks-page-subtitle"
+                actions={
+                  isClubAdmin ? (
+                    <Button data-testid="new-task-btn" onClick={() => setIsCreateTaskOpen(true)}>
+                      <span aria-hidden="true">+</span>
+                      <span>{t('tasks.newTaskButton')}</span>
+                    </Button>
+                  ) : undefined
+                }
+              />
+
+              {taskCreatedNotice && (
+                <Alert tone="success" data-testid="task-created-notice" className="mb-4" role="status">
+                  {taskCreatedNotice}
+                </Alert>
+              )}
+
+              {isCreateTaskOpen && currentClub && (
+                <CreateTaskModal
+                  clubId={currentClub.id}
+                  token={member.token}
+                  members={clubMembers}
+                  onClose={() => setIsCreateTaskOpen(false)}
+                  onCreated={(task) => {
+                    setIsCreateTaskOpen(false)
+                    setTaskCreatedNotice(t('tasks.created', { title: task.title }))
+                    setTimeout(() => setTaskCreatedNotice(null), 4000)
+                    void refetchTasks()
+                  }}
+                />
+              )}
+
+              <KanbanBoard
+                tasks={clubTasks}
+                isLoading={isLoadingTasks}
+                isError={isTasksError}
+                onRetry={() => void refetchTasks()}
+                canManage={isClubAdmin}
+                currentMemberId={member.memberId}
+                members={clubMembers}
+                onAssign={async (taskId, assigneeMemberId) => {
+                  await assignClubTask(currentClub!.id, taskId, assigneeMemberId, member.token)
+                  await refetchTasks()
+                }}
+                onStatusChange={async (taskId, status) => {
+                  await updateClubTaskStatus(currentClub!.id, taskId, status, member.token)
+                  await refetchTasks()
+                }}
+                onOpenTask={setOpenTaskId}
+              />
+            </div>
+          ) : (
+            <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
+              {currentClub && (
+                <Card as="section" className="mb-8 text-aurora-text" aria-label="Club Overview">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <div className="flex items-center space-x-3">
+                        <h1
+                          data-testid="dashboard-club-name"
+                          className="text-2xl font-bold tracking-tight text-aurora-text sm:text-3xl"
+                        >
+                          {currentClub.name}
+                        </h1>
+                        {currentClub.role && (
+                          <Badge data-testid="dashboard-role-badge" tone={currentClub.role === 'Club Admin' ? 'warning' : 'primary'}>
+                            {currentClub.role === 'Club Admin' ? t('dashboard.roleAdmin') : t('dashboard.roleMember')}
+                          </Badge>
+                        )}
+                      </div>
+                      {currentClub.description && (
+                        <p
+                          data-testid="dashboard-club-description"
+                          className="mt-2 max-w-2xl text-sm text-aurora-text-secondary leading-relaxed"
+                        >
+                          {currentClub.description}
+                        </p>
+                      )}
+                    </div>
+
+                  </div>
+
+                  {currentClub.role === 'Club Admin' && currentClub.inviteCode && (
+                    <InviteCodeCard
+                      code={currentClub.inviteCode}
+                      clubName={currentClub.name}
+                      role={currentClub.role}
+                      variant="overview"
+                    />
+                  )}
+                </Card>
+              )}
+
+              {/* Personal widgets (INC-20, INC-21) */}
+              {currentClub && (
+                <section aria-label={t('widgets.title')} className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <MyTasksWidget
+                    tasks={clubTasks}
+                    memberId={member.memberId}
+                    isLoading={isLoadingTasks}
+                    isError={isTasksError}
+                    onRetry={() => void refetchTasks()}
+                    onOpenTask={setOpenTaskId}
+                    onOpenBoard={() => navigateToSubView('tasks')}
+                  />
+                  <NextEventsWidget
+                    events={clubEvents}
+                    isLoading={isLoadingEvents}
+                    isError={isEventsError}
+                    onRetry={() => void refetchEvents()}
+                    onOpenEvent={(event) => {
+                      setCalendarFocusDate(new Date(event.startTimeUtc))
+                      navigateToSubView('calendar')
+                    }}
+                    onOpenCalendar={() => {
+                      setCalendarFocusDate(undefined)
+                      navigateToSubView('calendar')
+                    }}
+                  />
+                </section>
+              )}
+
+            </div>
           )}
-
-          {/* Modules Section */}
-          <section aria-label="Club Modules" className="space-y-4">
-            <div>
-              <h2 className="text-lg font-bold tracking-tight text-aurora-text">
-                {t('dashboard.modules.title')}
-              </h2>
-              <p className="text-xs text-aurora-text-secondary">
-                {t('dashboard.modules.subtitle')}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <ModuleCard
-                accent="primary"
-                icon="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"
-                title={t('dashboard.modules.calendarTitle')}
-                description={t('dashboard.modules.calendarDesc')}
-                action={{
-                  label: t('calendar.openCalendar'),
-                  testId: 'dashboard-calendar-btn',
-                  onClick: () => {
-                    setCalendarFocusDate(undefined)
-                    navigateToSubView('calendar')
-                  },
-                }}
-              />
-              <ModuleCard
-                accent="secondary"
-                icon="M9 4.5v15m6-15v15m-10.5-15h15a2.25 2.25 0 012.25 2.25v10.5a2.25 2.25 0 01-2.25 2.25h-15A2.25 2.25 0 013 17.25V6.75A2.25 2.25 0 015.25 4.5z"
-                title={t('dashboard.modules.tasksTitle')}
-                description={t('dashboard.modules.tasksDesc')}
-                action={{ label: t('tasks.openBoard'), testId: 'dashboard-tasks-btn', onClick: () => navigateToSubView('tasks') }}
-              />
-              <ModuleCard
-                accent="success"
-                icon="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0l-3-3m3 3l3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"
-                title={t('dashboard.modules.logisticsTitle')}
-                description={t('dashboard.modules.logisticsDesc')}
-                action={{ label: t('inventory.open'), testId: 'dashboard-inventory-btn', onClick: () => navigateToSubView('inventory') }}
-              />
-            </div>
-          </section>
         </div>
-      )}
+      </div>
 
       <SiteFooter variant="app" />
 

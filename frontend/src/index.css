@@ -146,3 +146,13 @@ body {
     backdrop-filter: blur(14px) saturate(140%);
   }
 }
+
+/* Sidebar drawer on small screens (INC-63): slides in with transform only. */
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}

@@ -34,7 +34,7 @@ test.describe('INC-64: Clean and consistent top bar', () => {
     // Club and module: "My clubs › Top Bar Club › Task Board"; no "Back to …" buttons in the bar.
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
     await expect(header.getByTestId('header-club-crumb')).toHaveText('Top Bar Club')
-    await page.getByTestId('dashboard-tasks-btn').click()
+    await page.getByTestId('sidebar-nav-tasks').click()
     await expect(header.getByTestId('header-module-crumb')).toHaveText('Task Board')
     await expect(header.getByTestId('header-module-crumb')).toHaveAttribute('aria-current', 'page')
     await expect(header.getByRole('button', { name: /Back to/i })).toHaveCount(0)
@@ -78,7 +78,9 @@ test.describe('INC-64: Clean and consistent top bar', () => {
     await page.fill('#password', password)
     await page.click('button[type="submit"]')
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
-    await page.getByTestId('dashboard-tasks-btn').click()
+    // On a phone the modules are in the drawer (INC-63).
+    await page.getByTestId('sidebar-menu-btn').click()
+    await page.getByTestId('drawer-nav-tasks').click()
 
     const header = page.locator('header').first()
     await expect(header.getByTestId('header-module-crumb')).toBeVisible()

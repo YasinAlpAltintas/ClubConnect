@@ -127,7 +127,7 @@ test.describe('INC-17: Promote Club Member to Club Admin', () => {
     await expect(page.getByTestId('club-dashboard-page')).toBeVisible()
 
     // Navigate to Club Members page
-    await page.getByTestId('dashboard-members-btn').click()
+    await page.getByTestId('sidebar-nav-members').click()
     await expect(page.getByTestId('members-page-heading')).toBeVisible()
 
     // 4. Verify members table renders Bob as Club Member with "Make Admin" button
@@ -169,6 +169,6 @@ test.describe('INC-17: Promote Club Member to Club Admin', () => {
     // 8. Verify promoted member now has Club Admin role, sees the invite code, and can access members
     await expect(page.getByTestId('dashboard-role-badge')).toHaveText(/Club Admin|Clubbeheerder/i)
     await expect(page.getByTestId('dashboard-invite-code-section')).toBeVisible()
-    await expect(page.getByTestId('dashboard-members-btn')).toBeVisible()
+    await expect(page.getByTestId('sidebar-nav-members')).toBeVisible()
   })
 })

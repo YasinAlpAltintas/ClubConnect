@@ -27,7 +27,7 @@ test('event and task detail views say what they are, with the club and their own
   await page.getByTestId(`enter-dashboard-${club.id}`).click()
 
   // Calendar: the event is a filled block in the event colour, with its time; its window says "Event · Kind Club".
-  await page.getByTestId('dashboard-calendar-btn').click()
+  await page.getByTestId('sidebar-nav-calendar').click()
   const block = page.getByTestId(`calendar-event-${event.id}`)
   await expect(block).toHaveAttribute('data-kind', 'event')
   await expect(block).toContainText(/\d{1,2}[:.]\d{2}/)
@@ -46,7 +46,7 @@ test('event and task detail views say what they are, with the club and their own
 
   // Task window: "Task · Kind Club" with a different colour edge.
   await page.getByTestId('calendar-back-to-dashboard-link').click()
-  await page.getByTestId('dashboard-tasks-btn').click()
+  await page.getByTestId('sidebar-nav-tasks').click()
   await page.getByTestId('kanban-task-open').first().click()
   const taskLabel = page.getByTestId('task-details').getByTestId('item-kind-label')
   await expect(taskLabel).toHaveAttribute('data-kind', 'task')

@@ -137,14 +137,10 @@ test.describe('INC-13: Access Club Dashboard from Lobby', () => {
     await expect(inviteSection).toContainText(club1.inviteCode)
     await expect(page.getByTestId('dashboard-copy-invite-code')).toBeVisible()
 
-    // 5. Verify the 3 Module Cards. The calendar, the Kanban board (INC-27) and the inventory (INC-41)
-    //    are all live, so no module shows a Coming Soon badge any more.
-    await expect(page.getByText(/Calendar & Events|Kalender & Evenementen/i)).toBeVisible()
-    await expect(page.getByText(/Kanban Task Board|Kanban-takenbord/i)).toBeVisible()
-    await expect(page.getByText(/Logistics & Inventory|Logistiek & Voorraad/i)).toBeVisible()
-    await expect(page.getByTestId('dashboard-tasks-btn')).toBeVisible()
-    await expect(page.getByTestId('dashboard-calendar-btn')).toBeVisible()
-    await expect(page.getByTestId('dashboard-inventory-btn')).toBeVisible()
+    // 5. The modules are in the sidebar (INC-63); none shows a Coming Soon badge.
+    await expect(page.getByTestId('sidebar-nav-tasks')).toBeVisible()
+    await expect(page.getByTestId('sidebar-nav-calendar')).toBeVisible()
+    await expect(page.getByTestId('sidebar-nav-inventory')).toBeVisible()
     await expect(page.getByText(/Coming Soon|Binnenkort beschikbaar/i)).toHaveCount(0)
 
     // 6. Test "← Back to Lobby" navigation

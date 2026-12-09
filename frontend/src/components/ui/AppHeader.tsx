@@ -18,15 +18,18 @@ export interface AppHeaderProps {
   start?: ReactNode
   /** Right-hand side: the avatar menu on signed-in pages, toggles and links on public pages. */
   end?: ReactNode
+  /** Before the logo, e.g. the menu button that opens the sidebar drawer on small screens (INC-63). */
+  leading?: ReactNode
 }
 
 /** Sticky top bar with a glass surface: logo and location on the left, one menu on the right (INC-64). */
-export default function AppHeader({ location, start, end }: AppHeaderProps) {
+export default function AppHeader({ location, start, end, leading }: AppHeaderProps) {
   const { t } = useTranslation()
 
   return (
     <header className="glass-surface sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-aurora-border px-4 py-3 shadow-aurora-1 sm:px-6">
       <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+        {leading}
         <Logo className="shrink-0" />
         {location && location.length > 0 ? (
           <nav aria-label={t('header.location')} className="min-w-0" data-testid="header-location">
@@ -42,7 +45,7 @@ export default function AppHeader({ location, start, end }: AppHeaderProps) {
                         ›
                       </li>
                     )}
-                    <li className={`${isLast ? 'max-w-[60%] shrink-0' : 'min-w-0'} ${hideOnMobile ? 'hidden sm:block' : ''}`}>
+                    <li className={`${isLast ? 'max-w-[60%] shrink-0 sm:max-w-none' : 'min-w-0'} ${hideOnMobile ? 'hidden sm:block' : ''}`}>
                       {crumb.onClick && !isLast ? (
                         <button
                           type="button"
