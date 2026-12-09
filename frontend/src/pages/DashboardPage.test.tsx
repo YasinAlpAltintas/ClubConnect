@@ -301,8 +301,9 @@ describe('DashboardPage', () => {
     expect(window.location.hash).toBe('#dashboard/club-alpha/members')
 
     // Navigate back to dashboard overview
-    const backBtn = screen.getByTestId('back-to-dashboard-link')
-    await user.click(backBtn)
+    // INC-65: one way back, through the sidebar; no in-page back link.
+    expect(screen.queryByTestId('back-to-dashboard-link')).toBeNull()
+    await user.click(screen.getByTestId('sidebar-nav-overview'))
 
     expect(await screen.findByTestId('dashboard-club-name')).toHaveTextContent('Leuven Robotics Club')
     expect(window.location.hash).toBe('#dashboard/club-alpha')
@@ -357,7 +358,8 @@ describe('DashboardPage', () => {
     expect(window.location.hash).toBe('#dashboard/club-alpha/calendar')
 
     // Navigate back to overview
-    const backBtn = screen.getByTestId('calendar-back-to-dashboard-link')
+    expect(screen.queryByTestId('calendar-back-to-dashboard-link')).toBeNull()
+    const backBtn = screen.getByTestId('sidebar-nav-overview')
     await user.click(backBtn)
 
     expect(await screen.findByTestId('dashboard-club-name')).toHaveTextContent('Leuven Robotics Club')
@@ -394,7 +396,8 @@ describe('DashboardPage', () => {
     expect(api.getClubTasks).toHaveBeenCalledWith('club-alpha', dummyMember.token)
     expect(await screen.findByText('Prepare robot demo')).toBeInTheDocument()
 
-    await user.click(screen.getByTestId('tasks-back-to-dashboard-link'))
+    expect(screen.queryByTestId('tasks-back-to-dashboard-link')).toBeNull()
+    await user.click(screen.getByTestId('sidebar-nav-overview'))
 
     expect(await screen.findByTestId('dashboard-club-name')).toHaveTextContent('Leuven Robotics Club')
     expect(window.location.hash).toBe('#dashboard/club-alpha')

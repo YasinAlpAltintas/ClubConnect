@@ -91,8 +91,6 @@
     "loading": "Loading your clubs…",
     "createNewClub": "Create New Club",
     "joinClub": "Join Club",
-    "activeWorkspaceTitle": "Active Club Workspace",
-    "activeWorkspaceSubtitle": "You are currently working in this club's workspace.",
     "switchToClub": "Switch to workspace",
     "enterDashboard": "Enter Dashboard",
     "currentlyActive": "Active",
@@ -247,7 +245,6 @@
   "calendar": {
     "title": "Club Calendar",
     "subtitle": "Monthly schedule and events for {{clubName}}.",
-    "backToDashboard": "Back to Dashboard",
     "navButton": "Calendar",
     "viewCalendar": "View Calendar",
     "openCalendar": "Open Calendar",
@@ -331,7 +328,6 @@
   "tasks": {
     "title": "Task Board",
     "subtitle": "All work for {{clubName}}, grouped by status.",
-    "backToDashboard": "Back to Dashboard",
     "openBoard": "Open Task Board",
     "boardLabel": "Kanban task board",
     "columns": {
@@ -481,7 +477,6 @@
   "inventory": {
     "title": "Inventory",
     "subtitle": "Equipment of {{clubName}} and whether it is available.",
-    "backToDashboard": "Back to Dashboard",
     "open": "Open inventory",
     "loading": "Loading the inventory…",
     "error": "The inventory could not be loaded.",
