@@ -13,8 +13,7 @@ import {
 import { createClubSchema } from '../schemas/club'
 import { inviteCodeSchema } from '../schemas/invite'
 import ClubSwitcherDropdown from '../components/ClubSwitcherDropdown'
-import ThemeToggle from '../components/ThemeToggle'
-import LanguageToggle from '../components/LanguageToggle'
+import UserMenu from '../components/UserMenu'
 import { AppHeader, Badge, Button, Card, Modal } from '../components/ui'
 import { setStoredToken } from '../lib/jwt'
 import { useActiveClub } from '../lib/useActiveClub'
@@ -291,22 +290,30 @@ export default function LobbyPage({
   return (
     <main className="flex min-h-screen flex-col bg-aurora-bg text-aurora-text">
       <AppHeader
-        start={
-          <ClubSwitcherDropdown
-            clubs={clubs}
-            activeClubId={activeClubId}
-            onSelectClub={setActiveClubId}
-            hideSingleIndicator={true}
-          />
-        }
+        location={[
+          { label: t('header.myClubs'), testId: 'header-lobby-crumb' },
+          ...(clubs.length > 1
+            ? [
+                {
+                  label: (
+                    <ClubSwitcherDropdown
+                      clubs={clubs}
+                      activeClubId={activeClubId}
+                      onSelectClub={setActiveClubId}
+                      hideSingleIndicator={true}
+                    />
+                  ),
+                },
+              ]
+            : []),
+        ]}
         end={
-          <>
-            <ThemeToggle />
-            <LanguageToggle />
-            <Button variant="secondary" size="sm" data-testid="header-logout-btn" onClick={onLogout}>
-              {t('lobby.logout')}
-            </Button>
-          </>
+          <UserMenu
+            displayName={currentMember.displayName}
+            email={currentMember.email}
+            onLogout={onLogout}
+            logoutTestId="header-logout-btn"
+          />
         }
       />
 

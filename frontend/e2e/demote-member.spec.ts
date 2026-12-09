@@ -175,6 +175,7 @@ test.describe('INC-19: Demote Club Admin to Club Member', () => {
     await expect(page.getByTestId(`demote-member-${admin2Id}`)).not.toBeVisible()
 
     // 9. Admin 1 logs out
+    await page.getByTestId('user-menu-btn').click()
     await page.getByTestId('dashboard-logout-btn').click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Create your account|Log in/)
 
