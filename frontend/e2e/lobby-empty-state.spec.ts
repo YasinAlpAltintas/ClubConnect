@@ -150,9 +150,10 @@ test.describe('INC-10: Empty Lobby with Clear Calls-to-Action', () => {
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Club Lobby')
 
-    // Switch to Dutch
-    const toggleBtn = page.getByRole('button', { name: /Nederlands/ })
-    await toggleBtn.click()
+    // Switch to Dutch via the avatar menu (INC-64)
+    await page.getByTestId('user-menu-btn').click()
+    await page.getByTestId('user-menu-language').click()
+    await page.keyboard.press('Escape')
 
     // Verify Dutch translations
     await expect(page.getByRole('heading', { level: 3 })).toHaveText('Je bent nog geen lid van een club')

@@ -17,8 +17,7 @@ import AddInventoryItemModal from '../components/AddInventoryItemModal'
 import BorrowItemModal from '../components/BorrowItemModal'
 import { Alert, AppHeader, Badge, Button, Card, PageHeader, Spinner } from '../components/ui'
 import InviteCodeCard from '../components/InviteCodeCard'
-import ThemeToggle from '../components/ThemeToggle'
-import LanguageToggle from '../components/LanguageToggle'
+import UserMenu from '../components/UserMenu'
 
 type DashboardSubView = 'overview' | 'members' | 'calendar' | 'tasks' | 'inventory'
 
@@ -385,33 +384,19 @@ export default function DashboardPage({
     subView === 'members' && !isLoadingClubs && currentClub && currentClub.role !== 'Club Admin'
   )
 
+  const userMenu = (
+    <UserMenu displayName={member.displayName} email={member.email} onLogout={onLogout} logoutTestId="dashboard-logout-btn" />
+  )
+
   if (isGeneralAccessDenied || isMembersAccessDenied) {
     return (
       <main className="flex min-h-screen flex-col bg-aurora-bg text-aurora-text" data-testid="dashboard-access-denied">
         <AppHeader
-          start={<Badge tone="danger">{t('dashboard.accessDenied')}</Badge>}
-          end={
-            <>
-              <ThemeToggle />
-              {isMembersAccessDenied && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  data-testid="access-denied-dashboard-header-btn"
-                  onClick={() => navigateToSubView('overview')}
-                  className="ring-1 ring-aurora-primary/30"
-                >
-                  {t('members.backToDashboard')}
-                </Button>
-              )}
-              <Button variant="outline" size="sm" data-testid="back-to-lobby-btn" onClick={onNavigateToLobby}>
-                {t('dashboard.backToLobby')}
-              </Button>
-              <Button variant="secondary" size="sm" data-testid="dashboard-logout-btn" onClick={onLogout}>
-                {t('lobby.logout')}
-              </Button>
-            </>
-          }
+          location={[
+            { label: t('header.myClubs'), onClick: onNavigateToLobby, testId: 'back-to-lobby-btn' },
+            { label: <Badge tone="danger">{t('dashboard.accessDenied')}</Badge> },
+          ]}
+          end={userMenu}
         />
 
         <div className="mx-auto flex flex-1 flex-col items-center justify-center px-4 py-16 text-center">
@@ -461,53 +446,25 @@ export default function DashboardPage({
     <main className="flex min-h-screen flex-col bg-aurora-bg text-aurora-text" data-testid="club-dashboard-page">
       {/* Top Navigation Header */}
       <AppHeader
-        start={
-          <>
-            <Button variant="outline" size="sm" data-testid="back-to-lobby-btn" onClick={onNavigateToLobby}>
-              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-              <span>{t('dashboard.backToLobby')}</span>
-            </Button>
-            <ClubSwitcherDropdown
-              clubs={clubs}
-              activeClubId={targetClubId}
-              onSelectClub={handleSelectClub}
-              hideSingleIndicator={true}
-            />
-          </>
-        }
-        end={
-          <>
-            <ThemeToggle />
-            {subView !== 'overview' ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                data-testid={`${subView}-back-to-dashboard-btn`}
-                onClick={() => navigateToSubView('overview')}
-                className="ring-1 ring-aurora-primary/30"
-              >
-                {t(`${subViewTitleKey}.backToDashboard`)}
-              </Button>
-            ) : (
-              isClubAdmin && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  data-testid="dashboard-members-nav-btn"
-                  onClick={() => navigateToSubView('members')}
-                >
-                  {t('members.navButton')}
-                </Button>
-              )
-            )}
-            <LanguageToggle data-testid="dashboard-language-toggle" />
-            <Button variant="secondary" size="sm" data-testid="dashboard-logout-btn" onClick={onLogout}>
-              {t('lobby.logout')}
-            </Button>
-          </>
-        }
+        location={[
+          { label: t('header.myClubs'), onClick: onNavigateToLobby, testId: 'back-to-lobby-btn' },
+          {
+            label:
+              clubs.length > 1 ? (
+                <ClubSwitcherDropdown
+                  clubs={clubs}
+                  activeClubId={targetClubId}
+                  onSelectClub={handleSelectClub}
+                  hideSingleIndicator={true}
+                />
+              ) : (
+                currentClub?.name
+              ),
+            testId: 'header-club-crumb',
+          },
+          ...(subView !== 'overview' ? [{ label: t(`${subViewTitleKey}.title`), testId: 'header-module-crumb' }] : []),
+        ]}
+        end={userMenu}
       />
 
       {/* Main Dashboard Body */}

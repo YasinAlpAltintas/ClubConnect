@@ -1,0 +1,68 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import UserMenu, { initialsOf } from './UserMenu'
+
+describe('UserMenu (INC-64)', () => {
+  it('builds initials from the name, or the email when there is no name', () => {
+    expect(initialsOf('Alex Janssens', 'a@x.be')).toBe('AJ')
+    expect(initialsOf('Sara', 's@x.be')).toBe('SA')
+    expect(initialsOf('  ', 'tom@x.be')).toBe('T')
+    expect(initialsOf(null, 'lena@x.be')).toBe('L')
+  })
+
+  it('opens with the name, email, theme, language and log out, and closes with Escape', async () => {
+    const user = userEvent.setup()
+    render(<UserMenu displayName="Alex Janssens" email="alex@example.com" onLogout={vi.fn()} />)
+
+    const button = screen.getByTestId('user-menu-btn')
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(button).toHaveTextContent('AJ')
+    expect(screen.queryByRole('menu')).toBeNull()
+
+    await user.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('menu')).toBeInTheDocument()
+    expect(screen.getByTestId('user-menu-name')).toHaveTextContent('Alex Janssens')
+    expect(screen.getByText('alex@example.com')).toBeInTheDocument()
+    expect(screen.getAllByRole('menuitem').map((m) => m.textContent)).toEqual([
+      expect.stringContaining('Theme'),
+      expect.stringContaining('Language'),
+      'Log out',
+    ])
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(button).toHaveFocus()
+  })
+
+  it('toggles the theme and logs out', async () => {
+    const user = userEvent.setup()
+    const onLogout = vi.fn()
+    render(<UserMenu email="tom@example.com" onLogout={onLogout} logoutTestId="dashboard-logout-btn" />)
+
+    await user.click(screen.getByTestId('user-menu-btn'))
+    const theme = screen.getByTestId('user-menu-theme')
+    const before = theme.textContent
+    await user.click(theme)
+    expect(screen.getByTestId('user-menu-theme').textContent).not.toBe(before)
+    await user.click(screen.getByTestId('user-menu-theme'))
+
+    await user.click(screen.getByTestId('dashboard-logout-btn'))
+    expect(onLogout).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+
+  it('closes when clicking outside', async () => {
+    const user = userEvent.setup()
+    render(
+      <div>
+        <p>outside</p>
+        <UserMenu email="tom@example.com" onLogout={vi.fn()} />
+      </div>,
+    )
+    await user.click(screen.getByTestId('user-menu-btn'))
+    await user.click(screen.getByText('outside'))
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+})

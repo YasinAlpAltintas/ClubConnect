@@ -65,7 +65,8 @@ test.describe('Member Login Flow', () => {
     await expect(page.locator('main')).toContainText(uniqueEmail)
 
     // 5. Log out back to login screen
-    await page.getByRole('button', { name: /Log out|Uitloggen/ }).first().click()
+    await page.getByTestId('user-menu-btn').click()
+    await page.getByRole('menuitem', { name: /Log out|Uitloggen/ }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Log in to your account|Inloggen op je account/)
   })
 

@@ -144,8 +144,8 @@ test.describe('INC-23: View Monthly Calendar Grid', () => {
     await page.getByTestId('dashboard-calendar-btn').click()
     await expect(page.getByTestId('calendar-page-heading')).toBeVisible()
 
-    // 12. Return to Dashboard Overview via header button
-    await page.getByTestId('calendar-back-to-dashboard-btn').click()
+    // 12. Return to Dashboard Overview via the back link above the calendar
+    await page.getByTestId('calendar-back-to-dashboard-link').click()
     await expect(page.getByTestId('dashboard-club-name')).toBeVisible()
   })
 })

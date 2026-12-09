@@ -12,7 +12,11 @@
     "language": "Language",
     "languageToggle": "Nederlands",
     "themeLight": "Light",
-    "themeDark": "Dark"
+    "themeDark": "Dark",
+    "accountMenu": "Account menu of {{name}}",
+    "theme": "Theme",
+    "location": "You are here",
+    "myClubs": "My clubs"
   },
   "clubSwitcher": {
     "label": "Switch club",

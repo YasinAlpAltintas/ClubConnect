@@ -44,6 +44,7 @@ test.describe('INC-40: Add a comment to a task', () => {
 
     // The admin sees it and replies.
     await page.getByTestId('task-details-close').click()
+    await page.getByTestId('user-menu-btn').click()
     await page.getByTestId('dashboard-logout-btn').click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Log in to your account|Inloggen op je account/)
     await openTask(page, admin.email, club.id)

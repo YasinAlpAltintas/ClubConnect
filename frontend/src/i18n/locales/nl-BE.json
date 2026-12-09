@@ -12,7 +12,11 @@
     "language": "Taal",
     "languageToggle": "English",
     "themeLight": "Licht",
-    "themeDark": "Donker"
+    "themeDark": "Donker",
+    "accountMenu": "Accountmenu van {{name}}",
+    "theme": "Thema",
+    "location": "Je bent hier",
+    "myClubs": "Mijn clubs"
   },
   "clubSwitcher": {
     "label": "Wissel van club",
