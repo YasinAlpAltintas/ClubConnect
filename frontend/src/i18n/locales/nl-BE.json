@@ -459,9 +459,6 @@
     "cta": {
       "title": "Start de werkplek van je club",
       "text": "Maak een gratis account aan en zet je club in een paar minuten op."
-    },
-    "footer": {
-      "rights": "© {{year}} ClubConnect"
     }
   },
   "widgets": {
@@ -584,5 +581,17 @@
     "upTo": "tot {{length}}",
     "staysAtClub": "Blijft in de club",
     "membersHint": "Clubbeheerders voegen items toe aan de inventaris."
+  },
+  "footer": {
+    "rights": "© {{year}} ClubConnect",
+    "version": "Versie {{version}}",
+    "linksLabel": "Over ClubConnect",
+    "links": {
+      "privacy": "Privacy",
+      "terms": "Voorwaarden",
+      "contact": "Contact"
+    },
+    "back": "Terug",
+    "comingSoon": "Deze pagina wordt nog geschreven en is binnenkort beschikbaar."
   }
 }

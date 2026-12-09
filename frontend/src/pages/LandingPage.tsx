@@ -5,7 +5,8 @@ import ClubCalendarGrid from '../components/ClubCalendarGrid'
 import ClubMembersTable from '../components/ClubMembersTable'
 import ThemeToggle from '../components/ThemeToggle'
 import LanguageToggle from '../components/LanguageToggle'
-import { AppHeader, Button, Card, Logo } from '../components/ui'
+import SiteFooter from '../components/SiteFooter'
+import { AppHeader, Button, Card } from '../components/ui'
 import { type ClubEventDto, type ClubMemberDto, type ClubTaskDto } from '../lib/api'
 
 export interface LandingPageProps {
@@ -204,12 +205,9 @@ export default function LandingPage({ onGetStarted, onLogin }: LandingPageProps)
         </section>
       </main>
 
-      <footer data-testid="landing-footer" className="border-t border-aurora-border">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-aurora-text-muted sm:px-6">
-          <Logo size="sm" data-testid="footer-logo" />
-          <span>{t('landing.footer.rights', { year: new Date().getFullYear() })}</span>
-        </div>
-      </footer>
+      <div data-testid="landing-footer">
+        <SiteFooter />
+      </div>
     </div>
   )
 }

@@ -8,6 +8,7 @@ import { registerSchema, type RegisterInput } from '../schemas/register'
 import { registerMember, checkEmailExists, type RegisterSuccessResponse } from '../lib/api'
 import { apiErrorToKey } from '../lib/mapApiError'
 import ThemeToggle from '../components/ThemeToggle'
+import SiteFooter from '../components/SiteFooter'
 import LanguageToggle from '../components/LanguageToggle'
 
 type FieldError = 'email' | 'password' | null
@@ -250,6 +251,7 @@ export default function RegisterPage({ onNavigateToLogin }: RegisterPageProps = 
           )}
         </section>
       </div>
+      <SiteFooter />
     </main>
   )
 }

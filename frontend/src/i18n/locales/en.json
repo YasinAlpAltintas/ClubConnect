@@ -459,9 +459,6 @@
     "cta": {
       "title": "Start your club's workspace",
       "text": "Create a free account and set up your club in a few minutes."
-    },
-    "footer": {
-      "rights": "© {{year}} ClubConnect"
     }
   },
   "widgets": {
@@ -584,5 +581,17 @@
     "upTo": "up to {{length}}",
     "staysAtClub": "Stays at the club",
     "membersHint": "Club Admins add items to the inventory."
+  },
+  "footer": {
+    "rights": "© {{year}} ClubConnect",
+    "version": "Version {{version}}",
+    "linksLabel": "About ClubConnect",
+    "links": {
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "contact": "Contact"
+    },
+    "back": "Back",
+    "comingSoon": "This page is being written and will be available soon."
   }
 }

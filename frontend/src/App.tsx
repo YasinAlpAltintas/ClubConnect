@@ -4,6 +4,8 @@ import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import LobbyPage, { type AuthenticatedMember } from './pages/LobbyPage'
 import DashboardPage from './pages/DashboardPage'
+import InfoPage from './pages/InfoPage'
+import { INFO_PAGES, type InfoPageKind } from './components/SiteFooter'
 import {
   getTokenRemainingTimeMs,
   getStoredToken,
@@ -14,7 +16,17 @@ import {
 } from './lib/jwt'
 import { logoutMember } from './lib/api'
 
-export type AppView = 'landing' | 'register' | 'login' | 'lobby' | 'dashboard'
+export type AppView = 'landing' | 'register' | 'login' | 'lobby' | 'dashboard' | InfoPageKind
+
+/** The footer pages (INC-67) are public: anyone can open #privacy, #terms or #contact. */
+function infoPageFromHash(hash: string): InfoPageKind | null {
+  const page = hash.replace(/^#/, '')
+  return (INFO_PAGES as readonly string[]).includes(page) ? (page as InfoPageKind) : null
+}
+
+function isInfoPage(view: AppView): view is InfoPageKind {
+  return (INFO_PAGES as readonly string[]).includes(view)
+}
 
 export interface AppProps {
   initialView?: AppView
@@ -47,6 +59,8 @@ function resolveInitialState(
         resolvedView = initialMember ? 'lobby' : 'login'
       } else if (window.location.hash === '#register') {
         resolvedView = 'register'
+      } else if (infoPageFromHash(window.location.hash)) {
+        resolvedView = infoPageFromHash(window.location.hash)!
       }
     }
     return {
@@ -94,6 +108,8 @@ function resolveInitialState(
       view = member ? 'lobby' : 'login'
     } else if (typeof window !== 'undefined' && window.location.hash === '#register') {
       view = 'register'
+    } else if (typeof window !== 'undefined' && infoPageFromHash(window.location.hash)) {
+      view = infoPageFromHash(window.location.hash)!
     } else if (member) {
       view = 'lobby'
     } else {
@@ -145,6 +161,8 @@ export default function App({
         setView(isAuth ? "dashboard" : "login")
       } else if (hash === "#lobby") {
         setView(isAuth ? "lobby" : "login")
+      } else if (infoPageFromHash(hash)) {
+        setView(infoPageFromHash(hash)!)
       } else if (hash === "" || hash === "#") {
         setView(isAuth ? "lobby" : "landing")
       }
@@ -183,6 +201,22 @@ export default function App({
 
     return () => clearTimeout(timer)
   }, [member, view])
+
+  if (isInfoPage(view)) {
+    return (
+      <InfoPage
+        kind={view}
+        onBack={() => {
+          // Back to the page the footer link was clicked on; a direct visit goes to the start page.
+          if (window.history.length > 1) {
+            window.history.back()
+          } else {
+            navigateTo(member ? 'lobby' : 'landing')
+          }
+        }}
+      />
+    )
+  }
 
   if (view === 'landing' && !member) {
     return (

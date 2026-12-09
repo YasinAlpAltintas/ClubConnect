@@ -17,6 +17,7 @@ import AddInventoryItemModal from '../components/AddInventoryItemModal'
 import BorrowItemModal from '../components/BorrowItemModal'
 import { Alert, AppHeader, Badge, Button, Card, PageHeader, Spinner } from '../components/ui'
 import InviteCodeCard from '../components/InviteCodeCard'
+import SiteFooter from '../components/SiteFooter'
 import UserMenu from '../components/UserMenu'
 
 type DashboardSubView = 'overview' | 'members' | 'calendar' | 'tasks' | 'inventory'
@@ -826,6 +827,8 @@ export default function DashboardPage({
           </section>
         </div>
       )}
+
+      <SiteFooter variant="app" />
 
       {/* Task window with its discussion (INC-39), opened from the board or from My tasks (INC-20). */}
       {currentClub && openTask && (subView === 'tasks' || subView === 'overview') && (
