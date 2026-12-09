@@ -180,7 +180,7 @@ export default function LandingPage({ onGetStarted, onLogin }: LandingPageProps)
             {([1, 2, 3] as const).map((step) => (
               <li key={step}>
                 <Card padding="md" className="h-full">
-                  <span className="text-sm font-bold text-aurora-primary" aria-hidden="true">
+                  <span className="text-sm font-bold text-aurora-link" aria-hidden="true">
                     {step}
                   </span>
                   <h3 className="mt-2 font-semibold text-aurora-text">{t(`landing.how.step${step}.title`)}</h3>

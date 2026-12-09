@@ -6,10 +6,9 @@ export interface ThemeToggleProps {
 }
 
 export default function ThemeToggle({ className = '' }: ThemeToggleProps) {
-  const { theme, toggleTheme } = useTheme()
+  const { isDark, toggleTheme } = useTheme()
   const { t } = useTranslation()
 
-  const isDark = theme === 'dark'
   const label = isDark ? t('header.themeLight', 'Light mode') : t('header.themeDark', 'Dark mode')
 
   return (
@@ -31,7 +30,7 @@ export default function ThemeToggle({ className = '' }: ThemeToggleProps) {
           />
         </svg>
       ) : (
-        <svg className="h-4 w-4 text-aurora-primary shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg className="h-4 w-4 text-aurora-link shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path
             strokeLinecap="round"
             strokeLinejoin="round"

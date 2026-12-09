@@ -321,7 +321,7 @@ export default function LobbyPage({
 
             {currentMember.displayName && (
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-aurora-primary/10 text-aurora-primary font-bold text-sm ring-1 ring-aurora-primary/20">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-aurora-primary/10 text-aurora-link font-bold text-sm ring-1 ring-aurora-primary/20">
                   {currentMember.displayName
                     .split(' ')
                     .filter(Boolean)
@@ -439,7 +439,7 @@ export default function LobbyPage({
             <Card data-testid="lobby-empty-state" padding="none" className="p-8 sm:p-12">
               <div className="mx-auto max-w-2xl text-center">
                 {/* Visual Badge / Icon */}
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-aurora-primary/10 text-aurora-primary ring-1 ring-aurora-primary/20">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-aurora-primary/10 text-aurora-link ring-1 ring-aurora-primary/20">
                   <svg
                     className="h-8 w-8"
                     fill="none"
@@ -539,7 +539,7 @@ export default function LobbyPage({
                 <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-3">
                   {([1, 2, 3] as const).map((step) => (
                     <div key={step} className="rounded-xl bg-aurora-elevated/40 p-4 ring-1 ring-aurora-border/60">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-aurora-primary/10 text-xs font-bold text-aurora-primary ring-1 ring-aurora-primary/20">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-aurora-primary/10 text-xs font-bold text-aurora-link ring-1 ring-aurora-primary/20">
                         {step}
                       </span>
                       <h5 className="mt-3 text-sm font-semibold text-aurora-text">{t(`lobby.empty.step${step}Title`)}</h5>
@@ -607,7 +607,7 @@ export default function LobbyPage({
                             type="button"
                             data-testid={`switch-club-${club.id}`}
                             onClick={() => setActiveClubId(club.id)}
-                            className="inline-flex cursor-pointer items-center rounded text-xs font-medium text-aurora-text-secondary transition-colors hover:text-aurora-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
+                            className="inline-flex cursor-pointer items-center rounded text-xs font-medium text-aurora-text-secondary transition-colors hover:text-aurora-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
                           >
                             {t('lobby.switchToClub')} →
                           </button>

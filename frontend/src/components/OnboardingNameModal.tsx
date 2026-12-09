@@ -66,7 +66,7 @@ export default function OnboardingNameModal({
     // No onClose: entering a name is required before continuing.
     <Modal labelledBy="onboarding-modal-title" data-testid="onboarding-name-modal" panelClassName="sm:p-8">
         {/* Header Icon & Title */}
-        <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-aurora-primary/10 text-aurora-primary ring-1 ring-aurora-primary/20">
+        <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-aurora-primary/10 text-aurora-link ring-1 ring-aurora-primary/20">
           <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path
               strokeLinecap="round"

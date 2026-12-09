@@ -32,7 +32,7 @@ export default function InfoPage({ kind, onBack }: InfoPageProps) {
           type="button"
           data-testid="info-page-back"
           onClick={onBack}
-          className="cursor-pointer rounded text-xs font-medium text-aurora-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
+          className="cursor-pointer rounded text-xs font-medium text-aurora-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
         >
           ← {t('footer.back')}
         </button>

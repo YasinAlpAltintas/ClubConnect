@@ -36,17 +36,28 @@ describe('UserMenu (INC-64)', () => {
     expect(button).toHaveFocus()
   })
 
-  it('toggles the theme and logs out', async () => {
+  it('picks one of the themes from the menu, then logs out (INC-51)', async () => {
     const user = userEvent.setup()
     const onLogout = vi.fn()
     render(<UserMenu email="tom@example.com" onLogout={onLogout} logoutTestId="dashboard-logout-btn" />)
 
     await user.click(screen.getByTestId('user-menu-btn'))
-    const theme = screen.getByTestId('user-menu-theme')
-    const before = theme.textContent
-    await user.click(theme)
-    expect(screen.getByTestId('user-menu-theme').textContent).not.toBe(before)
+    expect(screen.queryByTestId('theme-options')).toBeNull()
     await user.click(screen.getByTestId('user-menu-theme'))
+    const options = screen.getAllByRole('menuitemradio')
+    expect(options.map((o) => o.textContent)).toEqual([
+      'System',
+      'Aurora Dark',
+      'Aurora Light',
+      'Midnight',
+      'Sunset',
+      'Forest',
+    ])
+
+    await user.click(screen.getByTestId('theme-option-sunset'))
+    expect(document.documentElement).toHaveAttribute('data-theme', 'sunset')
+    expect(screen.getByTestId('theme-option-sunset')).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByTestId('user-menu-theme')).toHaveTextContent('Sunset')
 
     await user.click(screen.getByTestId('dashboard-logout-btn'))
     expect(onLogout).toHaveBeenCalledTimes(1)

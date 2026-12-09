@@ -120,7 +120,7 @@ export default function ClubSidebar({
                   'flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary',
                   compact && 'justify-center px-0',
                   isCurrent
-                    ? 'bg-aurora-primary/12 text-aurora-primary'
+                    ? 'bg-aurora-primary/12 text-aurora-link'
                     : 'text-aurora-text-secondary hover:bg-aurora-elevated hover:text-aurora-text',
                 )}
               >

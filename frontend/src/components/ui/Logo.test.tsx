@@ -20,7 +20,7 @@ describe('Logo (INC-66)', () => {
   it('colours the mark with theme tokens, so it works in every theme', () => {
     const { container } = render(<LogoMark />)
 
-    expect(container.querySelector('rect')).toHaveClass('fill-aurora-primary')
+    expect(container.querySelector('rect')).toHaveClass('fill-aurora-link')
     expect(container.querySelector('path')).toHaveClass('stroke-aurora-on-accent')
   })
 })

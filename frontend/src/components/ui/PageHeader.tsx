@@ -31,7 +31,7 @@ export default function PageHeader({
             type="button"
             data-testid={back.testId}
             onClick={back.onClick}
-            className="inline-flex cursor-pointer items-center text-xs font-semibold text-aurora-primary transition-colors hover:text-aurora-muted"
+            className="inline-flex cursor-pointer items-center text-xs font-semibold text-aurora-link transition-colors hover:text-aurora-muted"
           >
             ← {back.label}
           </button>

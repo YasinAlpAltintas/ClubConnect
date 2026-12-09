@@ -12,7 +12,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 const TONES: Record<BadgeTone, string> = {
   neutral: 'bg-aurora-elevated text-aurora-text-secondary ring-aurora-border',
   muted: 'bg-aurora-elevated text-aurora-text-muted ring-aurora-border',
-  primary: 'bg-aurora-primary/10 text-aurora-primary ring-aurora-primary/20',
+  primary: 'bg-aurora-primary/10 text-aurora-link ring-aurora-primary/20',
   success: 'bg-aurora-success/10 text-aurora-success-bright ring-aurora-success/20',
   warning: 'bg-aurora-warning/10 text-aurora-warning-soft ring-aurora-warning/20',
   danger: 'bg-aurora-danger/10 text-aurora-danger-bright ring-aurora-danger/20',

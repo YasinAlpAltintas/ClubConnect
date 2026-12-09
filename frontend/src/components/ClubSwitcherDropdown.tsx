@@ -198,7 +198,7 @@ export default function ClubSwitcherDropdown({
                   </div>
                   {isSelected && (
                     <svg
-                      className="h-4 w-4 shrink-0 text-aurora-primary"
+                      className="h-4 w-4 shrink-0 text-aurora-link"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
