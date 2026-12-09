@@ -21,10 +21,21 @@ test('club cards: two per row, full name, whole card opens the club, keyboard wo
   await page.click('button[type="submit"]')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
 
-  // At most two per row on desktop.
-  const boxes = await Promise.all([a, b, c].map((club) => page.getByTestId(`club-card-${club.id}`).boundingBox()))
-  const rows = new Set(boxes.map((box) => Math.round(box!.y)))
-  expect(rows.size).toBe(2)
+  // At most two per row on desktop. The lobby can still shift (e.g. the name prompt appears after /me),
+  // so read all three card tops in one go and retry until the layout has settled.
+  const ids = [a, b, c].map((club) => `club-card-${club.id}`)
+  await expect(page.getByTestId(ids[2])).toBeVisible()
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (testIds) =>
+          new Set(
+            testIds.map((id) => Math.round(document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect().top)),
+          ).size,
+        ids,
+      ),
+    )
+    .toBe(2)
 
   // Avatar, the full name (not cut off), role, description; no Enter Dashboard button.
   const cardA = page.getByTestId(`club-card-${a.id}`)
