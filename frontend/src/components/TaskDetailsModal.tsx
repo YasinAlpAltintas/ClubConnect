@@ -2,7 +2,7 @@ import { type FormEvent, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { type ClubTaskDto, type TaskCommentDto, addTaskComment, getTaskComments } from '../lib/api'
-import { Alert, Badge, Button, Modal, Spinner } from './ui'
+import { Alert, Badge, Button, ItemKindLabel, Modal, Spinner, itemKindEdge } from './ui'
 
 /** Same limit as the server (INC-40). */
 export const MAX_COMMENT_LENGTH = 1000
@@ -10,6 +10,8 @@ export const MAX_COMMENT_LENGTH = 1000
 export interface TaskDetailsModalProps {
   clubId: string
   task: ClubTaskDto
+  /** Shown in the label at the top (INC-88). */
+  clubName?: string
   token?: string
   onClose: () => void
   getCommentsFn?: typeof getTaskComments
@@ -23,6 +25,7 @@ export interface TaskDetailsModalProps {
 export default function TaskDetailsModal({
   clubId,
   task,
+  clubName,
   token,
   onClose,
   getCommentsFn = getTaskComments,
@@ -76,10 +79,11 @@ export default function TaskDetailsModal({
     new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
 
   return (
-    <Modal onClose={onClose} labelledBy="task-details-title" size="lg" closeOnBackdropClick data-testid="task-details">
+    <Modal onClose={onClose} labelledBy="task-details-title" size="lg" closeOnBackdropClick data-testid="task-details" panelClassName={itemKindEdge('task')}>
       <div className="flex max-h-[80vh] flex-col">
         <header className="flex items-start justify-between gap-4">
           <div className="min-w-0">
+            <ItemKindLabel kind="task" club={clubName} className="mb-2" />
             <h2 id="task-details-title" data-testid="task-details-title" className="text-lg font-bold break-words text-aurora-text">
               {task.title}
             </h2>

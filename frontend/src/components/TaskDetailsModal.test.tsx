@@ -34,6 +34,7 @@ function renderModal(getCommentsFn: GetComments, onClose = vi.fn(), addCommentFn
       <TaskDetailsModal
         clubId="c-1"
         task={task}
+        clubName="Robotics Club"
         token="tok"
         onClose={onClose}
         getCommentsFn={getCommentsFn}
@@ -45,6 +46,15 @@ function renderModal(getCommentsFn: GetComments, onClose = vi.fn(), addCommentFn
 }
 
 describe('TaskDetailsModal (INC-39)', () => {
+  it('says at the top that it is a task of the club, with the task colour edge (INC-88)', () => {
+    renderModal(vi.fn<GetComments>().mockResolvedValue([]))
+    const label = screen.getByTestId('item-kind-label')
+    expect(label).toHaveAttribute('data-kind', 'task')
+    expect(label).toHaveTextContent('Task')
+    expect(label).toHaveTextContent('Robotics Club')
+    expect(screen.getByTestId('task-details').firstElementChild).toHaveClass('border-t-aurora-task')
+  })
+
   it('shows the task and its comments with author and content, in the order the API returns them (TC-39-01)', async () => {
     const getCommentsFn = vi.fn<GetComments>().mockResolvedValue([
       comment('1', 'Alex Janssens', 'Who can call the hall?', '2026-12-01T09:00:00Z'),

@@ -835,6 +835,7 @@ export default function DashboardPage({
         <TaskDetailsModal
           clubId={currentClub.id}
           task={openTask}
+          clubName={currentClub.name}
           token={member.token}
           onClose={() => setOpenTaskId(null)}
         />

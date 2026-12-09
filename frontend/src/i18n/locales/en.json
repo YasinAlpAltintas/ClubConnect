@@ -593,5 +593,11 @@
     },
     "back": "Back",
     "comingSoon": "This page is being written and will be available soon."
+  },
+  "itemKind": {
+    "event": "Event",
+    "task": "Task",
+    "request": "Request",
+    "repeats": "Repeats {{rule}}"
   }
 }

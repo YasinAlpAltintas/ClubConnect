@@ -139,7 +139,16 @@ describe('ClubCalendarGrid', () => {
     )
 
     const eventPill = screen.getByTestId('calendar-event-evt-1')
+    // INC-88: events are filled blocks in the event colour, with their time.
+    expect(eventPill).toHaveAttribute('data-kind', 'event')
+    expect(eventPill).toHaveClass('bg-aurora-event')
     await user.click(eventPill)
+
+    const kindLabel = screen.getByTestId('item-kind-label')
+    expect(kindLabel).toHaveAttribute('data-kind', 'event')
+    expect(kindLabel).toHaveTextContent('Event')
+    expect(kindLabel).toHaveTextContent('Robotics Club')
+    expect(screen.getByTestId('calendar-event-modal').firstElementChild).toHaveClass('border-t-aurora-event')
 
     expect(onSelectEvent).toHaveBeenCalledWith(sampleEvents[0])
     expect(screen.getByTestId('calendar-event-modal')).toBeInTheDocument()
