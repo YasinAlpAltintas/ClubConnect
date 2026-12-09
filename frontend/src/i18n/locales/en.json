@@ -653,5 +653,35 @@
       "sunset": "Sunset",
       "forest": "Forest"
     }
+  },
+  "settings": {
+    "title": "Settings",
+    "documentTitle": "Settings – ClubConnect",
+    "subtitle": "Your preferences and account, in one place.",
+    "back": "Back",
+    "sectionsLabel": "Settings sections",
+    "comingSoon": "More options for this section are coming soon.",
+    "sections": {
+      "appearance": {
+        "title": "Appearance",
+        "description": "Choose how ClubConnect looks."
+      },
+      "motion": {
+        "title": "Motion & accessibility",
+        "description": "Animations, text size and contrast."
+      },
+      "language": {
+        "title": "Language",
+        "description": "The language of ClubConnect."
+      },
+      "account": {
+        "title": "Profile & account",
+        "description": "Your name and e-mail address."
+      }
+    },
+    "account": {
+      "name": "Name",
+      "email": "E-mail address"
+    }
   }
 }

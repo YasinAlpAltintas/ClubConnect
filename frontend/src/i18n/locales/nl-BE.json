@@ -653,5 +653,35 @@
       "sunset": "Zonsondergang",
       "forest": "Bos"
     }
+  },
+  "settings": {
+    "title": "Instellingen",
+    "documentTitle": "Instellingen – ClubConnect",
+    "subtitle": "Je voorkeuren en account, op één plek.",
+    "back": "Terug",
+    "sectionsLabel": "Onderdelen van de instellingen",
+    "comingSoon": "Meer opties voor dit onderdeel volgen binnenkort.",
+    "sections": {
+      "appearance": {
+        "title": "Weergave",
+        "description": "Kies hoe ClubConnect eruitziet."
+      },
+      "motion": {
+        "title": "Beweging & toegankelijkheid",
+        "description": "Animaties, tekstgrootte en contrast."
+      },
+      "language": {
+        "title": "Taal",
+        "description": "De taal van ClubConnect."
+      },
+      "account": {
+        "title": "Profiel & account",
+        "description": "Je naam en e-mailadres."
+      }
+    },
+    "account": {
+      "name": "Naam",
+      "email": "E-mailadres"
+    }
   }
 }

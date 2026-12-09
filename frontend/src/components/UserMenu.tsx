@@ -24,7 +24,7 @@ const itemClass =
 
 /**
  * Avatar menu at the right of the top bar (INC-64): theme, language and log out in one place.
- * Profile and Settings join it once the Settings page exists (INC-54).
+ * Settings links to the Settings page (INC-54).
  */
 export default function UserMenu({ displayName, email, onLogout, logoutTestId = 'user-menu-logout' }: UserMenuProps) {
   const { t, i18n } = useTranslation()
@@ -150,6 +150,16 @@ export default function UserMenu({ displayName, email, onLogout, logoutTestId = 
                 ))}
               </div>
             )}
+            {/* INC-54: the Settings page holds every preference and the account details. */}
+            <a
+              href="#settings"
+              role="menuitem"
+              data-testid="user-menu-settings"
+              className={itemClass}
+              onClick={() => setOpen(false)}
+            >
+              {t('settings.title')}
+            </a>
             <button type="button" role="menuitem" data-testid="user-menu-language" className={itemClass} onClick={toggleLanguage}>
               <span>{t('header.language')}</span>
               <span className="text-xs text-aurora-text-secondary">{i18n.language === 'nl-BE' ? 'Nederlands' : 'English'}</span>
