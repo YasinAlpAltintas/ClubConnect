@@ -19,4 +19,10 @@ public interface IMemberRepository
 
     /// <summary>Updates the display name of the member with the given <paramref name="id"/>.</summary>
     Task<Member?> UpdateDisplayNameAsync(Guid id, string displayName, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Applies <paramref name="update"/> to the preferences of the member with the given <paramref name="id"/>
+    /// and saves them. Returns the saved preferences, or null when the member does not exist.
+    /// </summary>
+    Task<MemberPreferences?> UpdatePreferencesAsync(Guid id, Action<MemberPreferences> update, CancellationToken cancellationToken = default);
 }

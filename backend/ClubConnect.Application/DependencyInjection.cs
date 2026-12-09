@@ -15,6 +15,8 @@ public static class DependencyInjection
     {
         services.AddScoped<RegisterMemberUseCase>();
         services.AddScoped<LoginMemberUseCase>();
+        services.AddScoped<GetMemberPreferencesUseCase>();
+        services.AddScoped<UpdateMemberPreferencesUseCase>();
         services.AddScoped<CreateClubUseCase>();
         services.AddScoped<JoinClubUseCase>();
         services.AddScoped<GetClubMembersUseCase>();

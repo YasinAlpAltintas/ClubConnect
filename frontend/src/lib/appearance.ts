@@ -88,6 +88,10 @@ function subscribe(listener: () => void) {
 
 const getSnapshot = () => state
 
+/** The current accent and density and a way to listen for changes, for the account sync (INC-58). */
+export const getAppearance = getSnapshot
+export { subscribe as subscribeAppearance }
+
 export function useAppearance() {
   const current = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
   return { ...current, setAccent, setDensity }

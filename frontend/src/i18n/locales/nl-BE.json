@@ -687,7 +687,6 @@
       "accent": "Accentkleur",
       "accentHint": "Voor knoppen, links en focusranden.",
       "density": "Dichtheid",
-      "savedOnDevice": "Wijzigingen gelden meteen en worden op dit apparaat bewaard.",
       "accents": {
         "default": "Standaard van het thema",
         "indigo": "Indigo",
@@ -706,7 +705,11 @@
           "title": "Compact",
           "hint": "Meer tegelijk op het scherm."
         }
-      }
+      },
+      "savedToAccount": "Wijzigingen gelden meteen en worden in je account bewaard."
     }
+  },
+  "preferences": {
+    "saveFailed": "Je voorkeur kon niet in je account worden bewaard en is teruggezet. Probeer het opnieuw."
   }
 }

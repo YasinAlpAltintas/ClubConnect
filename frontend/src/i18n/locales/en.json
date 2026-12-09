@@ -687,7 +687,6 @@
       "accent": "Accent colour",
       "accentHint": "Used for buttons, links and focus rings.",
       "density": "Density",
-      "savedOnDevice": "Changes apply right away and are saved on this device.",
       "accents": {
         "default": "Theme default",
         "indigo": "Indigo",
@@ -706,7 +705,11 @@
           "title": "Compact",
           "hint": "More on screen at once."
         }
-      }
+      },
+      "savedToAccount": "Changes apply right away and are saved to your account."
     }
+  },
+  "preferences": {
+    "saveFailed": "Your preference could not be saved to your account, so it was changed back. Please try again."
   }
 }

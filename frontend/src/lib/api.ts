@@ -1176,3 +1176,44 @@ export async function setEventRsvp(
 
   return (await res.json()) as ClubEventDto
 }
+
+/** Preferences stored with the member's account (INC-58). */
+export interface MemberPreferencesDto {
+  theme: string
+  accent: string
+  density: string
+  reduceMotion: string
+  textSize: string
+  highContrast: boolean
+  /** Null when the member never chose a language. */
+  language: string | null
+  /** Null when the member never saved preferences (the account still has the defaults). */
+  updatedAtUtc: string | null
+}
+
+export type MemberPreferencesUpdate = Partial<Omit<MemberPreferencesDto, 'updatedAtUtc' | 'language'>> & {
+  language?: string
+}
+
+export async function getMemberPreferences(token: string, fetchFn: typeof fetch = fetch): Promise<MemberPreferencesDto> {
+  const res = await fetchFn('/api/auth/me/preferences', {
+    method: 'GET',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) throw new Error(`Failed to load preferences (${res.status})`)
+  return (await res.json()) as MemberPreferencesDto
+}
+
+export async function updateMemberPreferences(
+  token: string,
+  update: MemberPreferencesUpdate,
+  fetchFn: typeof fetch = fetch,
+): Promise<MemberPreferencesDto> {
+  const res = await fetchFn('/api/auth/me/preferences', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(update),
+  })
+  if (!res.ok) throw new Error(`Failed to save preferences (${res.status})`)
+  return (await res.json()) as MemberPreferencesDto
+}

@@ -99,6 +99,12 @@ function subscribe(listener: () => void) {
   }
 }
 
+/** The current choice and a way to listen for changes, for the account sync (INC-58). */
+export function getThemeChoice(): ThemeChoice {
+  return currentChoice
+}
+export { subscribe as subscribeTheme }
+
 function getSnapshot(): string {
   // Choice and resolved theme together, so a system change re-renders 'system' users.
   return `${currentChoice}|${resolveTheme(currentChoice)}`

@@ -1,0 +1,161 @@
+import i18n, { type SupportedLanguage } from '../i18n'
+import { getMemberPreferences, updateMemberPreferences, type MemberPreferencesDto, type MemberPreferencesUpdate } from './api'
+import { ACCENTS, DENSITIES, getAppearance, setAccent, setDensity, subscribeAppearance, type Accent, type Density } from './appearance'
+import { getThemeChoice, setThemeChoice, subscribeTheme, THEME_CHOICES, type ThemeChoice } from './useTheme'
+
+/**
+ * Keeps the device's preferences and the member's account in step (INC-58).
+ *
+ * - After login, the account's saved preferences are applied. An account that never saved any
+ *   (updatedAtUtc is null) takes the device's current choices instead, so they are not lost.
+ * - Every later change of theme, accent, density or language is saved to the account.
+ * - If saving fails, the change is undone and onError is called.
+ *
+ * Reduce motion, text size and high contrast are stored by the API already; their controls follow in INC-56.
+ */
+
+interface Synced {
+  theme: ThemeChoice
+  accent: Accent
+  density: Density
+  language: SupportedLanguage
+}
+
+const LANGUAGES: readonly SupportedLanguage[] = ['en', 'nl-BE']
+const LOAD_TIMEOUT_MS = 2500
+const SAVE_DELAY_MS = 150
+
+function currentLanguage(): SupportedLanguage {
+  return (LANGUAGES as readonly string[]).includes(i18n.language) ? (i18n.language as SupportedLanguage) : 'en'
+}
+
+function readDevice(): Synced {
+  const { accent, density } = getAppearance()
+  return { theme: getThemeChoice(), accent, density, language: currentLanguage() }
+}
+
+function fromAccount(prefs: MemberPreferencesDto, device: Synced): Synced {
+  const pick = <T extends string>(value: string | null, allowed: readonly T[], fallback: T): T =>
+    value !== null && (allowed as readonly string[]).includes(value) ? (value as T) : fallback
+  return {
+    theme: pick(prefs.theme, THEME_CHOICES, device.theme),
+    accent: pick(prefs.accent, ACCENTS, device.accent),
+    density: pick(prefs.density, DENSITIES, device.density),
+    language: pick(prefs.language, LANGUAGES, device.language),
+  }
+}
+
+function applyToDevice(values: Synced) {
+  const device = readDevice()
+  if (device.theme !== values.theme) setThemeChoice(values.theme)
+  if (device.accent !== values.accent) setAccent(values.accent)
+  if (device.density !== values.density) setDensity(values.density)
+  if (device.language !== values.language) void i18n.changeLanguage(values.language)
+}
+
+function changes(from: Synced, to: Synced): MemberPreferencesUpdate {
+  const update: MemberPreferencesUpdate = {}
+  if (from.theme !== to.theme) update.theme = to.theme
+  if (from.accent !== to.accent) update.accent = to.accent
+  if (from.density !== to.density) update.density = to.density
+  if (from.language !== to.language) update.language = to.language
+  return update
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), ms)
+    promise.then(
+      (value) => {
+        clearTimeout(timer)
+        resolve(value)
+      },
+      (error: unknown) => {
+        clearTimeout(timer)
+        reject(error instanceof Error ? error : new Error(String(error)))
+      },
+    )
+  })
+}
+
+/**
+ * Loads the account's preferences and applies them (or seeds a fresh account with the device's
+ * choices). Returns what the account now holds, or null when the account could not be reached.
+ */
+export async function loadAccountPreferences(token: string): Promise<Synced | null> {
+  try {
+    const prefs = await withTimeout(getMemberPreferences(token), LOAD_TIMEOUT_MS)
+    const device = readDevice()
+    if (prefs.updatedAtUtc === null) {
+      await updateMemberPreferences(token, { ...device })
+      return device
+    }
+    const values = fromAccount(prefs, device)
+    applyToDevice(values)
+    return values
+  } catch {
+    // Offline or a server problem: keep the device's choices.
+    return null
+  }
+}
+
+/** Starts saving changes to the account. Returns a function that stops it. */
+export function startPreferencesSync(token: string, onError: () => void): () => void {
+  let saved: Synced | null = null
+  let stopped = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  /** keepalive lets the request finish when the page is being closed or reloaded. */
+  async function save(keepalive = false) {
+    if (stopped || saved === null) return
+    const target = readDevice()
+    const update = changes(saved, target)
+    if (Object.keys(update).length === 0) return
+    const before = saved
+    saved = target
+    try {
+      if (keepalive) await updateMemberPreferences(token, update, (input, init) => fetch(input, { ...init, keepalive: true }))
+      else await updateMemberPreferences(token, update)
+    } catch {
+      if (stopped) return
+      // Undo on the device; the listeners then see no difference, so nothing is sent again.
+      saved = before
+      applyToDevice(before)
+      onError()
+    }
+  }
+
+  function onChange() {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      timer = undefined
+      void save()
+    }, SAVE_DELAY_MS)
+  }
+
+  // A change made just before a reload must not be lost: send it right away.
+  function onPageHide() {
+    if (timer === undefined) return
+    clearTimeout(timer)
+    timer = undefined
+    void save(true)
+  }
+  window.addEventListener('pagehide', onPageHide)
+
+  const unsubscribeTheme = subscribeTheme(onChange)
+  const unsubscribeAppearance = subscribeAppearance(onChange)
+  i18n.on('languageChanged', onChange)
+
+  void loadAccountPreferences(token).then((values) => {
+    if (!stopped) saved = values ?? readDevice()
+  })
+
+  return () => {
+    stopped = true
+    clearTimeout(timer)
+    unsubscribeTheme()
+    unsubscribeAppearance()
+    i18n.off('languageChanged', onChange)
+    window.removeEventListener('pagehide', onPageHide)
+  }
+}
