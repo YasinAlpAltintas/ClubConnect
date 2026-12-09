@@ -24,7 +24,7 @@ test.describe('INC-49: Landing page', () => {
 
     await page.getByTestId('landing-login').click()
     await expect(page).toHaveURL(/#login$/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Log in to your account|Inloggen op je account/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Welcome back|Welkom terug/)
   })
 
   test('logged-in member goes straight to the Lobby (TC-49-01)', async ({ page, request }) => {

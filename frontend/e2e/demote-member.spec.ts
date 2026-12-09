@@ -177,7 +177,7 @@ test.describe('INC-19: Demote Club Admin to Club Member', () => {
     // 9. Admin 1 logs out
     await page.getByTestId('user-menu-btn').click()
     await page.getByTestId('dashboard-logout-btn').click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Create your account|Log in/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Create your account|Welcome back/)
 
     // 10. Demoted member logs into UI and verifies revoked admin privileges
     await page.getByRole('button', { name: /Log in|Inloggen/ }).click()

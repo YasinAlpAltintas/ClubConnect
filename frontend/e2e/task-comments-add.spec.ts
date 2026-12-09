@@ -46,7 +46,7 @@ test.describe('INC-40: Add a comment to a task', () => {
     await page.getByTestId('task-details-close').click()
     await page.getByTestId('user-menu-btn').click()
     await page.getByTestId('dashboard-logout-btn').click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Log in to your account|Inloggen op je account/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Welcome back|Welkom terug/)
     await openTask(page, admin.email, club.id)
     await expect(page.getByTestId('task-comment-body')).toHaveText(['I can call the hall tomorrow.'])
     await page.getByTestId('task-comment-input').fill('Great, thanks!')

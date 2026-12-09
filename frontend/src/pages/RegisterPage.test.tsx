@@ -39,6 +39,15 @@ function apiException(error: RegisterApiError): RegisterApiException {
 }
 
 describe('RegisterPage', () => {
+  it('looks different from login: Create your account, a Create account button, what you get and its own tab title (INC-68)', () => {
+    renderWithProviders()
+    expect(screen.getByRole('heading', { level: 1, name: 'Create your account' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Create account' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'What you get' })).toBeInTheDocument()
+    expect(screen.getByTestId('register-benefits')).toHaveTextContent('Free for student clubs.')
+    expect(document.title).toBe('Create account – ClubConnect')
+  })
+
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -210,7 +219,7 @@ describe('RegisterPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Nederlands' }))
 
-    expect(await screen.findByRole('heading', { name: 'Maak een account aan' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Maak je account aan' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Account aanmaken' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'English' })).toBeInTheDocument()
   })

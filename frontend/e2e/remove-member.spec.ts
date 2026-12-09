@@ -164,7 +164,7 @@ test.describe('INC-18: Remove Club Member', () => {
     // 9. Admin logs out
     await page.getByTestId('user-menu-btn').click()
     await page.getByTestId('dashboard-logout-btn').click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Create your account|Log in/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Create your account|Welcome back/)
 
     // 10. Removed member logs in and verifies access has been revoked
     await page.getByRole('button', { name: /Log in|Inloggen/ }).click()

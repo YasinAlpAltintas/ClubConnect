@@ -36,7 +36,7 @@ test.describe('INC-8: Token Expiration and Duplicate Email Check', () => {
 
     // Click the inline "Log in" button
     await emailError.getByRole('button', { name: /Log in|Inloggen/ }).click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Log in to your account|Inloggen op je account/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Welcome back|Welkom terug/)
   })
 
   test('validates JWT token expiration against /api/auth/me contract', async ({ request }) => {
@@ -117,7 +117,7 @@ test.describe('INC-8: Token Expiration and Duplicate Email Check', () => {
 
     // Navigate to login page with hash
     await page.goto('/#login')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Log in to your account|Inloggen op je account/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Welcome back|Welkom terug/)
   })
 
   test('persists JWT token in localStorage on login and clears it on session expiration', async ({ page, request }) => {
@@ -161,7 +161,7 @@ test.describe('INC-8: Token Expiration and Duplicate Email Check', () => {
     await page.reload()
 
     // Confirms redirection to login with session expired alert
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Log in to your account|Inloggen op je account/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Welcome back|Welkom terug/)
     const alert = page.locator('[role="alert"]')
     await expect(alert).toBeVisible()
     await expect(alert).toContainText(/session has expired|sessie is verlopen/i)

@@ -33,7 +33,7 @@ test.describe('INC-9: Member Logout Session Flow', () => {
     await page.locator('header').getByRole('menuitem', { name: /Log out|Uitloggen/ }).click()
 
     // 5. Confirms safe redirection to Login screen
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Log in to your account|Inloggen op je account/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Welcome back|Welkom terug/)
     expect(page.url()).toContain('#login')
 
     // 6. Confirms token removed from localStorage
@@ -42,7 +42,7 @@ test.describe('INC-9: Member Logout Session Flow', () => {
 
     // 7. Direct navigation to /#lobby without session stays protected on login
     await page.goto('/#lobby')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Log in to your account|Inloggen op je account/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Welcome back|Welkom terug/)
   })
 
   test('safely logs out via lobby header logout button', async ({ page, request }) => {
@@ -66,7 +66,7 @@ test.describe('INC-9: Member Logout Session Flow', () => {
     await page.getByRole('menuitem', { name: /Log out|Uitloggen/ }).click()
 
     // 4. Confirms safe redirection to Login screen
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Log in to your account|Inloggen op je account/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Welcome back|Welkom terug/)
     const clearedToken = await page.evaluate(() => window.localStorage.getItem('clubconnect_token'))
     expect(clearedToken).toBeNull()
   })

@@ -59,7 +59,7 @@ describe('App navigation flows', () => {
     const loginButton = screen.getByRole('button', { name: 'Log in' })
     await user.click(loginButton)
 
-    expect(await screen.findByRole('heading', { name: 'Log in to your account' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
     expect(window.location.hash).toBe('#login')
   })
 
@@ -104,7 +104,7 @@ describe('App navigation flows', () => {
     // Click the inline login button (the first one, inside email error)
     await user.click(loginButtons[0])
 
-    expect(await screen.findByRole('heading', { name: 'Log in to your account' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
     expect(window.location.hash).toBe('#login')
   })
 
@@ -112,7 +112,7 @@ describe('App navigation flows', () => {
     const user = userEvent.setup()
     renderApp({ initialView: 'login' })
 
-    expect(screen.getByRole('heading', { name: 'Log in to your account' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
 
     const registerButton = screen.getByRole('button', { name: 'Create an account' })
     await user.click(registerButton)
@@ -152,7 +152,7 @@ describe('App navigation flows', () => {
     await user.click(screen.getByTestId('user-menu-btn'))
     await user.click(screen.getByRole('menuitem', { name: 'Log out' }))
 
-    expect(await screen.findByRole('heading', { name: 'Log in to your account' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
     expect(mockedLogout).toHaveBeenCalledWith(validFutureToken)
     expect(window.location.hash).toBe('#login')
     expect(window.localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull()
@@ -181,7 +181,7 @@ describe('App navigation flows', () => {
 
     renderApp()
 
-    expect(screen.getByRole('heading', { name: 'Log in to your account' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
     expect(screen.getByRole('alert')).toHaveTextContent('Your session has expired. Please log in again.')
     expect(window.localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull()
   })
@@ -196,7 +196,7 @@ describe('App navigation flows', () => {
 
     renderApp()
 
-    expect(screen.getByRole('heading', { name: 'Log in to your account' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
     expect(screen.getByRole('alert')).toHaveTextContent('Your session has expired. Please log in again.')
     expect(window.localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull()
     expect(window.location.hash).toBe('#login')
@@ -223,14 +223,14 @@ describe('App navigation flows', () => {
     await user.click(screen.getByTestId('user-menu-btn'))
     await user.click(screen.getByRole('menuitem', { name: 'Log out' }))
 
-    expect(await screen.findByRole('heading', { name: 'Log in to your account' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
     expect(mockedLogout).toHaveBeenCalledWith(validFutureToken)
     expect(window.location.hash).toBe('#login')
   })
 
   it('redirects unauthenticated visitor to login when initialView is lobby without member', () => {
     renderApp({ initialView: 'lobby', initialMember: null })
-    expect(screen.getByRole('heading', { name: 'Log in to your account' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
   })
 
   it('responds to window hashchange events', async () => {
@@ -242,7 +242,7 @@ describe('App navigation flows', () => {
       fireEvent(window, new HashChangeEvent('hashchange'))
     })
 
-    expect(await screen.findByRole('heading', { name: 'Log in to your account' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
 
     act(() => {
       window.location.hash = '#register'
@@ -283,7 +283,7 @@ describe('App navigation flows', () => {
       vi.advanceTimersByTime(11000)
     })
 
-    expect(screen.getByRole('heading', { name: 'Log in to your account' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
     expect(screen.getByRole('alert')).toHaveTextContent('Your session has expired. Please log in again.')
   })
 
@@ -303,7 +303,7 @@ describe('App navigation flows', () => {
     })
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Log in to your account' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
     })
     expect(screen.getByRole('alert')).toHaveTextContent('Your session has expired. Please log in again.')
   })
@@ -356,7 +356,7 @@ describe('App navigation flows', () => {
       initialMember: null,
     })
 
-    expect(screen.getByRole('heading', { name: 'Log in to your account' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
   })
   it('activates specific club when navigating to #dashboard/:clubId', async () => {
     const header = btoa(JSON.stringify({ alg: 'HS256' })).replace(/=/g, '')
