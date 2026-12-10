@@ -58,8 +58,8 @@ describe('SettingsPage (INC-54)', () => {
     const user = userEvent.setup()
     const { onBack } = renderSettings()
 
-    expect(screen.getByTestId('settings-account-name')).toHaveTextContent('Ada Lovelace')
-    expect(screen.getByTestId('settings-account-email')).toHaveTextContent('ada@example.com')
+    expect(screen.getByLabelText('Display name')).toHaveValue('Ada Lovelace')
+    expect(screen.getByTestId('account-email')).toHaveTextContent('Current address: ada@example.com')
     await user.click(screen.getByTestId('settings-back'))
     expect(onBack).toHaveBeenCalledTimes(1)
   })

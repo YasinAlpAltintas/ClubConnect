@@ -676,12 +676,43 @@
       },
       "account": {
         "title": "Profile & account",
-        "description": "Your name and e-mail address."
+        "description": "Your name, e-mail address and password."
       }
     },
     "account": {
       "name": "Name",
-      "email": "E-mail address"
+      "email": "E-mail address",
+      "nameTitle": "Name",
+      "nameHint": "Shown to the members of your clubs.",
+      "nameLabel": "Display name",
+      "saveName": "Save name",
+      "nameSaved": "Your name has been changed.",
+      "emailTitle": "E-mail address",
+      "emailCurrent": "Current address: {{email}}",
+      "newEmail": "New e-mail address",
+      "currentPassword": "Current password",
+      "saveEmail": "Change e-mail address",
+      "emailSaved": "Your e-mail address has been changed. Use it the next time you log in.",
+      "passwordTitle": "Password",
+      "newPassword": "New password",
+      "confirmPassword": "Repeat new password",
+      "passwordHint": "At least 8 characters, with a letter and a digit.",
+      "savePassword": "Change password",
+      "passwordSaved": "Your password has been changed.",
+      "errors": {
+        "required": "This field is required.",
+        "name_max": "A name can be at most 120 characters.",
+        "email_invalid": "Enter a valid e-mail address.",
+        "password_min": "Use at least 8 characters.",
+        "password_letter": "Use at least one letter.",
+        "password_digit": "Use at least one digit.",
+        "password_mismatch": "The passwords do not match.",
+        "password_same": "Choose a password that differs from the current one.",
+        "wrong_password": "The current password is not correct.",
+        "email_taken": "This e-mail address is already in use by another account.",
+        "network": "No connection. Check your internet and try again.",
+        "generic": "Something went wrong: {{detail}}"
+      }
     },
     "appearance": {
       "accent": "Accent colour",

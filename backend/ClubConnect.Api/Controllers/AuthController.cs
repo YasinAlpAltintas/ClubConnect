@@ -20,7 +20,9 @@ public class AuthController(
     IMemberRepository? memberRepository = null,
     IClubRepository? clubRepository = null,
     GetMemberPreferencesUseCase? getPreferencesUseCase = null,
-    UpdateMemberPreferencesUseCase? updatePreferencesUseCase = null) : ControllerBase
+    UpdateMemberPreferencesUseCase? updatePreferencesUseCase = null,
+    ChangeMemberPasswordUseCase? changePasswordUseCase = null,
+    ChangeMemberEmailUseCase? changeEmailUseCase = null) : ControllerBase
 {
     private readonly IJwtTokenService _jwtTokenService =
         jwtTokenService ?? new Infrastructure.Security.JwtTokenService(new ConfigurationBuilder().Build());
@@ -171,6 +173,11 @@ public class AuthController(
             return BadRequest(new { error = "invalid_input", detail = "First name and last name cannot be empty." });
         }
 
+        if (candidateName.Length > RegisterMemberUseCase.MaxDisplayNameLength)
+        {
+            return BadRequest(new { error = "invalid_input", detail = $"Name can be at most {RegisterMemberUseCase.MaxDisplayNameLength} characters." });
+        }
+
         if (memberRepository is null)
         {
             return BadRequest(new { error = "service_unavailable", detail = "Member repository not configured." });
@@ -185,6 +192,74 @@ public class AuthController(
         var newToken = _jwtTokenService.GenerateToken(updated);
         return Ok(new LoginResponse(updated.Id, updated.Email, updated.DisplayName, newToken));
     }
+
+    /// <summary>Request body for <c>POST /api/auth/me/password</c> (INC-59).</summary>
+    public sealed record ChangePasswordRequest(
+        [property: System.Text.Json.Serialization.JsonPropertyName("currentPassword")] string? CurrentPassword = null,
+        [property: System.Text.Json.Serialization.JsonPropertyName("newPassword")] string? NewPassword = null);
+
+    /// <summary>Request body for <c>POST /api/auth/me/email</c> (INC-59).</summary>
+    public sealed record ChangeEmailRequest(
+        [property: System.Text.Json.Serialization.JsonPropertyName("currentPassword")] string? CurrentPassword = null,
+        [property: System.Text.Json.Serialization.JsonPropertyName("newEmail")] string? NewEmail = null);
+
+    /// <summary>
+    /// Changes the authenticated member's password (INC-59).
+    /// 200 → changed · 400 → invalid input or wrong current password (<c>wrong_password</c>) · 401 → not logged in.
+    /// A wrong current password is a 400, not a 401: the session itself is still valid.
+    /// </summary>
+    [HttpPost("me/password")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest? request, CancellationToken cancellationToken = default)
+    {
+        var (memberId, unauthorized) = AuthenticateMember();
+        if (unauthorized is not null) return unauthorized;
+        if (changePasswordUseCase is null)
+            return BadRequest(new { error = "service_unavailable", detail = "Account changes are not configured." });
+
+        var outcome = await changePasswordUseCase
+            .ExecuteAsync(new ChangeMemberPasswordCommand(memberId, request?.CurrentPassword, request?.NewPassword), cancellationToken)
+            .ConfigureAwait(false);
+        return outcome.Status == AccountChangeStatus.Success
+            ? Ok(new { message = "Password changed." })
+            : ToActionResult(outcome);
+    }
+
+    /// <summary>
+    /// Changes the authenticated member's email (INC-59) and returns a new token, so the member stays logged in.
+    /// 200 → changed · 400 → invalid input or wrong current password · 401 → not logged in · 409 → email in use.
+    /// </summary>
+    [HttpPost("me/email")]
+    [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ChangeEmail([FromBody] ChangeEmailRequest? request, CancellationToken cancellationToken = default)
+    {
+        var (memberId, unauthorized) = AuthenticateMember();
+        if (unauthorized is not null) return unauthorized;
+        if (changeEmailUseCase is null)
+            return BadRequest(new { error = "service_unavailable", detail = "Account changes are not configured." });
+
+        var outcome = await changeEmailUseCase
+            .ExecuteAsync(new ChangeMemberEmailCommand(memberId, request?.CurrentPassword, request?.NewEmail), cancellationToken)
+            .ConfigureAwait(false);
+        if (outcome.Status != AccountChangeStatus.Success)
+            return ToActionResult(outcome);
+
+        var member = outcome.Member!;
+        return Ok(new LoginResponse(member.Id, member.Email, member.DisplayName, _jwtTokenService.GenerateToken(member)));
+    }
+
+    private IActionResult ToActionResult(AccountChangeOutcome outcome) => outcome.Status switch
+    {
+        AccountChangeStatus.WrongPassword => BadRequest(new { error = "wrong_password", detail = outcome.Violation }),
+        AccountChangeStatus.EmailTaken => Conflict(new { error = "email_taken", detail = outcome.Violation }),
+        AccountChangeStatus.NotFound => NotFound(new { error = "not_found", detail = outcome.Violation }),
+        _ => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
+    };
 
     /// <summary>Request body for <c>PATCH /api/auth/me/preferences</c>; fields left out stay unchanged.</summary>
     public sealed record UpdatePreferencesRequest(

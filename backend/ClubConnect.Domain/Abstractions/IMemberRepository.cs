@@ -24,5 +24,14 @@ public interface IMemberRepository
     /// Applies <paramref name="update"/> to the preferences of the member with the given <paramref name="id"/>
     /// and saves them. Returns the saved preferences, or null when the member does not exist.
     /// </summary>
+    /// <summary>Replaces the password hash of a member (INC-59). Returns the member, or null when not found.</summary>
+    Task<Member?> UpdatePasswordHashAsync(Guid id, string passwordHash, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Replaces the (canonical) email of a member (INC-59). Returns the member, or null when not found.
+    /// Throws <see cref="EmailAlreadyInUseException"/> when another member took the email in the meantime.
+    /// </summary>
+    Task<Member?> UpdateEmailAsync(Guid id, string email, CancellationToken cancellationToken = default);
+
     Task<MemberPreferences?> UpdatePreferencesAsync(Guid id, Action<MemberPreferences> update, CancellationToken cancellationToken = default);
 }

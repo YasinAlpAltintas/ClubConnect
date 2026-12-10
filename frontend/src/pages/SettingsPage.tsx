@@ -4,6 +4,7 @@ import { AppHeader, Card } from '../components/ui'
 import SiteFooter from '../components/SiteFooter'
 import UserMenu from '../components/UserMenu'
 import AppearanceSettings from '../components/AppearanceSettings'
+import AccountSettings from '../components/AccountSettings'
 import type { SupportedLanguage } from '../i18n'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import type { AuthenticatedMember } from './LobbyPage'
@@ -16,6 +17,8 @@ export interface SettingsPageProps {
   onLogout: () => void
   /** Back to the page the user came from. */
   onBack: () => void
+  /** After a name or e-mail change: the updated member, with a new token (INC-59). */
+  onMemberUpdated?: (member: AuthenticatedMember) => void
 }
 
 const LANGUAGES: { code: SupportedLanguage; label: string }[] = [
@@ -27,7 +30,7 @@ const optionClass =
   'flex cursor-pointer items-center gap-3 rounded-xl border border-aurora-border px-3.5 py-2.5 text-sm text-aurora-text hover:bg-aurora-elevated has-[:checked]:border-aurora-primary has-[:checked]:bg-aurora-elevated has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-aurora-primary'
 
 /** Settings (INC-54): one page with Appearance, Motion & accessibility, Language and Profile & account. */
-export default function SettingsPage({ member, onLogout, onBack }: SettingsPageProps) {
+export default function SettingsPage({ member, onLogout, onBack, onMemberUpdated = () => {} }: SettingsPageProps) {
   const { t, i18n } = useTranslation()
   useDocumentTitle(t('settings.documentTitle'))
 
@@ -114,21 +117,7 @@ export default function SettingsPage({ member, onLogout, onBack }: SettingsPageP
             </SettingsSectionCard>
 
             <SettingsSectionCard section="account">
-              <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
-                <div>
-                  <dt className="text-aurora-text-secondary">{t('settings.account.name')}</dt>
-                  <dd className="mt-1 font-medium break-words" data-testid="settings-account-name">
-                    {member.displayName?.trim() || '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-aurora-text-secondary">{t('settings.account.email')}</dt>
-                  <dd className="mt-1 font-medium break-all" data-testid="settings-account-email">
-                    {member.email}
-                  </dd>
-                </div>
-              </dl>
-              <p className="mt-4 text-sm text-aurora-text-secondary">{t('settings.comingSoon')}</p>
+              <AccountSettings member={member} onMemberUpdated={onMemberUpdated} />
             </SettingsSectionCard>
           </div>
         </div>

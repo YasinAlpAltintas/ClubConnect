@@ -42,6 +42,35 @@ public sealed class MemberRepository(ClubConnectDbContext context) : IMemberRepo
         return member;
     }
 
+    public async Task<Member?> UpdatePasswordHashAsync(Guid id, string passwordHash, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(passwordHash);
+        var member = await context.Members.FirstOrDefaultAsync(m => m.Id == id, cancellationToken).ConfigureAwait(false);
+        if (member is null) return null;
+        member.PasswordHash = passwordHash;
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return member;
+    }
+
+    public async Task<Member?> UpdateEmailAsync(Guid id, string email, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(email);
+        var member = await context.Members.FirstOrDefaultAsync(m => m.Id == id, cancellationToken).ConfigureAwait(false);
+        if (member is null) return null;
+        member.Email = email;
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateException ex)
+        {
+            // The unique index on Email: someone registered this address after our check.
+            context.Entry(member).State = EntityState.Detached;
+            throw new EmailAlreadyInUseException(email, ex);
+        }
+        return member;
+    }
+
     public async Task<MemberPreferences?> UpdatePreferencesAsync(Guid id, Action<MemberPreferences> update, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(update);

@@ -676,12 +676,43 @@
       },
       "account": {
         "title": "Profiel & account",
-        "description": "Je naam en e-mailadres."
+        "description": "Je naam, e-mailadres en wachtwoord."
       }
     },
     "account": {
       "name": "Naam",
-      "email": "E-mailadres"
+      "email": "E-mailadres",
+      "nameTitle": "Naam",
+      "nameHint": "Zichtbaar voor de leden van je clubs.",
+      "nameLabel": "Weergavenaam",
+      "saveName": "Naam bewaren",
+      "nameSaved": "Je naam is gewijzigd.",
+      "emailTitle": "E-mailadres",
+      "emailCurrent": "Huidig adres: {{email}}",
+      "newEmail": "Nieuw e-mailadres",
+      "currentPassword": "Huidig wachtwoord",
+      "saveEmail": "E-mailadres wijzigen",
+      "emailSaved": "Je e-mailadres is gewijzigd. Gebruik het de volgende keer dat je inlogt.",
+      "passwordTitle": "Wachtwoord",
+      "newPassword": "Nieuw wachtwoord",
+      "confirmPassword": "Herhaal nieuw wachtwoord",
+      "passwordHint": "Minstens 8 tekens, met een letter en een cijfer.",
+      "savePassword": "Wachtwoord wijzigen",
+      "passwordSaved": "Je wachtwoord is gewijzigd.",
+      "errors": {
+        "required": "Dit veld is verplicht.",
+        "name_max": "Een naam mag hoogstens 120 tekens lang zijn.",
+        "email_invalid": "Geef een geldig e-mailadres in.",
+        "password_min": "Gebruik minstens 8 tekens.",
+        "password_letter": "Gebruik minstens één letter.",
+        "password_digit": "Gebruik minstens één cijfer.",
+        "password_mismatch": "De wachtwoorden komen niet overeen.",
+        "password_same": "Kies een ander wachtwoord dan je huidige.",
+        "wrong_password": "Het huidige wachtwoord is niet juist.",
+        "email_taken": "Dit e-mailadres wordt al door een ander account gebruikt.",
+        "network": "Geen verbinding. Controleer je internet en probeer opnieuw.",
+        "generic": "Er ging iets mis: {{detail}}"
+      }
     },
     "appearance": {
       "accent": "Accentkleur",
