@@ -22,4 +22,10 @@ public sealed record CreateClubTaskCommand
     /// that single id stays supported for older clients.
     /// </summary>
     public IReadOnlyList<Guid>? AssigneeMemberIds { get; init; }
+
+    /// <summary>Optional day the task should be done by (INC-75).</summary>
+    public DateOnly? DueDate { get; init; }
+
+    /// <summary>Optional event of the same club this task prepares (INC-75).</summary>
+    public Guid? EventId { get; init; }
 }

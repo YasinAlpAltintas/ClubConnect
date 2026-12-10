@@ -31,6 +31,7 @@ public static class DependencyInjection
         services.AddScoped<GetClubTasksUseCase>();
         services.AddScoped<CreateClubTaskUseCase>();
         services.AddScoped<AssignClubTaskUseCase>();
+        services.AddScoped<UpdateClubTaskDetailsUseCase>();
         services.AddScoped<UpdateClubTaskStatusUseCase>();
         services.AddScoped<GetTaskCommentsUseCase>();
         services.AddScoped<AddTaskCommentUseCase>();

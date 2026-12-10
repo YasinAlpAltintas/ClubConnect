@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isAssignedTo, taskAssignees, type ClubMemberDto, type ClubTaskDto, type ClubTaskStatus } from '../lib/api'
 import { AssigneeAvatars, AssigneeChecklist } from './TaskAssignees'
+import { TaskMeta } from './TaskMeta'
 import { Badge, Button, Card, Spinner, cn } from './ui'
 
 export interface KanbanBoardProps {
@@ -24,6 +25,8 @@ export interface KanbanBoardProps {
   currentMemberId?: string
   /** Opens a task with its discussion (INC-39). */
   onOpenTask?: (taskId: string) => void
+  /** Opens the event a task is linked to (INC-75). */
+  onOpenEvent?: (eventId: string) => void
 }
 
 interface TaskCardProps {
@@ -41,6 +44,7 @@ interface TaskCardProps {
   onDragStart?: () => void
   onDragEnd?: () => void
   onOpen?: () => void
+  onOpenEvent?: (eventId: string) => void
 }
 
 // Drag & drop data type, so drops of other things (files, text) are ignored.
@@ -68,6 +72,7 @@ function TaskCard({
   onDragStart,
   onDragEnd,
   onOpen,
+  onOpenEvent,
 }: TaskCardProps) {
   const { t } = useTranslation()
   const assignees = taskAssignees(task)
@@ -169,6 +174,7 @@ function TaskCard({
           {task.description}
         </p>
       )}
+      <TaskMeta task={task} onOpenEvent={onOpenEvent} className="mt-2" />
       {onStatusSelect && (
         <div className="mt-3 flex items-center gap-1.5">
           <label htmlFor={`kanban-task-status-select-${task.id}`} className="sr-only">
@@ -250,6 +256,7 @@ export default function KanbanBoard({
   onAssign,
   onStatusChange,
   onOpenTask,
+  onOpenEvent,
   currentMemberId,
 }: KanbanBoardProps) {
   const { t } = useTranslation()
@@ -450,6 +457,7 @@ export default function KanbanBoard({
                       onDragStart={() => setDraggingId(task.id)}
                       onDragEnd={endDrag}
                       onOpen={onOpenTask ? () => onOpenTask(task.id) : undefined}
+                      onOpenEvent={onOpenEvent}
                     />
                   ))}
                 </ul>

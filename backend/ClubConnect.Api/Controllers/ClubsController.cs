@@ -33,7 +33,8 @@ public class ClubsController(
     GetClubInventoryUseCase? getClubInventoryUseCase = null,
     AddInventoryItemUseCase? addInventoryItemUseCase = null,
     BorrowInventoryItemUseCase? borrowInventoryItemUseCase = null,
-    ReturnInventoryItemUseCase? returnInventoryItemUseCase = null) : ControllerBase
+    ReturnInventoryItemUseCase? returnInventoryItemUseCase = null,
+    UpdateClubTaskDetailsUseCase? updateClubTaskDetailsUseCase = null) : ControllerBase
 {
     private readonly IJwtTokenService _jwtTokenService =
         jwtTokenService ?? new Infrastructure.Security.JwtTokenService(new ConfigurationBuilder().Build());
@@ -592,7 +593,10 @@ public class ClubsController(
         Guid? AssigneeMemberId,
         string? AssigneeDisplayName,
         DateTimeOffset CreatedAtUtc,
-        IReadOnlyList<TaskAssigneeResponse> Assignees);
+        IReadOnlyList<TaskAssigneeResponse> Assignees,
+        DateOnly? DueDate = null,
+        Guid? EventId = null,
+        string? EventTitle = null);
 
     /// <summary>One assignee of a task (INC-89), in the order they were assigned.</summary>
     public sealed record TaskAssigneeResponse(Guid MemberId, string DisplayName);
@@ -626,7 +630,10 @@ public class ClubsController(
             first?.MemberId,
             first?.DisplayName,
             t.CreatedAtUtc,
-            assignees);
+            assignees,
+            t.DueDate,
+            t.EventId,
+            t.Event?.Title);
     }
 
     /// <summary>
@@ -690,7 +697,9 @@ public class ClubsController(
         string? Title,
         string? Description,
         Guid? AssigneeMemberId,
-        IReadOnlyList<Guid>? AssigneeMemberIds = null);
+        IReadOnlyList<Guid>? AssigneeMemberIds = null,
+        DateOnly? DueDate = null,
+        Guid? EventId = null);
 
     /// <summary>
     /// Creates a new task on the club's Kanban board (INC-37). The task starts in To Do.
@@ -745,7 +754,9 @@ public class ClubsController(
             Title = request.Title ?? string.Empty,
             Description = request.Description,
             AssigneeMemberId = request.AssigneeMemberId,
-            AssigneeMemberIds = request.AssigneeMemberIds
+            AssigneeMemberIds = request.AssigneeMemberIds,
+            DueDate = request.DueDate,
+            EventId = request.EventId
         };
 
         var outcome = await createClubTaskUseCase.ExecuteAsync(command, cancellationToken).ConfigureAwait(false);
@@ -760,6 +771,76 @@ public class ClubsController(
             CreateClubTaskStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Violation }),
             CreateClubTaskStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
             _ => StatusCode(StatusCodes.Status500InternalServerError, new { error = "creation_failed", detail = outcome.Violation })
+        };
+    }
+
+    /// <summary>
+    /// Request body for <c>PUT /api/clubs/{id}/tasks/{taskId}</c> (INC-75). All fields are replaced:
+    /// a missing <c>dueDate</c> or <c>eventId</c> clears it.
+    /// </summary>
+    public sealed record UpdateClubTaskRequest(string? Title, string? Description, DateOnly? DueDate, Guid? EventId);
+
+    /// <summary>
+    /// Edits a task's title, description, due date and linked event (INC-75). Club Admins only;
+    /// the event must belong to the same club.
+    /// 200 → updated task · 400 → invalid input or event of another club · 401 · 403 · 404 → club or task not found.
+    /// </summary>
+    [HttpPut("{id:guid}/tasks/{taskId:guid}")]
+    [ProducesResponseType(typeof(ClubTaskResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateClubTask(
+        [FromRoute] Guid id,
+        [FromRoute] Guid taskId,
+        [FromBody] UpdateClubTaskRequest request,
+        CancellationToken cancellationToken)
+    {
+        var authHeader = Request?.Headers.Authorization.ToString();
+        if (string.IsNullOrWhiteSpace(authHeader) || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        {
+            return Unauthorized(new { error = "unauthorized", detail = "Authorization header is missing or malformed." });
+        }
+
+        var validation = _jwtTokenService.ValidateToken(authHeader["Bearer ".Length..].Trim());
+        if (validation.Status == JwtValidationStatus.Expired)
+        {
+            return Unauthorized(new { error = "token_expired", detail = "The session has expired. Please log in again." });
+        }
+
+        if (validation.Status != JwtValidationStatus.Valid || validation.MemberId is null)
+        {
+            return Unauthorized(new { error = "invalid_token", detail = "The provided token is invalid." });
+        }
+
+        if (updateClubTaskDetailsUseCase is null)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "service_unavailable", detail = "Task editing service is unavailable." });
+        }
+
+        if (request is null)
+        {
+            return BadRequest(new { error = "invalid_input", detail = "Request body is required." });
+        }
+
+        var outcome = await updateClubTaskDetailsUseCase.ExecuteAsync(new UpdateClubTaskDetailsCommand
+        {
+            ClubId = id,
+            TaskId = taskId,
+            AdminMemberId = validation.MemberId.Value,
+            Title = request.Title ?? string.Empty,
+            Description = request.Description,
+            DueDate = request.DueDate,
+            EventId = request.EventId
+        }, cancellationToken).ConfigureAwait(false);
+
+        return outcome.Status switch
+        {
+            UpdateClubTaskDetailsStatus.Success => Ok(MapToTaskResponse(outcome.Task!)),
+            UpdateClubTaskDetailsStatus.NotFound => NotFound(new { error = "not_found", detail = outcome.Violation }),
+            UpdateClubTaskDetailsStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Violation }),
+            _ => BadRequest(new { error = "invalid_input", detail = outcome.Violation })
         };
     }
 

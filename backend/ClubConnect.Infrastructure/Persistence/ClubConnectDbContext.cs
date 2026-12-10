@@ -250,6 +250,12 @@ public class ClubConnectDbContext : DbContext
                 .HasForeignKey(t => t.CreatedByMemberId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // INC-75: deleting the event keeps its tasks and only clears the link.
+            entity.HasOne(t => t.Event)
+                .WithMany()
+                .HasForeignKey(t => t.EventId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             entity.HasIndex(t => new { t.ClubId, t.Status })
                 .HasDatabaseName("IX_ClubTasks_ClubId_Status");
         });

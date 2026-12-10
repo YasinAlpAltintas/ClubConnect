@@ -1,6 +1,13 @@
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type ClubMemberDto, type ClubTaskDto, createClubTask } from '../lib/api'
+import {
+  type ClubEventDto,
+  type ClubMemberDto,
+  type ClubTaskDto,
+  createClubTask,
+  localDateOf,
+  updateClubTask,
+} from '../lib/api'
 import { AssigneeChecklist } from './TaskAssignees'
 import { Alert, Button, Modal } from './ui'
 
@@ -16,9 +23,17 @@ export interface CreateTaskModalProps {
   token?: string
   /** Club members that can be picked as assignee. */
   members: ClubMemberDto[]
+  /** Events of the club a task can be linked to (INC-75). */
+  events?: ClubEventDto[]
+  /** Pre-selects an event, e.g. "Add a task for this event" (INC-75). */
+  initialEventId?: string
+  /** When given, the dialog edits this task instead of creating one (INC-75). */
+  task?: ClubTaskDto
   onClose: () => void
+  /** Called with the created or the edited task. */
   onCreated: (task: ClubTaskDto) => void
   createTaskFn?: typeof createClubTask
+  updateTaskFn?: typeof updateClubTask
 }
 
 /**
@@ -30,14 +45,33 @@ export default function CreateTaskModal({
   clubId,
   token,
   members,
+  events = [],
+  initialEventId,
+  task,
   onClose,
   onCreated,
   createTaskFn = createClubTask,
+  updateTaskFn = updateClubTask,
 }: CreateTaskModalProps) {
   const { t } = useTranslation()
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
+  const isEdit = Boolean(task)
+  const initialEvent = events.find((e) => e.id === initialEventId)
+  const [title, setTitle] = useState(task?.title ?? '')
+  const [description, setDescription] = useState(task?.description ?? '')
   const [assigneeIds, setAssigneeIds] = useState<string[]>([])
+  const [eventId, setEventId] = useState(task?.eventId ?? initialEvent?.id ?? '')
+  const [dueDate, setDueDate] = useState(task?.dueDate ?? (initialEvent ? localDateOf(initialEvent.startTimeUtc) : ''))
+
+  // Events in date order; a linked event that is not loaded (yet) stays selectable by its title.
+  const eventOptions = [...events].sort((a, b) => a.startTimeUtc.localeCompare(b.startTimeUtc))
+  const missingLinked = task?.eventId && !events.some((e) => e.id === task.eventId)
+
+  function handleEventChange(nextId: string) {
+    setEventId(nextId)
+    // INC-75: without a due date yet, the event's day becomes the due date; it can still be changed.
+    const picked = events.find((e) => e.id === nextId)
+    if (picked && !dueDate) setDueDate(localDateOf(picked.startTimeUtc))
+  }
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -62,16 +96,25 @@ export default function CreateTaskModal({
 
     setIsSubmitting(true)
     try {
-      const created = await createTaskFn(
-        clubId,
-        {
-          title: trimmedTitle,
-          description: description.trim() || undefined,
-          assigneeMemberIds: assigneeIds.length > 0 ? assigneeIds : undefined,
-        },
-        token,
-      )
-      onCreated(created)
+      const saved = task
+        ? await updateTaskFn(
+            clubId,
+            task.id,
+            { title: trimmedTitle, description: description.trim() || null, dueDate: dueDate || null, eventId: eventId || null },
+            token,
+          )
+        : await createTaskFn(
+            clubId,
+            {
+              title: trimmedTitle,
+              description: description.trim() || undefined,
+              assigneeMemberIds: assigneeIds.length > 0 ? assigneeIds : undefined,
+              dueDate: dueDate || undefined,
+              eventId: eventId || undefined,
+            },
+            token,
+          )
+      onCreated(saved)
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : t('tasks.newTask.errors.generic'))
     } finally {
@@ -81,7 +124,7 @@ export default function CreateTaskModal({
 
   return (
     <Modal
-      data-testid="new-task-modal"
+      data-testid={isEdit ? 'edit-task-modal' : 'new-task-modal'}
       labelledBy="new-task-heading"
       size="lg"
       panelClassName="text-aurora-text sm:p-7"
@@ -90,9 +133,11 @@ export default function CreateTaskModal({
       <div className="flex items-start justify-between border-b border-aurora-border/60 pb-4">
         <div>
           <h3 id="new-task-heading" className="text-lg font-bold tracking-tight text-aurora-text">
-            {t('tasks.newTask.title')}
+            {isEdit ? t('tasks.editTask.title') : t('tasks.newTask.title')}
           </h3>
-          <p className="mt-0.5 text-xs text-aurora-text-secondary">{t('tasks.newTask.subtitle')}</p>
+          <p className="mt-0.5 text-xs text-aurora-text-secondary">
+            {isEdit ? t('tasks.editTask.subtitle') : t('tasks.newTask.subtitle')}
+          </p>
         </div>
         <button
           type="button"
@@ -147,21 +192,64 @@ export default function CreateTaskModal({
           />
         </div>
 
-        <AssigneeChecklist
-          members={members}
-          selected={assigneeIds}
-          onChange={setAssigneeIds}
-          disabled={isSubmitting}
-          testIdPrefix="new-task-assignee"
-          legend={t('tasks.newTask.fields.assignees')}
-        />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="new-task-event-select" className={LABEL_CLASS}>
+              {t('tasks.newTask.fields.event')}
+            </label>
+            <select
+              id="new-task-event-select"
+              data-testid="new-task-event-select"
+              value={eventId}
+              onChange={(e) => handleEventChange(e.target.value)}
+              className={FIELD_CLASS}
+            >
+              <option value="">{t('tasks.newTask.fields.noEvent')}</option>
+              {missingLinked && <option value={task!.eventId!}>{task!.eventTitle ?? ''}</option>}
+              {eventOptions.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.title} ({localDateOf(e.startTimeUtc)})
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="new-task-due-date-input" className={LABEL_CLASS}>
+              {t('tasks.newTask.fields.dueDate')}
+            </label>
+            <input
+              id="new-task-due-date-input"
+              data-testid="new-task-due-date-input"
+              type="date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              className={FIELD_CLASS}
+            />
+          </div>
+        </div>
+
+        {/* Assignees of an existing task are changed on its card (INC-89). */}
+        {!isEdit && (
+          <AssigneeChecklist
+            members={members}
+            selected={assigneeIds}
+            onChange={setAssigneeIds}
+            disabled={isSubmitting}
+            testIdPrefix="new-task-assignee"
+            legend={t('tasks.newTask.fields.assignees')}
+          />
+        )}
 
         <div className="flex items-center justify-end gap-3 border-t border-aurora-border/60 pt-4">
           <Button variant="secondary" data-testid="new-task-cancel-btn" onClick={onClose} disabled={isSubmitting}>
             {t('tasks.newTask.cancel')}
           </Button>
           <Button type="submit" data-testid="new-task-submit-btn" loading={isSubmitting}>
-            {isSubmitting ? t('tasks.newTask.submitting') : t('tasks.newTask.submit')}
+            {isSubmitting
+              ? t('tasks.newTask.submitting')
+              : isEdit
+                ? t('tasks.editTask.submit')
+                : t('tasks.newTask.submit')}
           </Button>
         </div>
       </form>

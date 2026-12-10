@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { type ClubTaskDto, type TaskCommentDto, addTaskComment, getTaskComments, taskAssignees } from '../lib/api'
 import { AssigneeAvatars } from './TaskAssignees'
+import { TaskMeta } from './TaskMeta'
 import { Alert, Badge, Button, ItemKindLabel, Modal, Spinner, itemKindEdge } from './ui'
 
 /** Same limit as the server (INC-40). */
@@ -16,6 +17,10 @@ export interface TaskDetailsModalProps {
   token?: string
   /** The logged-in member, to mark the task as theirs (INC-89). */
   currentMemberId?: string
+  /** Shown to Club Admins: opens the task's edit form (INC-75). */
+  onEdit?: () => void
+  /** Opens the event the task is linked to (INC-75). */
+  onOpenEvent?: (eventId: string) => void
   onClose: () => void
   getCommentsFn?: typeof getTaskComments
   addCommentFn?: typeof addTaskComment
@@ -31,6 +36,8 @@ export default function TaskDetailsModal({
   clubName,
   token,
   currentMemberId,
+  onEdit,
+  onOpenEvent,
   onClose,
   getCommentsFn = getTaskComments,
   addCommentFn = addTaskComment,
@@ -95,10 +102,18 @@ export default function TaskDetailsModal({
               <Badge size="sm">{t(`tasks.columns.${task.status}`)}</Badge>
               <AssigneeAvatars assignees={taskAssignees(task)} currentMemberId={currentMemberId} />
             </div>
+            <TaskMeta task={task} onOpenEvent={onOpenEvent} className="mt-2" />
           </div>
-          <Button variant="secondary" size="sm" data-testid="task-details-close" onClick={onClose}>
-            {t('tasks.details.close')}
-          </Button>
+          <div className="flex shrink-0 items-center gap-2">
+            {onEdit && (
+              <Button variant="secondary" size="sm" data-testid="task-details-edit" onClick={onEdit}>
+                {t('tasks.details.edit')}
+              </Button>
+            )}
+            <Button variant="secondary" size="sm" data-testid="task-details-close" onClick={onClose}>
+              {t('tasks.details.close')}
+            </Button>
+          </div>
         </header>
 
         {task.description && (

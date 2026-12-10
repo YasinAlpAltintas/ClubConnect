@@ -77,6 +77,13 @@ export default function DashboardPage({
   const [demotingMemberId, setDemotingMemberId] = useState<string | null>(null)
   const [demoteNotification, setDemoteNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
   const [isCreateTaskOpen, setIsCreateTaskOpen] = useState(false)
+  // INC-75: a new task can start linked to an event; an existing task can be edited.
+  const [newTaskEventId, setNewTaskEventId] = useState<string | undefined>(undefined)
+  const [editTaskId, setEditTaskId] = useState<string | null>(null)
+  // Event the calendar opens right away, e.g. from a task's event link (INC-75).
+  const [focusEventId, setFocusEventId] = useState<string | undefined>(undefined)
+  // Bumped on every request, so the same event opens again after it was closed.
+  const [focusCount, setFocusCount] = useState(0)
   // Task opened with its discussion (INC-39).
   const [openTaskId, setOpenTaskId] = useState<string | null>(null)
   // Month the calendar opens at when an event is picked in the Next events widget (INC-21).
@@ -153,7 +160,7 @@ export default function DashboardPage({
     queryKey: ['clubMembers', targetClubId, member.token],
     queryFn: () => getClubMembers(targetClubId!, member.token),
     // Admins also need the member list on the task board, to pick an assignee (INC-37).
-    enabled: !!targetClubId && !!member.token && (subView === 'members' || subView === 'tasks') && isClubAdmin,
+    enabled: !!targetClubId && !!member.token && (subView === 'members' || subView === 'tasks' || subView === 'calendar') && isClubAdmin,
     retry: false,
   })
 
@@ -177,7 +184,8 @@ export default function DashboardPage({
     queryKey: ['clubEvents', targetClubId, member.token],
     queryFn: () => getClubEvents(targetClubId!, undefined, member.token),
     // The calendar and the Next events widget on the overview (INC-21) use the same list.
-    enabled: !!targetClubId && !!member.token && (subView === 'calendar' || subView === 'overview'),
+    // The board needs the events too, to link tasks to them (INC-75).
+    enabled: !!targetClubId && !!member.token && (subView === 'calendar' || subView === 'overview' || subView === 'tasks'),
     retry: false,
   })
 
@@ -201,7 +209,8 @@ export default function DashboardPage({
     queryKey: ['clubTasks', targetClubId, member.token],
     queryFn: () => getClubTasks(targetClubId!, member.token),
     // The board and the My tasks widget on the overview (INC-20) use the same list.
-    enabled: !!targetClubId && !!member.token && (subView === 'tasks' || subView === 'overview'),
+    // The calendar lists the tasks linked to an event (INC-75).
+    enabled: !!targetClubId && !!member.token && (subView === 'tasks' || subView === 'overview' || subView === 'calendar'),
     retry: false,
   })
   const {
@@ -235,6 +244,18 @@ export default function DashboardPage({
       }
     }
   }, [tasksError, onSessionExpired])
+
+  // INC-75: open a task's linked event in the calendar, at its month.
+  const openEventInCalendar = (eventId: string) => {
+    const linked = clubEvents.find((e) => e.id === eventId)
+    setCalendarFocusDate(linked ? new Date(linked.startTimeUtc) : undefined)
+    setFocusEventId(eventId)
+    setFocusCount((n) => n + 1)
+    setOpenTaskId(null)
+    navigateToSubView('calendar')
+  }
+
+  const editTask = editTaskId ? clubTasks.find((task) => task.id === editTaskId) : undefined
 
   const navigateToSubView = (nextView: DashboardSubView) => {
     setSubView(nextView)
@@ -422,7 +443,10 @@ export default function DashboardPage({
           current={subView}
           isAdmin={isClubAdmin}
           onNavigate={(module) => {
-            if (module === 'calendar') setCalendarFocusDate(undefined)
+            if (module === 'calendar') {
+              setCalendarFocusDate(undefined)
+              setFocusEventId(undefined)
+            }
             navigateToSubView(module)
           }}
           collapsed={sidebarCollapsed}
@@ -510,8 +534,15 @@ export default function DashboardPage({
               />
 
               <ClubCalendarGrid
-                key={calendarFocusDate?.toISOString() ?? 'today'}
+                key={`${calendarFocusDate?.toISOString() ?? 'today'}-${focusEventId ?? ''}-${focusCount}`}
                 initialDate={calendarFocusDate}
+                initialEventId={focusEventId}
+                tasks={clubTasks}
+                onOpenTask={setOpenTaskId}
+                onAddTaskForEvent={(eventId) => {
+                  setNewTaskEventId(eventId)
+                  setIsCreateTaskOpen(true)
+                }}
                 events={clubEvents}
                 isLoading={isLoadingEvents}
                 isError={isEventsError}
@@ -618,7 +649,13 @@ export default function DashboardPage({
                 subtitleTestId="tasks-page-subtitle"
                 actions={
                   isClubAdmin ? (
-                    <Button data-testid="new-task-btn" onClick={() => setIsCreateTaskOpen(true)}>
+                    <Button
+                      data-testid="new-task-btn"
+                      onClick={() => {
+                        setNewTaskEventId(undefined)
+                        setIsCreateTaskOpen(true)
+                      }}
+                    >
                       <span aria-hidden="true">+</span>
                       <span>{t('tasks.newTaskButton')}</span>
                     </Button>
@@ -630,21 +667,6 @@ export default function DashboardPage({
                 <Alert tone="success" data-testid="task-created-notice" className="mb-4" role="status">
                   {taskCreatedNotice}
                 </Alert>
-              )}
-
-              {isCreateTaskOpen && currentClub && (
-                <CreateTaskModal
-                  clubId={currentClub.id}
-                  token={member.token}
-                  members={clubMembers}
-                  onClose={() => setIsCreateTaskOpen(false)}
-                  onCreated={(task) => {
-                    setIsCreateTaskOpen(false)
-                    setTaskCreatedNotice(t('tasks.created', { title: task.title }))
-                    setTimeout(() => setTaskCreatedNotice(null), 4000)
-                    void refetchTasks()
-                  }}
-                />
               )}
 
               <KanbanBoard
@@ -664,6 +686,7 @@ export default function DashboardPage({
                   await refetchTasks()
                 }}
                 onOpenTask={setOpenTaskId}
+                onOpenEvent={openEventInCalendar}
               />
             </div>
           ) : (
@@ -745,14 +768,52 @@ export default function DashboardPage({
       <SiteFooter variant="app" />
 
       {/* Task window with its discussion (INC-39), opened from the board or from My tasks (INC-20). */}
-      {currentClub && openTask && (subView === 'tasks' || subView === 'overview') && (
+      {currentClub && openTask && (subView === 'tasks' || subView === 'overview' || subView === 'calendar') && (
         <TaskDetailsModal
           clubId={currentClub.id}
           task={openTask}
           clubName={currentClub.name}
           token={member.token}
           currentMemberId={member.memberId}
+          onEdit={
+            isClubAdmin
+              ? () => {
+                  setEditTaskId(openTask.id)
+                  setOpenTaskId(null)
+                }
+              : undefined
+          }
+          onOpenEvent={openEventInCalendar}
           onClose={() => setOpenTaskId(null)}
+        />
+      )}
+
+      {/* New task (INC-37), optionally for an event, or editing a task (INC-75). */}
+      {currentClub && (isCreateTaskOpen || editTask) && (
+        <CreateTaskModal
+          key={editTask?.id ?? `new-${newTaskEventId ?? ''}`}
+          clubId={currentClub.id}
+          token={member.token}
+          members={clubMembers}
+          events={clubEvents}
+          initialEventId={newTaskEventId}
+          task={editTask}
+          onClose={() => {
+            setIsCreateTaskOpen(false)
+            setEditTaskId(null)
+          }}
+          onCreated={async (task) => {
+            const fromEvent = !editTask && newTaskEventId
+            setIsCreateTaskOpen(false)
+            setEditTaskId(null)
+            if (!editTask) {
+              setTaskCreatedNotice(t('tasks.created', { title: task.title }))
+              setTimeout(() => setTaskCreatedNotice(null), 4000)
+            }
+            await refetchTasks()
+            // Back to the event, which now lists the new task.
+            if (fromEvent) openEventInCalendar(newTaskEventId)
+          }}
         />
       )}
     </main>

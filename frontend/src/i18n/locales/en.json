@@ -359,6 +359,11 @@
       "successAttending": "You are now attending this event!",
       "successCancelled": "You have cancelled your attendance for this event.",
       "error": "Failed to update RSVP. Please try again."
+    },
+    "eventTasks": {
+      "title": "Tasks for this event",
+      "empty": "No tasks for this event yet.",
+      "add": "Add a task for this event"
     }
   },
   "tasks": {
@@ -393,7 +398,10 @@
         "description": "Description",
         "descriptionPlaceholder": "Optional details",
         "assignee": "Assignee",
-        "assignees": "Assignees"
+        "assignees": "Assignees",
+        "event": "Event",
+        "noEvent": "No event",
+        "dueDate": "Due date"
       },
       "cancel": "Cancel",
       "submit": "Create task",
@@ -424,7 +432,8 @@
       "commentRequired": "Write a comment first.",
       "commentTooLong": "A comment can be at most {{max}} characters.",
       "commentError": "The comment could not be saved. Your text is kept, so you can try again.",
-      "commentCount": "{{count}}/{{max}}"
+      "commentCount": "{{count}}/{{max}}",
+      "edit": "Edit"
     },
     "assignees": {
       "legend": "Assign to",
@@ -439,6 +448,16 @@
       "count_one": "{{count}} person",
       "count_other": "{{count}} people",
       "filterMine": "Assigned to me"
+    },
+    "editTask": {
+      "title": "Edit task",
+      "subtitle": "Change the details, due date or event.",
+      "submit": "Save changes"
+    },
+    "meta": {
+      "due": "Due {{date}}",
+      "event": "Event",
+      "openEvent": "Open event {{title}}"
     }
   },
   "onboarding": {

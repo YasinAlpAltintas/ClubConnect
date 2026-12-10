@@ -359,6 +359,11 @@
       "successAttending": "Je bent nu aangemeld voor dit evenement!",
       "successCancelled": "Je hebt je afgemeld voor dit evenement.",
       "error": "Kon aanmelding niet bijwerken. Probeer het opnieuw."
+    },
+    "eventTasks": {
+      "title": "Taken voor dit evenement",
+      "empty": "Nog geen taken voor dit evenement.",
+      "add": "Taak toevoegen voor dit evenement"
     }
   },
   "tasks": {
@@ -393,7 +398,10 @@
         "description": "Beschrijving",
         "descriptionPlaceholder": "Optionele details",
         "assignee": "Toegewezen aan",
-        "assignees": "Toegewezen leden"
+        "assignees": "Toegewezen leden",
+        "event": "Evenement",
+        "noEvent": "Geen evenement",
+        "dueDate": "Deadline"
       },
       "cancel": "Annuleren",
       "submit": "Taak aanmaken",
@@ -424,7 +432,8 @@
       "commentRequired": "Schrijf eerst een reactie.",
       "commentTooLong": "Een reactie mag maximaal {{max}} tekens bevatten.",
       "commentError": "De reactie kon niet opgeslagen worden. Je tekst blijft staan, zodat je het opnieuw kunt proberen.",
-      "commentCount": "{{count}}/{{max}}"
+      "commentCount": "{{count}}/{{max}}",
+      "edit": "Bewerken"
     },
     "assignees": {
       "legend": "Toewijzen aan",
@@ -439,6 +448,16 @@
       "count_one": "{{count}} persoon",
       "count_other": "{{count}} personen",
       "filterMine": "Aan mij toegewezen"
+    },
+    "editTask": {
+      "title": "Taak bewerken",
+      "subtitle": "Wijzig de details, de deadline of het evenement.",
+      "submit": "Wijzigingen opslaan"
+    },
+    "meta": {
+      "due": "Tegen {{date}}",
+      "event": "Evenement",
+      "openEvent": "Open evenement {{title}}"
     }
   },
   "onboarding": {

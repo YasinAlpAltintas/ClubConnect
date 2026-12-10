@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type ClubEventDto, createClubEvent, updateClubEvent, setEventRsvp } from '../lib/api'
+import { type ClubEventDto, type ClubTaskDto, createClubEvent, updateClubEvent, setEventRsvp, taskAssignees } from '../lib/api'
 import { Alert, Badge, Button, Card, ItemKindLabel, Modal, Spinner, itemKindEdge } from './ui'
 
 // Shared styles for the event form fields (create and edit dialogs).
@@ -19,6 +19,14 @@ export interface ClubCalendarGridProps {
   token?: string
   isAdmin?: boolean
   initialDate?: Date
+  /** Opens this event right away, e.g. from a task's event link (INC-75). */
+  initialEventId?: string
+  /** The club's tasks; the event window lists the ones linked to it (INC-75). */
+  tasks?: ClubTaskDto[]
+  /** Opens a linked task (INC-75). */
+  onOpenTask?: (taskId: string) => void
+  /** Shown to admins in the event window: creates a task linked to this event (INC-75). */
+  onAddTaskForEvent?: (eventId: string) => void
   onSelectEvent?: (event: ClubEventDto) => void
   onEventCreated?: (event: ClubEventDto) => void
   onEventUpdated?: (event: ClubEventDto) => void
@@ -39,6 +47,10 @@ export default function ClubCalendarGrid({
   token,
   isAdmin = false,
   initialDate,
+  initialEventId,
+  tasks,
+  onOpenTask,
+  onAddTaskForEvent,
   onSelectEvent,
   onEventCreated,
   onEventUpdated,
@@ -49,7 +61,9 @@ export default function ClubCalendarGrid({
 }: ClubCalendarGridProps) {
   const { t, i18n } = useTranslation()
   const [currentDate, setCurrentDate] = useState<Date>(() => initialDate ?? new Date())
-  const [selectedEvent, setSelectedEvent] = useState<ClubEventDto | null>(null)
+  const [selectedEvent, setSelectedEvent] = useState<ClubEventDto | null>(
+    () => (initialEventId ? events.find((e) => e.id === initialEventId) ?? null : null),
+  )
 
   // INC-24: Schedule New Event state
   const [isNewEventModalOpen, setIsNewEventModalOpen] = useState(false)
@@ -835,6 +849,67 @@ export default function ClubCalendarGrid({
                       <p data-testid="calendar-modal-description" className="text-aurora-text-secondary leading-relaxed">
                         {selectedEvent.description}
                       </p>
+                    </div>
+                  )}
+
+                  {/* INC-75: tasks that prepare this event */}
+                  {tasks && (
+                    <div data-testid="event-tasks-section" className="pt-2 border-t border-aurora-border/60">
+                      <p className="mb-2 text-[11px] font-semibold text-aurora-text-muted">
+                        {t('calendar.eventTasks.title')} ({tasks.filter((task) => task.eventId === selectedEvent.id).length})
+                      </p>
+                      {tasks.some((task) => task.eventId === selectedEvent.id) ? (
+                        <ul data-testid="event-tasks-list" className="max-h-40 space-y-1.5 overflow-y-auto pr-1">
+                          {tasks
+                            .filter((task) => task.eventId === selectedEvent.id)
+                            .map((task) => {
+                              const names = taskAssignees(task).map((a) => a.displayName.trim()).filter(Boolean)
+                              return (
+                                <li key={task.id}>
+                                  <button
+                                    type="button"
+                                    data-testid="event-task-item"
+                                    disabled={!onOpenTask}
+                                    onClick={() => {
+                                      setSelectedEvent(null)
+                                      onOpenTask?.(task.id)
+                                    }}
+                                    className="flex w-full items-center justify-between gap-2 rounded-lg bg-aurora-elevated px-2.5 py-1.5 text-left text-xs ring-1 ring-aurora-border enabled:cursor-pointer enabled:hover:ring-aurora-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
+                                  >
+                                    <span className="min-w-0">
+                                      <span className="block truncate font-medium text-aurora-text">{task.title}</span>
+                                      <span data-testid="event-task-assignees" className="block truncate text-[11px] text-aurora-text-secondary">
+                                        {names.length > 0 ? names.join(', ') : t('tasks.unassigned')}
+                                      </span>
+                                    </span>
+                                    <Badge size="sm" tone={task.status === 'done' ? 'success' : task.status === 'in_progress' ? 'primary' : 'neutral'}>
+                                      {t(`tasks.columns.${task.status}`)}
+                                    </Badge>
+                                  </button>
+                                </li>
+                              )
+                            })}
+                        </ul>
+                      ) : (
+                        <p data-testid="event-tasks-empty" className="text-[11px] italic text-aurora-text-muted">
+                          {t('calendar.eventTasks.empty')}
+                        </p>
+                      )}
+                      {isAdmin && onAddTaskForEvent && (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          data-testid="event-add-task-btn"
+                          className="mt-2"
+                          onClick={() => {
+                            const id = selectedEvent.id
+                            setSelectedEvent(null)
+                            onAddTaskForEvent(id)
+                          }}
+                        >
+                          {t('calendar.eventTasks.add')}
+                        </Button>
+                      )}
                     </div>
                   )}
 
