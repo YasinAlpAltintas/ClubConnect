@@ -23,14 +23,16 @@ test('club cards: two per row, full name, whole card opens the club, keyboard wo
 
   // At most two per row on desktop. The lobby can still shift (e.g. the name prompt appears after /me),
   // so read all three card tops in one go and retry until the layout has settled.
+  // offsetTop ignores the hover lift: after the login click the pointer can rest on a card (INC-107).
   const ids = [a, b, c].map((club) => `club-card-${club.id}`)
   await expect(page.getByTestId(ids[2])).toBeVisible()
+  await page.mouse.move(0, 0)
   await expect
     .poll(() =>
       page.evaluate(
         (testIds) =>
           new Set(
-            testIds.map((id) => Math.round(document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect().top)),
+            testIds.map((id) => (document.querySelector(`[data-testid="${id}"]`) as HTMLElement).offsetTop),
           ).size,
         ids,
       ),
