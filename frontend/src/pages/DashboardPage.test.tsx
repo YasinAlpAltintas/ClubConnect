@@ -451,12 +451,11 @@ describe('DashboardPage', () => {
       initialActiveClubId: 'club-alpha',
     })
 
-    const select = (await screen.findByTestId('kanban-task-assignee-select')) as HTMLSelectElement
-    await waitFor(() => expect(within(select).getAllByRole('option')).toHaveLength(2))
-    await user.selectOptions(select, 'mem-200')
+    await user.click(await screen.findByTestId('kanban-task-assignee-edit'))
+    await user.click(await screen.findByTestId('kanban-task-assignee-option-mem-200'))
 
-    expect(api.assignClubTask).toHaveBeenCalledWith('club-alpha', 'task-1', 'mem-200', dummyMember.token)
-    await waitFor(() => expect((screen.getByTestId('kanban-task-assignee-select') as HTMLSelectElement).value).toBe('mem-200'))
+    expect(api.assignClubTask).toHaveBeenCalledWith('club-alpha', 'task-1', ['mem-200'], dummyMember.token)
+    await waitFor(() => expect(screen.getByTestId('kanban-task-assignee')).toHaveTextContent('Sara Peeters'))
     expect(api.getClubTasks).toHaveBeenCalledTimes(2)
   })
 
@@ -491,20 +490,19 @@ describe('DashboardPage', () => {
     await user.click(await screen.findByTestId('new-task-btn'))
     await user.type(screen.getByTestId('new-task-title-input'), 'Book the sports hall')
     await user.type(screen.getByTestId('new-task-description-input'), 'Reserve it for Demo Day')
-    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(3))
-    await user.selectOptions(screen.getByTestId('new-task-assignee-select'), 'mem-200')
+    await user.click(await screen.findByTestId('new-task-assignee-option-mem-200'))
     await user.click(screen.getByTestId('new-task-submit-btn'))
 
     expect(api.createClubTask).toHaveBeenCalledWith(
       'club-alpha',
-      { title: 'Book the sports hall', description: 'Reserve it for Demo Day', assigneeMemberId: 'mem-200' },
+      { title: 'Book the sports hall', description: 'Reserve it for Demo Day', assigneeMemberIds: ['mem-200'] },
       dummyMember.token,
     )
     expect(await screen.findByTestId('task-created-notice')).toHaveTextContent('Book the sports hall')
     expect(screen.queryByTestId('new-task-modal')).not.toBeInTheDocument()
     const todoColumn = await screen.findByTestId('kanban-column-todo')
     expect(await within(todoColumn).findByText('Book the sports hall')).toBeInTheDocument()
-    expect(within(todoColumn).getByText('Sara Peeters')).toBeInTheDocument()
+    expect(within(todoColumn).getByTestId('kanban-task-assignee')).toHaveTextContent('Sara Peeters')
   })
 
   it('allows regular Club Member to view calendar without access denied', async () => {

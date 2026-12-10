@@ -49,7 +49,8 @@ public class CreateClubTaskUseCase(IClubRepository clubRepository)
             return CreateClubTaskOutcome.InvalidInput($"Task description cannot exceed {MaxDescriptionLength} characters.");
         }
 
-        if (command.AssigneeMemberId == Guid.Empty)
+        var assigneeIds = TaskAssigneeRules.Resolve(command.AssigneeMemberIds, command.AssigneeMemberId);
+        if (assigneeIds.Any(id => id == Guid.Empty))
         {
             return CreateClubTaskOutcome.InvalidInput("Assignee member ID must be a valid non-empty GUID.");
         }
@@ -66,13 +67,10 @@ public class CreateClubTaskUseCase(IClubRepository clubRepository)
             return CreateClubTaskOutcome.Forbidden("Only Club Admins can create tasks.");
         }
 
-        if (command.AssigneeMemberId is Guid assigneeId)
+        var problem = await TaskAssigneeRules.ValidateAsync(clubRepository, command.ClubId, assigneeIds, cancellationToken).ConfigureAwait(false);
+        if (problem is not null)
         {
-            var assignee = await clubRepository.GetClubMemberAsync(command.ClubId, assigneeId, cancellationToken).ConfigureAwait(false);
-            if (assignee is null)
-            {
-                return CreateClubTaskOutcome.InvalidInput("The selected assignee is not a member of this club.");
-            }
+            return CreateClubTaskOutcome.InvalidInput(problem);
         }
 
         var task = new ClubTask
@@ -82,10 +80,14 @@ public class CreateClubTaskUseCase(IClubRepository clubRepository)
             Title = trimmedTitle,
             Description = trimmedDescription,
             Status = ClubTaskStatus.ToDo,
-            AssigneeMemberId = command.AssigneeMemberId,
             CreatedByMemberId = command.AdminMemberId,
             CreatedAtUtc = DateTimeOffset.UtcNow
         };
+        var assignedAt = task.CreatedAtUtc;
+        for (var i = 0; i < assigneeIds.Count; i++)
+        {
+            task.Assignees.Add(new ClubTaskAssignee { TaskId = task.Id, MemberId = assigneeIds[i], AssignedAtUtc = assignedAt.AddTicks(i) });
+        }
 
         var created = await clubRepository.CreateTaskAsync(task, cancellationToken).ConfigureAwait(false);
         return CreateClubTaskOutcome.Success(created);

@@ -23,7 +23,8 @@ public class AssignClubTaskUseCase(IClubRepository clubRepository)
             return AssignClubTaskOutcome.InvalidInput("Club, task and member IDs must be valid non-empty GUIDs.");
         }
 
-        if (command.AssigneeMemberId == Guid.Empty)
+
+        if (TaskAssigneeRules.Resolve(command.AssigneeMemberIds, command.AssigneeMemberId).Any(id => id == Guid.Empty))
         {
             return AssignClubTaskOutcome.InvalidInput("Assignee member ID must be a valid non-empty GUID.");
         }
@@ -46,18 +47,17 @@ public class AssignClubTaskUseCase(IClubRepository clubRepository)
             return AssignClubTaskOutcome.NotFound("Task not found.");
         }
 
-        if (command.AssigneeMemberId is Guid assigneeId)
+        var assigneeIds = TaskAssigneeRules.Resolve(command.AssigneeMemberIds, command.AssigneeMemberId);
+        var problem = await TaskAssigneeRules.ValidateAsync(clubRepository, command.ClubId, assigneeIds, cancellationToken).ConfigureAwait(false);
+        if (problem is not null)
         {
-            var assignee = await clubRepository.GetClubMemberAsync(command.ClubId, assigneeId, cancellationToken).ConfigureAwait(false);
-            if (assignee is null)
-            {
-                return AssignClubTaskOutcome.InvalidInput("The selected assignee is not a member of this club.");
-            }
+            return AssignClubTaskOutcome.InvalidInput(problem);
         }
 
-        var updated = await clubRepository.UpdateTaskAssigneeAsync(command.ClubId, command.TaskId, command.AssigneeMemberId, cancellationToken).ConfigureAwait(false);
+        var before = task.Assignees.Select(a => a.MemberId).ToHashSet();
+        var updated = await clubRepository.UpdateTaskAssigneesAsync(command.ClubId, command.TaskId, assigneeIds, cancellationToken).ConfigureAwait(false);
         return updated is null
             ? AssignClubTaskOutcome.NotFound("Task not found.")
-            : AssignClubTaskOutcome.Success(updated);
+            : AssignClubTaskOutcome.Success(updated, assigneeIds.Where(id => !before.Contains(id)).ToList());
     }
 }

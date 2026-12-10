@@ -392,7 +392,8 @@
         "titlePlaceholder": "bv. Sporthal reserveren",
         "description": "Beschrijving",
         "descriptionPlaceholder": "Optionele details",
-        "assignee": "Toegewezen aan"
+        "assignee": "Toegewezen aan",
+        "assignees": "Toegewezen leden"
       },
       "cancel": "Annuleren",
       "submit": "Taak aanmaken",
@@ -424,6 +425,20 @@
       "commentTooLong": "Een reactie mag maximaal {{max}} tekens bevatten.",
       "commentError": "De reactie kon niet opgeslagen worden. Je tekst blijft staan, zodat je het opnieuw kunt proberen.",
       "commentCount": "{{count}}/{{max}}"
+    },
+    "assignees": {
+      "legend": "Toewijzen aan",
+      "picked": "{{count}} van {{max}}",
+      "limit": "Een taak kan maximaal {{max}} toegewezen leden hebben.",
+      "noMembers": "Nog geen leden om te kiezen.",
+      "edit": "Wijzig",
+      "you": "Jij",
+      "youName": "{{name}} (jij)",
+      "unknown": "Onbekend lid",
+      "label": "Toegewezen aan {{names}}",
+      "count_one": "{{count}} persoon",
+      "count_other": "{{count}} personen",
+      "filterMine": "Aan mij toegewezen"
     }
   },
   "onboarding": {
@@ -500,7 +515,9 @@
       "loading": "Je taken laden…",
       "error": "Je taken konden niet geladen worden.",
       "empty": "Geen openstaande taken voor jou. Top!",
-      "openBoard": "Takenbord openen"
+      "openBoard": "Takenbord openen",
+      "sharedWith_one": "Gedeeld met 1 ander",
+      "sharedWith_other": "Gedeeld met {{count}} anderen"
     },
     "nextEvents": {
       "title": "Volgende activiteiten",

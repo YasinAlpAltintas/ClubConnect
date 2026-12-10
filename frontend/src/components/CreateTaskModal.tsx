@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type ClubMemberDto, type ClubTaskDto, createClubTask } from '../lib/api'
+import { AssigneeChecklist } from './TaskAssignees'
 import { Alert, Button, Modal } from './ui'
 
 const FIELD_CLASS =
@@ -36,7 +37,7 @@ export default function CreateTaskModal({
   const { t } = useTranslation()
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [assigneeId, setAssigneeId] = useState('')
+  const [assigneeIds, setAssigneeIds] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -66,7 +67,7 @@ export default function CreateTaskModal({
         {
           title: trimmedTitle,
           description: description.trim() || undefined,
-          assigneeMemberId: assigneeId || undefined,
+          assigneeMemberIds: assigneeIds.length > 0 ? assigneeIds : undefined,
         },
         token,
       )
@@ -146,25 +147,14 @@ export default function CreateTaskModal({
           />
         </div>
 
-        <div>
-          <label htmlFor="new-task-assignee-select" className={LABEL_CLASS}>
-            {t('tasks.newTask.fields.assignee')}
-          </label>
-          <select
-            id="new-task-assignee-select"
-            data-testid="new-task-assignee-select"
-            value={assigneeId}
-            onChange={(e) => setAssigneeId(e.target.value)}
-            className={FIELD_CLASS}
-          >
-            <option value="">{t('tasks.unassigned')}</option>
-            {members.map((m) => (
-              <option key={m.memberId} value={m.memberId}>
-                {m.displayName?.trim() || m.email}
-              </option>
-            ))}
-          </select>
-        </div>
+        <AssigneeChecklist
+          members={members}
+          selected={assigneeIds}
+          onChange={setAssigneeIds}
+          disabled={isSubmitting}
+          testIdPrefix="new-task-assignee"
+          legend={t('tasks.newTask.fields.assignees')}
+        />
 
         <div className="flex items-center justify-end gap-3 border-t border-aurora-border/60 pt-4">
           <Button variant="secondary" data-testid="new-task-cancel-btn" onClick={onClose} disabled={isSubmitting}>

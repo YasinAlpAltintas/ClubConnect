@@ -35,12 +35,18 @@ public class AssignClubTaskUseCaseTests
             .ReturnsAsync(taskExists ? new ClubTask { Id = _taskId, ClubId = _clubId, Title = "Task" } : null);
         _clubRepoMock.Setup(r => r.GetClubMemberAsync(_clubId, _memberId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(assigneeIsMember ? new ClubMemberDetail(_memberId, "Sara", "sara@example.com", "Club Member", DateTimeOffset.UtcNow) : null);
-        _clubRepoMock.Setup(r => r.UpdateTaskAssigneeAsync(_clubId, _taskId, It.IsAny<Guid?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((Guid _, Guid _, Guid? a, CancellationToken _) => new ClubTask { Id = _taskId, ClubId = _clubId, Title = "Task", AssigneeMemberId = a });
+        _clubRepoMock.Setup(r => r.UpdateTaskAssigneesAsync(_clubId, _taskId, It.IsAny<IReadOnlyList<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Guid _, Guid _, IReadOnlyList<Guid> ids, CancellationToken _) => new ClubTask
+            {
+                Id = _taskId,
+                ClubId = _clubId,
+                Title = "Task",
+                Assignees = ids.Select(id => new ClubTaskAssignee { MemberId = id }).ToList(),
+            });
     }
 
     private void VerifyNoUpdate() =>
-        _clubRepoMock.Verify(r => r.UpdateTaskAssigneeAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<Guid?>(), It.IsAny<CancellationToken>()), Times.Never);
+        _clubRepoMock.Verify(r => r.UpdateTaskAssigneesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<IReadOnlyList<Guid>>(), It.IsAny<CancellationToken>()), Times.Never);
 
     [Fact]
     public async Task ExecuteAsync_NullCommand_ReturnsInvalidInput()
@@ -58,7 +64,7 @@ public class AssignClubTaskUseCaseTests
         var outcome = await CreateUseCase().ExecuteAsync(Command(_memberId));
 
         Assert.Equal(AssignClubTaskStatus.Success, outcome.Status);
-        Assert.Equal(_memberId, outcome.Task!.AssigneeMemberId);
+        Assert.Equal(_memberId, outcome.Task!.FirstAssigneeId());
     }
 
     [Fact]
@@ -69,8 +75,8 @@ public class AssignClubTaskUseCaseTests
         var outcome = await CreateUseCase().ExecuteAsync(Command(null));
 
         Assert.Equal(AssignClubTaskStatus.Success, outcome.Status);
-        Assert.Null(outcome.Task!.AssigneeMemberId);
-        _clubRepoMock.Verify(r => r.UpdateTaskAssigneeAsync(_clubId, _taskId, null, It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Null(outcome.Task!.FirstAssigneeId());
+        _clubRepoMock.Verify(r => r.UpdateTaskAssigneesAsync(_clubId, _taskId, It.Is<IReadOnlyList<Guid>>(l => l.Count == 0), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

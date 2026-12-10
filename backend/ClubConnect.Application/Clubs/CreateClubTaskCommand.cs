@@ -16,4 +16,10 @@ public sealed record CreateClubTaskCommand
 
     /// <summary>Optional member to assign the task to; must be a member of the same club.</summary>
     public Guid? AssigneeMemberId { get; init; }
+
+    /// <summary>
+    /// The members to assign, at most 5 (INC-89). When set, <see cref="AssigneeMemberId"/> is ignored;
+    /// that single id stays supported for older clients.
+    /// </summary>
+    public IReadOnlyList<Guid>? AssigneeMemberIds { get; init; }
 }

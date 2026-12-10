@@ -50,7 +50,7 @@ public class ClubRepositoryTests : IDisposable
         var now = DateTimeOffset.UtcNow;
         await _context.Tasks.AddRangeAsync(
             new ClubTask { ClubId = clubA.Id, Title = "Second", CreatedByMemberId = member.Id, CreatedAtUtc = now },
-            new ClubTask { ClubId = clubA.Id, Title = "First", AssigneeMemberId = member.Id, CreatedByMemberId = member.Id, CreatedAtUtc = now.AddMinutes(-5) },
+            new ClubTask { ClubId = clubA.Id, Title = "First", Assignees = TaskTestExtensions.AssigneesOf(member.Id), CreatedByMemberId = member.Id, CreatedAtUtc = now.AddMinutes(-5) },
             new ClubTask { ClubId = clubB.Id, Title = "Other club", CreatedByMemberId = member.Id, CreatedAtUtc = now });
         await _context.SaveChangesAsync();
         _context.ChangeTracker.Clear();
@@ -58,8 +58,8 @@ public class ClubRepositoryTests : IDisposable
         var tasks = await NewRepository().GetTasksForClubAsync(clubA.Id, CancellationToken.None);
 
         Assert.Equal(new[] { "First", "Second" }, tasks.Select(t => t.Title));
-        Assert.Equal("Test Member", tasks[0].Assignee?.DisplayName);
-        Assert.Null(tasks[1].Assignee);
+        Assert.Equal("Test Member", tasks[0].Assignees.Single().Member?.DisplayName);
+        Assert.Empty(tasks[1].Assignees);
     }
 
     [Fact]

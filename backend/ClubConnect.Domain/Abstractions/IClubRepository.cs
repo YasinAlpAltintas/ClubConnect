@@ -196,13 +196,14 @@ public interface IClubRepository
         CancellationToken cancellationToken);
 
     /// <summary>
-    /// Sets or clears the assignee of a task in a club (INC-38).
-    /// Returns the updated task with its assignee loaded, or <c>null</c> if the task was not found in the club.
+    /// Replaces the assignees of a task in a club (INC-38, INC-89): members not in the list are removed,
+    /// new ones are added, the rest keep their place. Returns the updated task with its assignees loaded,
+    /// or <c>null</c> if the task was not found in the club.
     /// </summary>
-    Task<ClubTask?> UpdateTaskAssigneeAsync(
+    Task<ClubTask?> UpdateTaskAssigneesAsync(
         Guid clubId,
         Guid taskId,
-        Guid? assigneeMemberId,
+        IReadOnlyList<Guid> assigneeMemberIds,
         CancellationToken cancellationToken);
 
     /// <summary>

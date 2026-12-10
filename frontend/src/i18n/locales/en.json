@@ -392,7 +392,8 @@
         "titlePlaceholder": "e.g. Book the sports hall",
         "description": "Description",
         "descriptionPlaceholder": "Optional details",
-        "assignee": "Assignee"
+        "assignee": "Assignee",
+        "assignees": "Assignees"
       },
       "cancel": "Cancel",
       "submit": "Create task",
@@ -424,6 +425,20 @@
       "commentTooLong": "A comment can be at most {{max}} characters.",
       "commentError": "The comment could not be saved. Your text is kept, so you can try again.",
       "commentCount": "{{count}}/{{max}}"
+    },
+    "assignees": {
+      "legend": "Assign to",
+      "picked": "{{count}} of {{max}}",
+      "limit": "A task can have at most {{max}} assignees.",
+      "noMembers": "No members to pick yet.",
+      "edit": "Edit",
+      "you": "You",
+      "youName": "{{name}} (you)",
+      "unknown": "Unknown member",
+      "label": "Assigned to {{names}}",
+      "count_one": "{{count}} person",
+      "count_other": "{{count}} people",
+      "filterMine": "Assigned to me"
     }
   },
   "onboarding": {
@@ -500,7 +515,9 @@
       "loading": "Loading your tasks…",
       "error": "Your tasks could not be loaded.",
       "empty": "No open tasks for you. Nice!",
-      "openBoard": "Open task board"
+      "openBoard": "Open task board",
+      "sharedWith_one": "Shared with 1 other",
+      "sharedWith_other": "Shared with {{count}} others"
     },
     "nextEvents": {
       "title": "Next events",

@@ -156,9 +156,6 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("AssigneeMemberId")
-                        .HasColumnType("uuid");
-
                     b.Property<Guid>("ClubId")
                         .HasColumnType("uuid");
 
@@ -184,14 +181,31 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AssigneeMemberId");
-
                     b.HasIndex("CreatedByMemberId");
 
                     b.HasIndex("ClubId", "Status")
                         .HasDatabaseName("IX_ClubTasks_ClubId_Status");
 
                     b.ToTable("ClubTasks", (string)null);
+                });
+
+            modelBuilder.Entity("ClubConnect.Domain.Entities.ClubTaskAssignee", b =>
+                {
+                    b.Property<Guid>("TaskId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("AssignedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("TaskId", "MemberId");
+
+                    b.HasIndex("MemberId")
+                        .HasDatabaseName("IX_ClubTaskAssignees_MemberId");
+
+                    b.ToTable("ClubTaskAssignees", (string)null);
                 });
 
             modelBuilder.Entity("ClubConnect.Domain.Entities.InventoryItem", b =>
@@ -421,11 +435,6 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("ClubConnect.Domain.Entities.ClubTask", b =>
                 {
-                    b.HasOne("ClubConnect.Domain.Entities.Member", "Assignee")
-                        .WithMany()
-                        .HasForeignKey("AssigneeMemberId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
                     b.HasOne("ClubConnect.Domain.Entities.Club", "Club")
                         .WithMany("Tasks")
                         .HasForeignKey("ClubId")
@@ -438,11 +447,28 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Assignee");
-
                     b.Navigation("Club");
 
                     b.Navigation("CreatedByMember");
+                });
+
+            modelBuilder.Entity("ClubConnect.Domain.Entities.ClubTaskAssignee", b =>
+                {
+                    b.HasOne("ClubConnect.Domain.Entities.Member", "Member")
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ClubConnect.Domain.Entities.ClubTask", "Task")
+                        .WithMany("Assignees")
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Member");
+
+                    b.Navigation("Task");
                 });
 
             modelBuilder.Entity("ClubConnect.Domain.Entities.InventoryItem", b =>
@@ -614,6 +640,8 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("ClubConnect.Domain.Entities.ClubTask", b =>
                 {
+                    b.Navigation("Assignees");
+
                     b.Navigation("Comments");
                 });
 

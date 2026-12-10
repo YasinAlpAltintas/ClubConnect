@@ -1,7 +1,8 @@
 import { type FormEvent, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { type ClubTaskDto, type TaskCommentDto, addTaskComment, getTaskComments } from '../lib/api'
+import { type ClubTaskDto, type TaskCommentDto, addTaskComment, getTaskComments, taskAssignees } from '../lib/api'
+import { AssigneeAvatars } from './TaskAssignees'
 import { Alert, Badge, Button, ItemKindLabel, Modal, Spinner, itemKindEdge } from './ui'
 
 /** Same limit as the server (INC-40). */
@@ -13,6 +14,8 @@ export interface TaskDetailsModalProps {
   /** Shown in the label at the top (INC-88). */
   clubName?: string
   token?: string
+  /** The logged-in member, to mark the task as theirs (INC-89). */
+  currentMemberId?: string
   onClose: () => void
   getCommentsFn?: typeof getTaskComments
   addCommentFn?: typeof addTaskComment
@@ -27,6 +30,7 @@ export default function TaskDetailsModal({
   task,
   clubName,
   token,
+  currentMemberId,
   onClose,
   getCommentsFn = getTaskComments,
   addCommentFn = addTaskComment,
@@ -89,7 +93,7 @@ export default function TaskDetailsModal({
             </h2>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-aurora-text-secondary">
               <Badge size="sm">{t(`tasks.columns.${task.status}`)}</Badge>
-              <span>{task.assigneeDisplayName?.trim() || t('tasks.unassigned')}</span>
+              <AssigneeAvatars assignees={taskAssignees(task)} currentMemberId={currentMemberId} />
             </div>
           </div>
           <Button variant="secondary" size="sm" data-testid="task-details-close" onClick={onClose}>

@@ -55,6 +55,26 @@ describe('MyTasksWidget (INC-20)', () => {
     expect(screen.getByTestId('my-tasks-count')).toHaveTextContent('3 tasks')
   })
 
+  it('includes tasks I share with others, and says how many others (INC-89)', () => {
+    setup({
+      tasks: [
+        task({
+          id: 'shared',
+          title: 'Shared work',
+          assigneeMemberId: 'm-other',
+          assignees: [
+            { memberId: 'm-other', displayName: 'Other' },
+            { memberId: ME, displayName: 'Me' },
+            { memberId: 'm-third', displayName: 'Third' },
+          ],
+        }),
+      ],
+    })
+
+    expect(screen.getByTestId('my-tasks-item')).toHaveTextContent('Shared work')
+    expect(screen.getByTestId('my-tasks-shared')).toHaveTextContent('Shared with 2 others')
+  })
+
   it('opens a task when it is clicked (TC-20-03)', () => {
     const { onOpenTask } = setup()
 

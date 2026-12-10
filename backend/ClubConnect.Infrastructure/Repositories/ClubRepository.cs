@@ -412,6 +412,14 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
         }
 
         context.Memberships.Remove(membership);
+
+        // INC-89: someone who leaves the club is no longer assigned to its tasks.
+        var assignments = await context.TaskAssignees
+            .Where(a => a.MemberId == memberId && a.Task!.ClubId == clubId)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        context.TaskAssignees.RemoveRange(assignments);
+
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;
     }
@@ -459,7 +467,7 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
     {
         return await context.Tasks
             .AsNoTracking()
-            .Include(t => t.Assignee)
+            .Include(t => t.Assignees).ThenInclude(a => a.Member)
             .Where(t => t.ClubId == clubId)
             .OrderBy(t => t.CreatedAtUtc)
             .ToListAsync(cancellationToken)
@@ -473,9 +481,9 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
         await context.Tasks.AddAsync(task, cancellationToken).ConfigureAwait(false);
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-        if (task.AssigneeMemberId is not null)
+        foreach (var assignee in task.Assignees)
         {
-            await context.Entry(task).Reference(t => t.Assignee).LoadAsync(cancellationToken).ConfigureAwait(false);
+            await context.Entry(assignee).Reference(a => a.Member).LoadAsync(cancellationToken).ConfigureAwait(false);
         }
 
         return task;
@@ -614,18 +622,20 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
     {
         return await context.Tasks
             .AsNoTracking()
-            .Include(t => t.Assignee)
+            .Include(t => t.Assignees).ThenInclude(a => a.Member)
             .FirstOrDefaultAsync(t => t.Id == taskId && t.ClubId == clubId, cancellationToken)
             .ConfigureAwait(false);
     }
 
-    public async Task<ClubTask?> UpdateTaskAssigneeAsync(
+    public async Task<ClubTask?> UpdateTaskAssigneesAsync(
         Guid clubId,
         Guid taskId,
-        Guid? assigneeMemberId,
+        IReadOnlyList<Guid> assigneeMemberIds,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(assigneeMemberIds);
         var task = await context.Tasks
+            .Include(t => t.Assignees)
             .FirstOrDefaultAsync(t => t.Id == taskId && t.ClubId == clubId, cancellationToken)
             .ConfigureAwait(false);
         if (task is null)
@@ -633,13 +643,25 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
             return null;
         }
 
-        task.AssigneeMemberId = assigneeMemberId;
-        task.Assignee = null;
+        var wanted = assigneeMemberIds.Distinct().ToList();
+        foreach (var removed in task.Assignees.Where(a => !wanted.Contains(a.MemberId)).ToList())
+        {
+            task.Assignees.Remove(removed);
+        }
+
+        // Stagger the timestamps so newly added members keep the order they were given in.
+        var now = DateTimeOffset.UtcNow;
+        var position = 0;
+        foreach (var memberId in wanted.Where(id => task.Assignees.All(a => a.MemberId != id)))
+        {
+            task.Assignees.Add(new ClubTaskAssignee { TaskId = task.Id, MemberId = memberId, AssignedAtUtc = now.AddTicks(position++) });
+        }
+
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-        if (assigneeMemberId is not null)
+        foreach (var assignee in task.Assignees)
         {
-            await context.Entry(task).Reference(t => t.Assignee).LoadAsync(cancellationToken).ConfigureAwait(false);
+            await context.Entry(assignee).Reference(a => a.Member).LoadAsync(cancellationToken).ConfigureAwait(false);
         }
 
         return task;
@@ -652,7 +674,7 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
         CancellationToken cancellationToken)
     {
         var task = await context.Tasks
-            .Include(t => t.Assignee)
+            .Include(t => t.Assignees).ThenInclude(a => a.Member)
             .FirstOrDefaultAsync(t => t.Id == taskId && t.ClubId == clubId, cancellationToken)
             .ConfigureAwait(false);
         if (task is null)

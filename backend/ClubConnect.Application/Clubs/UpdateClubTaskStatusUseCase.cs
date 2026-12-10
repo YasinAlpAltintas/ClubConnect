@@ -70,7 +70,7 @@ public class UpdateClubTaskStatusUseCase(IClubRepository clubRepository)
             return UpdateClubTaskStatusOutcome.NotFound("Task not found.");
         }
 
-        var isAssignee = task.AssigneeMemberId == command.MemberId;
+        var isAssignee = task.Assignees.Any(a => a.MemberId == command.MemberId);
         var isAdmin = string.Equals(member.Role, ClubAdminRole, StringComparison.Ordinal);
         if (!isAssignee && !isAdmin)
         {

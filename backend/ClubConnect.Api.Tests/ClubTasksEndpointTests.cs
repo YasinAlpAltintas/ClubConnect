@@ -136,7 +136,7 @@ public class ClubTasksEndpointTests : IClassFixture<ApiTestFixture>
                 Title = "Book the hall",
                 Description = "Reserve the main hall for Friday",
                 Status = ClubTaskStatus.ToDo,
-                AssigneeMemberId = admin.Id,
+                Assignees = TaskTestExtensions.AssigneesOf(admin.Id),
                 CreatedByMemberId = admin.Id,
                 CreatedAtUtc = now.AddMinutes(-3)
             },

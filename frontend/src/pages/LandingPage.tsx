@@ -23,7 +23,7 @@ const PREVIEW_DATE = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1)
 const PREVIEW_TASKS: ClubTaskDto[] = [
   { id: 'p-t1', clubId: 'preview', title: 'Book the sports hall', description: 'Reserve the main hall for Demo Day.', status: 'todo', assigneeMemberId: 'p-m2', assigneeDisplayName: 'Sara Peeters', createdAtUtc: '2026-11-20T10:00:00Z' },
   { id: 'p-t2', clubId: 'preview', title: 'Order new servo motors', description: null, status: 'todo', assigneeMemberId: null, assigneeDisplayName: null, createdAtUtc: '2026-11-21T10:00:00Z' },
-  { id: 'p-t3', clubId: 'preview', title: 'Update the sponsor deck', description: 'Add photos from the last competition.', status: 'in_progress', assigneeMemberId: 'p-m1', assigneeDisplayName: 'Alex Janssens', createdAtUtc: '2026-11-22T10:00:00Z' },
+  { id: 'p-t3', clubId: 'preview', title: 'Update the sponsor deck', description: 'Add photos from the last competition.', status: 'in_progress', assigneeMemberId: 'p-m1', assigneeDisplayName: 'Alex Janssens', createdAtUtc: '2026-11-22T10:00:00Z', assignees: [{ memberId: 'p-m1', displayName: 'Alex Janssens' }, { memberId: 'p-m2', displayName: 'Sara Peeters' }, { memberId: 'p-m3', displayName: 'Lena Maes' }, { memberId: 'p-m4', displayName: 'Tom Wouters' }] },
   { id: 'p-t4', clubId: 'preview', title: 'Send the November newsletter', description: null, status: 'done', assigneeMemberId: 'p-m3', assigneeDisplayName: 'Lena Maes', createdAtUtc: '2026-11-23T10:00:00Z' },
 ]
 
