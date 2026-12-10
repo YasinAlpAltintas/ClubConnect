@@ -660,7 +660,6 @@
     "subtitle": "Your preferences and account, in one place.",
     "back": "Back",
     "sectionsLabel": "Settings sections",
-    "comingSoon": "More options for this section are coming soon.",
     "sections": {
       "appearance": {
         "title": "Appearance",
@@ -738,6 +737,32 @@
         }
       },
       "savedToAccount": "Changes apply right away and are saved to your account."
+    },
+    "accessibility": {
+      "motion": "Reduce motion",
+      "motionHint": "Fewer animations and transitions, for example when you are sensitive to motion.",
+      "motionOptions": {
+        "system": {
+          "title": "System",
+          "hint": "Follow the setting of this device."
+        },
+        "on": {
+          "title": "On",
+          "hint": "Always reduce animations."
+        },
+        "off": {
+          "title": "Off",
+          "hint": "Always show animations."
+        }
+      },
+      "textSize": "Text size",
+      "textSizes": {
+        "default": "Default",
+        "large": "Large",
+        "x-large": "Extra large"
+      },
+      "highContrast": "High contrast",
+      "highContrastHint": "Stronger text and borders, within the current theme."
     }
   },
   "preferences": {

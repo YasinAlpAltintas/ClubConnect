@@ -1,6 +1,19 @@
 import i18n, { type SupportedLanguage } from '../i18n'
 import { getMemberPreferences, updateMemberPreferences, type MemberPreferencesDto, type MemberPreferencesUpdate } from './api'
-import { ACCENTS, DENSITIES, getAppearance, setAccent, setDensity, subscribeAppearance, type Accent, type Density } from './appearance'
+import {
+  ACCENTS,
+  DENSITIES,
+  getAppearance,
+  REDUCE_MOTION,
+  setAccent,
+  setDensity,
+  setHighContrast,
+  setReduceMotion,
+  setTextSize,
+  subscribeAppearance,
+  TEXT_SIZES,
+  type Appearance,
+} from './appearance'
 import { getThemeChoice, setThemeChoice, subscribeTheme, THEME_CHOICES, type ThemeChoice } from './useTheme'
 
 /**
@@ -8,18 +21,17 @@ import { getThemeChoice, setThemeChoice, subscribeTheme, THEME_CHOICES, type The
  *
  * - After login, the account's saved preferences are applied. An account that never saved any
  *   (updatedAtUtc is null) takes the device's current choices instead, so they are not lost.
- * - Every later change of theme, accent, density or language is saved to the account.
+ * - Every later change of theme, appearance (accent, density, reduce motion, text size, high contrast)
+ *   or language is saved to the account.
  * - If saving fails, the change is undone and onError is called.
- *
- * Reduce motion, text size and high contrast are stored by the API already; their controls follow in INC-56.
  */
 
-interface Synced {
+interface Synced extends Appearance {
   theme: ThemeChoice
-  accent: Accent
-  density: Density
   language: SupportedLanguage
 }
+
+const APPEARANCE_KEYS = ['accent', 'density', 'reduceMotion', 'textSize', 'highContrast'] as const
 
 const LANGUAGES: readonly SupportedLanguage[] = ['en', 'nl-BE']
 const LOAD_TIMEOUT_MS = 2500
@@ -30,8 +42,7 @@ function currentLanguage(): SupportedLanguage {
 }
 
 function readDevice(): Synced {
-  const { accent, density } = getAppearance()
-  return { theme: getThemeChoice(), accent, density, language: currentLanguage() }
+  return { ...getAppearance(), theme: getThemeChoice(), language: currentLanguage() }
 }
 
 function fromAccount(prefs: MemberPreferencesDto, device: Synced): Synced {
@@ -41,6 +52,9 @@ function fromAccount(prefs: MemberPreferencesDto, device: Synced): Synced {
     theme: pick(prefs.theme, THEME_CHOICES, device.theme),
     accent: pick(prefs.accent, ACCENTS, device.accent),
     density: pick(prefs.density, DENSITIES, device.density),
+    reduceMotion: pick(prefs.reduceMotion, REDUCE_MOTION, device.reduceMotion),
+    textSize: pick(prefs.textSize, TEXT_SIZES, device.textSize),
+    highContrast: typeof prefs.highContrast === 'boolean' ? prefs.highContrast : device.highContrast,
     language: pick(prefs.language, LANGUAGES, device.language),
   }
 }
@@ -50,14 +64,18 @@ function applyToDevice(values: Synced) {
   if (device.theme !== values.theme) setThemeChoice(values.theme)
   if (device.accent !== values.accent) setAccent(values.accent)
   if (device.density !== values.density) setDensity(values.density)
+  if (device.reduceMotion !== values.reduceMotion) setReduceMotion(values.reduceMotion)
+  if (device.textSize !== values.textSize) setTextSize(values.textSize)
+  if (device.highContrast !== values.highContrast) setHighContrast(values.highContrast)
   if (device.language !== values.language) void i18n.changeLanguage(values.language)
 }
 
 function changes(from: Synced, to: Synced): MemberPreferencesUpdate {
   const update: MemberPreferencesUpdate = {}
   if (from.theme !== to.theme) update.theme = to.theme
-  if (from.accent !== to.accent) update.accent = to.accent
-  if (from.density !== to.density) update.density = to.density
+  for (const key of APPEARANCE_KEYS) {
+    if (from[key] !== to[key]) Object.assign(update, { [key]: to[key] })
+  }
   if (from.language !== to.language) update.language = to.language
   return update
 }

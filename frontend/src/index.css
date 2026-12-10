@@ -305,6 +305,43 @@ html[data-density='compact'] {
   --spacing: 0.2125rem;
 }
 
+/* Text size (INC-56): Tailwind sizes are in rem, so scaling the root scales text, spacing and layout together. */
+html[data-text-size='large'] {
+  font-size: 112.5%;
+}
+html[data-text-size='x-large'] {
+  font-size: 125%;
+}
+
+/* High contrast (INC-56): within the current theme, secondary and muted text move towards the main text
+   colour and borders get much stronger. Theme previews set their own tokens and keep the normal look. */
+html[data-contrast='high'] {
+  --text-secondary: color-mix(in oklab, var(--text-primary) 88%, var(--bg-app));
+  --text-muted: color-mix(in oklab, var(--text-primary) 78%, var(--bg-app));
+  --border-color: color-mix(in oklab, var(--text-primary) 55%, var(--bg-app));
+}
+
+/* Reduce motion (INC-56): On (data-motion='reduce'), or System when the device asks for it, unless the
+   member chose Off (data-motion='full'). Spinners keep turning: they show that something is busy. */
+html[data-motion='reduce'] *:not(.animate-spin),
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']) *:not(.animate-spin),
+  html:not([data-motion='full']) *::before,
+  html:not([data-motion='full']) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 body {
   margin: 0;
   background-color: var(--bg-app);

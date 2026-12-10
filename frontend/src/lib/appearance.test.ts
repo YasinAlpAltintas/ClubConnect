@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import {
   ACCENT_STORAGE_KEY,
   DENSITY_STORAGE_KEY,
+  REDUCE_MOTION_STORAGE_KEY,
+  TEXT_SIZE_STORAGE_KEY,
   initAppearance,
   readAccent,
   readDensity,
@@ -58,5 +60,56 @@ describe('appearance store (INC-55)', () => {
     initAppearance()
     expect(html()).toHaveAttribute('data-accent', 'orange')
     expect(html()).toHaveAttribute('data-density', 'compact')
+  })
+})
+
+describe('accessibility settings (INC-56)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    initAppearance()
+  })
+
+  it('defaults to System motion, default text size and normal contrast, with no attributes', () => {
+    const { result } = renderHook(() => useAppearance())
+    expect(result.current).toMatchObject({ reduceMotion: 'system', textSize: 'default', highContrast: false })
+    expect(html()).not.toHaveAttribute('data-motion')
+    expect(html()).not.toHaveAttribute('data-text-size')
+    expect(html()).not.toHaveAttribute('data-contrast')
+  })
+
+  it('reduce motion On and Off set data-motion; System removes it', () => {
+    const { result } = renderHook(() => useAppearance())
+    act(() => result.current.setReduceMotion('on'))
+    expect(html()).toHaveAttribute('data-motion', 'reduce')
+    act(() => result.current.setReduceMotion('off'))
+    expect(html()).toHaveAttribute('data-motion', 'full')
+    act(() => result.current.setReduceMotion('system'))
+    expect(html()).not.toHaveAttribute('data-motion')
+    expect(localStorage.getItem(REDUCE_MOTION_STORAGE_KEY)).toBe('system')
+  })
+
+  it('applies and stores text size and high contrast, and restores them on start-up', () => {
+    const { result } = renderHook(() => useAppearance())
+    act(() => {
+      result.current.setTextSize('large')
+      result.current.setHighContrast(true)
+    })
+    expect(html()).toHaveAttribute('data-text-size', 'large')
+    expect(html()).toHaveAttribute('data-contrast', 'high')
+
+    html().removeAttribute('data-text-size')
+    html().removeAttribute('data-contrast')
+    initAppearance()
+    expect(html()).toHaveAttribute('data-text-size', 'large')
+    expect(html()).toHaveAttribute('data-contrast', 'high')
+    expect(localStorage.getItem(TEXT_SIZE_STORAGE_KEY)).toBe('large')
+  })
+
+  it('ignores unknown stored values', () => {
+    localStorage.setItem(REDUCE_MOTION_STORAGE_KEY, 'sometimes')
+    localStorage.setItem(TEXT_SIZE_STORAGE_KEY, 'huge')
+    initAppearance()
+    const { result } = renderHook(() => useAppearance())
+    expect(result.current).toMatchObject({ reduceMotion: 'system', textSize: 'default' })
   })
 })

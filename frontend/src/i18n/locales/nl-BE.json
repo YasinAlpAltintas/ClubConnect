@@ -660,7 +660,6 @@
     "subtitle": "Je voorkeuren en account, op één plek.",
     "back": "Terug",
     "sectionsLabel": "Onderdelen van de instellingen",
-    "comingSoon": "Meer opties voor dit onderdeel volgen binnenkort.",
     "sections": {
       "appearance": {
         "title": "Weergave",
@@ -738,6 +737,32 @@
         }
       },
       "savedToAccount": "Wijzigingen gelden meteen en worden in je account bewaard."
+    },
+    "accessibility": {
+      "motion": "Minder beweging",
+      "motionHint": "Minder animaties en overgangen, bijvoorbeeld als je gevoelig bent voor beweging.",
+      "motionOptions": {
+        "system": {
+          "title": "Systeem",
+          "hint": "Volg de instelling van dit toestel."
+        },
+        "on": {
+          "title": "Aan",
+          "hint": "Altijd minder animaties."
+        },
+        "off": {
+          "title": "Uit",
+          "hint": "Altijd animaties tonen."
+        }
+      },
+      "textSize": "Tekstgrootte",
+      "textSizes": {
+        "default": "Standaard",
+        "large": "Groot",
+        "x-large": "Extra groot"
+      },
+      "highContrast": "Hoog contrast",
+      "highContrastHint": "Sterkere tekst en randen, binnen het huidige thema."
     }
   },
   "preferences": {
