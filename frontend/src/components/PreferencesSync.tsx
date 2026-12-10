@@ -22,7 +22,7 @@ export default function PreferencesSync({ token }: { token: string }) {
     <div
       role="alert"
       data-testid="preferences-save-error"
-      className="fixed bottom-4 left-1/2 z-50 w-[min(28rem,calc(100%-2rem))] -translate-x-1/2 rounded-xl bg-aurora-surface px-4 py-3 text-sm text-aurora-danger-bright shadow-aurora-3 ring-1 ring-aurora-danger/40"
+      className="animate-toast-in fixed bottom-4 left-1/2 z-50 w-[min(28rem,calc(100%-2rem))] -translate-x-1/2 rounded-xl bg-aurora-surface px-4 py-3 text-sm text-aurora-danger-bright shadow-aurora-3 ring-1 ring-aurora-danger/40"
     >
       {t('preferences.saveFailed')}
     </div>

@@ -327,6 +327,7 @@ html[data-motion='reduce'] *:not(.animate-spin),
 html[data-motion='reduce'] *::before,
 html[data-motion='reduce'] *::after {
   animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
@@ -336,6 +337,7 @@ html[data-motion='reduce'] *::after {
   html:not([data-motion='full']) *::before,
   html:not([data-motion='full']) *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
@@ -371,6 +373,53 @@ body {
     -webkit-backdrop-filter: blur(14px) saturate(140%);
     backdrop-filter: blur(14px) saturate(140%);
   }
+}
+
+/* Motion (INC-53): short entrances with transform and opacity only, ease-out, at most ~300 ms.
+   fill-mode "backwards" applies the start frame only while waiting and running; afterwards the element
+   has no transform left, so fixed children (modals, toasts) behave normally. Reduce motion (INC-56)
+   makes all of these instant. */
+@keyframes cc-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes cc-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+@keyframes cc-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cc-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+/* A page or dashboard section appearing. */
+@utility animate-page-enter {
+  animation: cc-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+/* Modal panel; its backdrop fades. */
+@utility animate-pop-in {
+  animation: cc-pop-in 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@utility animate-fade-in {
+  animation: cc-fade-in 150ms ease-out backwards;
+}
+@utility animate-toast-in {
+  animation: cc-toast-in 240ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+/* List items: set --i to the index; the stagger stops after 8 items so long lists are not slow. */
+@utility animate-list-item {
+  animation: cc-enter 240ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(min(var(--i, 0), 8) * 35ms);
 }
 
 /* Sidebar drawer on small screens (INC-63): slides in with transform only. */

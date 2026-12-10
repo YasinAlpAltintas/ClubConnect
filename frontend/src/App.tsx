@@ -419,7 +419,10 @@ export default function App({
 
   return (
     <>
-      {page}
+      {/* INC-53: each view enters with a short fade and slide. */}
+      <div key={view} className="animate-page-enter">
+        {page}
+      </div>
       {member?.token && <PreferencesSync token={member.token} />}
     </>
   )

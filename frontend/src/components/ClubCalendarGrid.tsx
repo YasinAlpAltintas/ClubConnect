@@ -519,7 +519,7 @@ export default function ClubCalendarGrid({
                   data-testid={`calendar-day-${cell.dateString}`}
                   onClick={() => isAdmin && openCreateModal(cell.dateString)}
                   title={isAdmin ? t('calendar.newEvent.clickDatePrompt', 'Click date to schedule') : undefined}
-                  className={`min-h-[85px] sm:min-h-[105px] flex flex-col justify-between rounded-xl p-2 transition-all duration-150 ring-1 ${
+                  className={`min-h-[85px] sm:min-h-[105px] flex flex-col justify-between rounded-xl p-2 transition-[background-color,box-shadow] duration-150 ring-1 ${
                     cell.isCurrentMonth
                       ? 'bg-aurora-surface text-aurora-text ring-aurora-border/80'
                       : 'bg-aurora-surface/30 text-aurora-text-muted opacity-40 ring-aurora-border/40'

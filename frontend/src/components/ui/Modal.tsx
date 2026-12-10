@@ -73,7 +73,7 @@ export default function Modal({
       aria-modal="true"
       aria-labelledby={labelledBy}
       data-testid={testId}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-aurora-scrim/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-aurora-scrim/60 p-4 backdrop-blur-xs animate-fade-in"
       onMouseDown={(event) => {
         if (closeOnBackdropClick && event.target === event.currentTarget) {
           onClose?.()
@@ -84,7 +84,7 @@ export default function Modal({
         ref={panelRef}
         tabIndex={-1}
         className={cn(
-          'glass-surface max-h-[calc(100vh-2rem)] w-full overflow-y-auto rounded-2xl p-6 shadow-aurora-3 ring-1 ring-aurora-border outline-none',
+          'glass-surface animate-pop-in max-h-[calc(100vh-2rem)] w-full overflow-y-auto rounded-2xl p-6 shadow-aurora-3 ring-1 ring-aurora-border outline-none',
           SIZES[size],
           panelClassName,
         )}
