@@ -1,12 +1,26 @@
 import React, { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type ClubEventDto, type ClubTaskDto, createClubEvent, updateClubEvent, setEventRsvp, taskAssignees } from '../lib/api'
+import { type ClubEventDto, type ClubTaskDto, createClubEvent, updateClubEvent, setEventRsvp, isAssignedTo, taskAssignees } from '../lib/api'
 import { Alert, Badge, Button, Card, ItemKindLabel, Modal, Spinner, itemKindEdge } from './ui'
 
 // Shared styles for the event form fields (create and edit dialogs).
 const FIELD_CLASS =
   'w-full rounded-xl bg-aurora-elevated px-3.5 py-2 text-xs text-aurora-text ring-1 ring-aurora-border placeholder:text-aurora-text-muted focus:ring-2 focus:ring-aurora-primary focus:outline-hidden'
 const LABEL_CLASS = 'block text-xs font-semibold text-aurora-text mb-1'
+
+/** Remembers the "Show tasks" switch of the calendar (INC-76). */
+export const SHOW_TASKS_STORAGE_KEY = 'clubconnect_calendar_show_tasks'
+
+function readShowTasks(): boolean {
+  try {
+    return localStorage.getItem(SHOW_TASKS_STORAGE_KEY) !== 'false'
+  } catch {
+    return true
+  }
+}
+
+/** At most this many items (events and tasks together) are listed in one day cell. */
+const ITEMS_PER_DAY = 3
 
 export interface ClubCalendarGridProps {
   events: ClubEventDto[]
@@ -27,6 +41,8 @@ export interface ClubCalendarGridProps {
   onOpenTask?: (taskId: string) => void
   /** Shown to admins in the event window: creates a task linked to this event (INC-75). */
   onAddTaskForEvent?: (eventId: string) => void
+  /** The logged-in member, to tag their own tasks with "You" (INC-89). */
+  currentMemberId?: string
   onSelectEvent?: (event: ClubEventDto) => void
   onEventCreated?: (event: ClubEventDto) => void
   onEventUpdated?: (event: ClubEventDto) => void
@@ -51,6 +67,7 @@ export default function ClubCalendarGrid({
   tasks,
   onOpenTask,
   onAddTaskForEvent,
+  currentMemberId,
   onSelectEvent,
   onEventCreated,
   onEventUpdated,
@@ -251,6 +268,28 @@ export default function ClubCalendarGrid({
 
     return cells
   }, [year, month])
+
+  // INC-76: open tasks with a due date appear on that day; the switch is remembered on this device.
+  const [showTasks, setShowTasks] = useState(readShowTasks)
+  function toggleShowTasks() {
+    const next = !showTasks
+    setShowTasks(next)
+    try {
+      localStorage.setItem(SHOW_TASKS_STORAGE_KEY, String(next))
+    } catch {
+      // Storage can be unavailable (private mode); the switch still works for this visit.
+    }
+  }
+
+  const tasksByDate = useMemo(() => {
+    const map = new Map<string, ClubTaskDto[]>()
+    if (!tasks || !showTasks) return map
+    for (const task of tasks) {
+      if (!task.dueDate || task.status === 'done') continue
+      map.set(task.dueDate, [...(map.get(task.dueDate) ?? []), task])
+    }
+    return map
+  }, [tasks, showTasks])
 
   // Map events to date string (YYYY-MM-DD in local/UTC date)
   const eventsByDate = useMemo(() => {
@@ -454,6 +493,29 @@ export default function ClubCalendarGrid({
             </Button>
           )}
 
+          {tasks && (
+            <label className="mr-2 flex cursor-pointer items-center gap-2 text-xs font-medium text-aurora-text-secondary">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={showTasks}
+                data-testid="calendar-show-tasks"
+                onClick={toggleShowTasks}
+                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary ${
+                  showTasks ? 'border-aurora-task bg-aurora-task' : 'border-aurora-border bg-aurora-elevated'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`inline-block h-3.5 w-3.5 rounded-full shadow-aurora-1 transition-transform ${
+                    showTasks ? 'translate-x-4 bg-aurora-on-accent' : 'translate-x-0.5 bg-aurora-text-secondary'
+                  }`}
+                />
+              </button>
+              {t('calendar.showTasks')}
+            </label>
+          )}
+
           <Button variant="secondary" size="sm" data-testid="calendar-today-btn" onClick={handleToday}>
             {t('calendar.today', 'Today')}
           </Button>
@@ -527,6 +589,11 @@ export default function ClubCalendarGrid({
           >
             {calendarCells.map((cell) => {
               const dayEvents = eventsByDate.get(cell.dateString) ?? []
+              const dayTasks = tasksByDate.get(cell.dateString) ?? []
+              // Events first, then tasks, together at most ITEMS_PER_DAY.
+              const shownEvents = dayEvents.slice(0, ITEMS_PER_DAY)
+              const shownTasks = dayTasks.slice(0, ITEMS_PER_DAY - shownEvents.length)
+              const hiddenCount = dayEvents.length + dayTasks.length - shownEvents.length - shownTasks.length
               return (
                 <div
                   key={cell.dateString}
@@ -565,7 +632,7 @@ export default function ClubCalendarGrid({
 
                   {/* Events Container */}
                   <div className="mt-1 space-y-1 flex-1 overflow-hidden">
-                    {dayEvents.slice(0, 3).map((evt) => (
+                    {shownEvents.map((evt) => (
                       <button
                         key={evt.id}
                         type="button"
@@ -587,9 +654,45 @@ export default function ClubCalendarGrid({
                         )}
                       </button>
                     ))}
-                    {dayEvents.length > 3 && (
-                      <span className="text-[10px] font-semibold text-aurora-text-muted block pl-1">
-                        +{dayEvents.length - 3} more
+                    {shownTasks.map((task) => {
+                      const mine = isAssignedTo(task, currentMemberId)
+                      const statusLabel = t(`tasks.columns.${task.status}`)
+                      return (
+                        <button
+                          key={task.id}
+                          type="button"
+                          data-testid={`calendar-task-${task.id}`}
+                          data-kind="task"
+                          data-status={task.status}
+                          disabled={!onOpenTask}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onOpenTask?.(task.id)
+                          }}
+                          title={t('calendar.taskItem', { title: task.title, status: statusLabel })}
+                          className="flex w-full items-center gap-1 truncate rounded-md bg-aurora-task/15 px-1.5 py-0.5 text-left text-[11px] font-medium text-aurora-text ring-1 ring-aurora-task/40 enabled:cursor-pointer enabled:hover:bg-aurora-task/25 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-task"
+                        >
+                          {/* Status icon: an open circle for To Do, a half-filled one for In Progress. */}
+                          <svg viewBox="0 0 12 12" className="h-3 w-3 shrink-0 text-aurora-task" aria-hidden="true">
+                            <circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                            {task.status === 'in_progress' && <path d="M6 1.5 A4.5 4.5 0 0 1 6 10.5 Z" fill="currentColor" />}
+                          </svg>
+                          <span className="sr-only">{statusLabel}:</span>
+                          <span className="min-w-0 truncate">{task.title}</span>
+                          {mine && (
+                            <span
+                              data-testid="calendar-task-you"
+                              className="ml-auto shrink-0 rounded-full bg-aurora-primary/20 px-1 text-[9px] font-bold text-aurora-link"
+                            >
+                              {t('tasks.assignees.you')}
+                            </span>
+                          )}
+                        </button>
+                      )
+                    })}
+                    {hiddenCount > 0 && (
+                      <span data-testid={`calendar-day-more-${cell.dateString}`} className="text-[10px] font-semibold text-aurora-text-muted block pl-1">
+                        {t('calendar.moreItems', { count: hiddenCount })}
                       </span>
                     )}
                   </div>

@@ -538,6 +538,7 @@ export default function DashboardPage({
                 initialDate={calendarFocusDate}
                 initialEventId={focusEventId}
                 tasks={clubTasks}
+                currentMemberId={member.memberId}
                 onOpenTask={setOpenTaskId}
                 onAddTaskForEvent={(eventId) => {
                   setNewTaskEventId(eventId)

@@ -364,7 +364,10 @@
       "title": "Taken voor dit evenement",
       "empty": "Nog geen taken voor dit evenement.",
       "add": "Taak toevoegen voor dit evenement"
-    }
+    },
+    "showTasks": "Taken tonen",
+    "taskItem": "Taak: {{title}} ({{status}})",
+    "moreItems": "+{{count}} meer"
   },
   "tasks": {
     "title": "Takenbord",

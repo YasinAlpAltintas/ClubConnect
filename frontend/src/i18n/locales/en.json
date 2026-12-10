@@ -364,7 +364,10 @@
       "title": "Tasks for this event",
       "empty": "No tasks for this event yet.",
       "add": "Add a task for this event"
-    }
+    },
+    "showTasks": "Show tasks",
+    "taskItem": "Task: {{title}} ({{status}})",
+    "moreItems": "+{{count}} more"
   },
   "tasks": {
     "title": "Task Board",
