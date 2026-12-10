@@ -52,6 +52,9 @@ jobs:
       - name: Build React
         run: npm run build
 
+      - name: Check bundle size (INC-60)
+        run: npm run size
+
   # ==========================================
   # 2. BACKEND - ASP.NET CORE 10
   # ==========================================
