@@ -41,7 +41,7 @@ export default function Card({
         nested ? 'rounded-xl bg-aurora-elevated' : 'rounded-2xl bg-aurora-surface shadow-aurora-1',
         PADDINGS[padding],
         interactive &&
-          'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-aurora-2 hover:ring-aurora-primary/30 motion-reduce:transform-none motion-reduce:transition-none',
+          'transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-aurora-2 hover:ring-aurora-primary/30 motion-reduce:transform-none motion-reduce:transition-none',
         className,
       )}
       {...rest}

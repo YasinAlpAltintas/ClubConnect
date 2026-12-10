@@ -176,7 +176,7 @@ export default function ClubMembersTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-aurora-border/60 bg-aurora-surface">
-            {members.map((member) => {
+            {members.map((member, index) => {
               const displayName = member.displayName?.trim() || member.email
               const initial = displayName[0]?.toUpperCase() || 'M'
 
@@ -184,7 +184,8 @@ export default function ClubMembersTable({
                 <tr
                   key={member.memberId}
                   data-testid={`member-row-${member.memberId}`}
-                  className="hover:bg-aurora-elevated/40 transition-colors"
+                  className="animate-list-item transition-colors hover:bg-aurora-elevated/40"
+                  style={{ '--i': index } as React.CSSProperties}
                 >
                   <td className="whitespace-nowrap px-6 py-4">
                     <div className="flex items-center space-x-3">

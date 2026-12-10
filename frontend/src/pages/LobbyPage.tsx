@@ -552,7 +552,7 @@ export default function LobbyPage({
           ) : (
             /* Active Clubs Grid */
             <div className="grid grid-cols-1 gap-4 md:grid-cols-[repeat(2,minmax(0,1fr))]">
-              {clubs.map((club) => {
+              {clubs.map((club, index) => {
                 const isActive = club.id === activeClubId
                 return (
                   <Card
@@ -562,7 +562,8 @@ export default function LobbyPage({
                     selected={isActive}
                     data-testid={`club-card-${club.id}`}
                     aria-current={isActive ? 'true' : undefined}
-                    className="relative flex flex-col"
+                    className="relative flex animate-list-item flex-col"
+                    style={{ '--i': index } as React.CSSProperties}
                   >
                     <div className="flex items-start gap-4">
                       <ClubAvatar clubId={club.id} name={club.name} />

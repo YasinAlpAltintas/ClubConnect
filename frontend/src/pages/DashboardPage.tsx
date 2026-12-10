@@ -435,7 +435,7 @@ export default function DashboardPage({
           drawerOpen={drawerOpen}
           onCloseDrawer={closeDrawer}
         />
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div key={subView} className="flex min-w-0 flex-1 animate-page-enter flex-col">
           {/* Main Dashboard Body */}
           {subView === 'members' ? (
             <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6" data-testid="members-page">

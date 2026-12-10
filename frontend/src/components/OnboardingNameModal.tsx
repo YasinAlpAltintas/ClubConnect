@@ -4,7 +4,7 @@ import { updateMemberProfile } from '../lib/api'
 import { Alert, Button, Modal } from './ui'
 
 const INPUT_CLASS =
-  'mt-1.5 w-full rounded-xl bg-aurora-bg px-3.5 py-2.5 text-sm text-aurora-text ring-1 placeholder:text-aurora-text-muted focus:outline-hidden focus:ring-2 focus:ring-aurora-primary transition-all'
+  'mt-1.5 w-full rounded-xl bg-aurora-bg px-3.5 py-2.5 text-sm text-aurora-text ring-1 placeholder:text-aurora-text-muted focus:outline-hidden focus:ring-2 focus:ring-aurora-primary transition-shadow'
 
 export interface OnboardingNameModalProps {
   isOpen: boolean
