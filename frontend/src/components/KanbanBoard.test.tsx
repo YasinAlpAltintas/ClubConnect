@@ -110,47 +110,111 @@ describe('KanbanBoard', () => {
       { memberId: 'm-3', displayName: 'Carla', email: 'carla@example.com', role: 'Club Member', joinedAtUtc: '2026-09-02T10:00:00Z' },
     ]
 
-    function selectFor(taskId: string) {
-      return within(screen.getByTestId(`kanban-task-${taskId}`)).getByTestId('kanban-task-assignee-select') as HTMLSelectElement
+    function openPicker(taskId: string) {
+      fireEvent.click(within(screen.getByTestId(`kanban-task-${taskId}`)).getByTestId('kanban-task-assignee-edit'))
+      return screen.getByTestId('assignee-picker')
     }
 
-    it('shows plain text, not a picker, to members who cannot manage tasks', () => {
+    it('shows the assignees, not a picker, to members who cannot manage tasks', () => {
       render(<KanbanBoard tasks={sampleTasks} members={members} onAssign={vi.fn()} />)
 
-      expect(screen.queryByTestId('kanban-task-assignee-select')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('kanban-task-assignee-edit')).not.toBeInTheDocument()
       expect(screen.getAllByTestId('kanban-task-assignee')[0]).toHaveTextContent('Alice Admin')
     })
 
-    it('lets an admin pick a club member, and shows the current assignee as selected (TC-38-01, TC-38-02)', async () => {
+    it('lets an admin add a club member, with the current assignee checked (TC-38-01, TC-38-02, INC-89)', async () => {
       const onAssign = vi.fn().mockResolvedValue(undefined)
       render(<KanbanBoard tasks={sampleTasks} canManage members={members} onAssign={onAssign} />)
 
-      const select = selectFor('a-t1')
-      expect(select.value).toBe('m-1')
-      expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['Unassigned', 'Alice Admin', 'Carla'])
+      const picker = openPicker('a-t1')
+      expect(within(picker).getByTestId('kanban-task-assignee-option-m-1')).toBeChecked()
+      expect(within(picker).getByTestId('kanban-task-assignee-option-m-3')).not.toBeChecked()
 
-      fireEvent.change(select, { target: { value: 'm-3' } })
+      fireEvent.click(within(picker).getByTestId('kanban-task-assignee-option-m-3'))
 
-      await waitFor(() => expect(onAssign).toHaveBeenCalledWith('a-t1', 'm-3'))
+      await waitFor(() => expect(onAssign).toHaveBeenCalledWith('a-t1', ['m-1', 'm-3']))
     })
 
-    it('sends null when the admin picks Unassigned (TC-38-04)', async () => {
+    it('sends an empty list when the last assignee is removed (TC-38-04)', async () => {
       const onAssign = vi.fn().mockResolvedValue(undefined)
       render(<KanbanBoard tasks={sampleTasks} canManage members={members} onAssign={onAssign} />)
 
-      fireEvent.change(selectFor('a-t1'), { target: { value: '' } })
+      fireEvent.click(within(openPicker('a-t1')).getByTestId('kanban-task-assignee-option-m-1'))
 
-      await waitFor(() => expect(onAssign).toHaveBeenCalledWith('a-t1', null))
+      await waitFor(() => expect(onAssign).toHaveBeenCalledWith('a-t1', []))
     })
 
-    it('shows an error and keeps the previous assignee when saving fails (TC-38-05)', async () => {
+    it('shows an error and keeps the previous assignees when saving fails (TC-38-05)', async () => {
       const onAssign = vi.fn().mockRejectedValue(new Error('The selected assignee is not a member of this club.'))
       render(<KanbanBoard tasks={sampleTasks} canManage members={members} onAssign={onAssign} />)
 
-      fireEvent.change(selectFor('a-t1'), { target: { value: 'm-3' } })
+      fireEvent.click(within(openPicker('a-t1')).getByTestId('kanban-task-assignee-option-m-3'))
 
       expect(await screen.findByTestId('kanban-task-assign-error')).toHaveTextContent('could not be changed')
-      expect(selectFor('a-t1').value).toBe('m-1')
+      expect(screen.getByTestId('kanban-task-assignee-option-m-3')).not.toBeChecked()
+    })
+
+    it('refuses a 6th assignee: the other boxes are disabled with a clear message (INC-89)', () => {
+      const six: ClubMemberDto[] = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({
+        memberId: id, displayName: `Member ${id}`, email: `${id}@example.com`, role: 'Club Member', joinedAtUtc: '2026-09-01T10:00:00Z',
+      }))
+      const full = task({ id: 'full', assignees: six.slice(0, 5).map((m) => ({ memberId: m.memberId, displayName: m.displayName! })) })
+      render(<KanbanBoard tasks={[full]} canManage members={six} onAssign={vi.fn()} />)
+
+      const picker = openPicker('full')
+      expect(within(picker).getByTestId('kanban-task-assignee-option-f')).toBeDisabled()
+      expect(within(picker).getByTestId('kanban-task-assignee-option-a')).toBeEnabled()
+      expect(within(picker).getByTestId('kanban-task-assignee-limit')).toHaveTextContent('A task can have at most 5 assignees.')
+    })
+  })
+
+  describe('several assignees (INC-89)', () => {
+    const shared = task({
+      id: 'shared',
+      title: 'Plan the open day',
+      assignees: [
+        { memberId: 'm-1', displayName: 'Alice Admin' },
+        { memberId: 'm-2', displayName: 'Bob Builder' },
+        { memberId: 'me', displayName: 'Me Myself' },
+        { memberId: 'm-4', displayName: 'Dana Doe' },
+        { memberId: 'm-5', displayName: 'Eli Ek' },
+      ],
+    })
+
+    it('stacks at most 3 avatars, then "+N", and lists every name on hover', () => {
+      render(<KanbanBoard tasks={[shared]} />)
+
+      const card = screen.getByTestId('kanban-task-shared')
+      expect(within(card).getAllByTestId('assignee-avatar')).toHaveLength(3)
+      expect(within(card).getByTestId('assignee-avatars-more')).toHaveTextContent('+2')
+      expect(within(card).getByTestId('assignee-names')).toHaveTextContent(/Alice Admin.*Bob Builder.*Me Myself.*Dana Doe.*Eli Ek/)
+      expect(within(card).getByTestId('kanban-task-assignee')).toHaveTextContent('5 people')
+    })
+
+    it('marks my share of a task: "You" label, a ring on my avatar first in the stack, an accent edge', () => {
+      render(<KanbanBoard tasks={[shared, task({ id: 'other', assigneeMemberId: 'm-1', assigneeDisplayName: 'Alice Admin' })]} currentMemberId="me" />)
+
+      const card = screen.getByTestId('kanban-task-shared')
+      expect(card).toHaveAttribute('data-mine', 'true')
+      expect(within(card).getByTestId('assignee-you')).toHaveTextContent('You')
+      expect(within(card).getAllByTestId('assignee-avatar')[0]).toHaveAttribute('data-mine', 'true')
+      expect(screen.getByTestId('kanban-task-other')).not.toHaveAttribute('data-mine')
+    })
+
+    it('"Assigned to me" keeps the tasks I share with others', () => {
+      render(<KanbanBoard tasks={[shared, task({ id: 'other', assigneeMemberId: 'm-1', assigneeDisplayName: 'Alice Admin' })]} currentMemberId="me" />)
+
+      fireEvent.click(screen.getByTestId('kanban-filter-mine'))
+
+      expect(screen.getByTestId('kanban-filter-mine')).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByTestId('kanban-task-shared')).toBeInTheDocument()
+      expect(screen.queryByTestId('kanban-task-other')).not.toBeInTheDocument()
+    })
+
+    it('lets every assignee of a shared task move it', () => {
+      render(<KanbanBoard tasks={[shared]} currentMemberId="m-4" onStatusChange={vi.fn()} />)
+
+      expect(within(screen.getByTestId('kanban-task-shared')).getByTestId('kanban-task-status-select')).toBeInTheDocument()
     })
   })
 

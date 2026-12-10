@@ -25,8 +25,14 @@ public sealed record AssignClubTaskOutcome
 
     public string? Violation { get; init; }
 
-    public static AssignClubTaskOutcome Success(ClubTask task) =>
-        new() { Status = AssignClubTaskStatus.Success, Task = task };
+    /// <summary>
+    /// Members who were not assigned before this change (INC-89). The notification bell (INC-79)
+    /// will use this to tell each new assignee.
+    /// </summary>
+    public IReadOnlyList<Guid> NewlyAssignedMemberIds { get; init; } = [];
+
+    public static AssignClubTaskOutcome Success(ClubTask task, IReadOnlyList<Guid>? newlyAssigned = null) =>
+        new() { Status = AssignClubTaskStatus.Success, Task = task, NewlyAssignedMemberIds = newlyAssigned ?? [] };
 
     public static AssignClubTaskOutcome InvalidInput(string violation) =>
         new() { Status = AssignClubTaskStatus.InvalidInput, Violation = violation };

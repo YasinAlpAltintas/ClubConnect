@@ -40,7 +40,7 @@ public class UpdateClubTaskStatusUseCaseTests
         _clubRepoMock.Setup(r => r.GetClubMemberAsync(_clubId, _memberId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(isMember ? new ClubMemberDetail(_memberId, "Tom", "tom@example.com", role, DateTimeOffset.UtcNow) : null);
         _clubRepoMock.Setup(r => r.GetTaskByIdAsync(_clubId, _taskId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(taskExists ? new ClubTask { Id = _taskId, ClubId = _clubId, Title = "Task", Status = current, AssigneeMemberId = assigneeId } : null);
+            .ReturnsAsync(taskExists ? new ClubTask { Id = _taskId, ClubId = _clubId, Title = "Task", Status = current, Assignees = TaskTestExtensions.AssigneesOf(assigneeId) } : null);
         _clubRepoMock.Setup(r => r.UpdateTaskStatusAsync(_clubId, _taskId, It.IsAny<ClubTaskStatus>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Guid _, Guid _, ClubTaskStatus s, CancellationToken _) => new ClubTask { Id = _taskId, ClubId = _clubId, Title = "Task", Status = s });
     }

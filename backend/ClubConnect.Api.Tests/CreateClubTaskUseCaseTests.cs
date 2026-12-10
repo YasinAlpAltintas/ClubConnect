@@ -135,7 +135,7 @@ public class CreateClubTaskUseCaseTests
         Assert.Equal("Book the sports hall", outcome.Task!.Title);
         Assert.Null(outcome.Task.Description);
         Assert.Equal(ClubTaskStatus.ToDo, outcome.Task.Status);
-        Assert.Null(outcome.Task.AssigneeMemberId);
+        Assert.Empty(outcome.Task.Assignees);
         Assert.Equal(_clubId, outcome.Task.ClubId);
         Assert.Equal(_adminId, outcome.Task.CreatedByMemberId);
     }
@@ -151,7 +151,7 @@ public class CreateClubTaskUseCaseTests
         var outcome = await CreateUseCase().ExecuteAsync(ValidCommand() with { AssigneeMemberId = memberId });
 
         Assert.Equal(CreateClubTaskStatus.Success, outcome.Status);
-        Assert.Equal(memberId, outcome.Task!.AssigneeMemberId);
-        _clubRepoMock.Verify(r => r.CreateTaskAsync(It.Is<ClubTask>(t => t.AssigneeMemberId == memberId), It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Equal(memberId, outcome.Task!.FirstAssigneeId());
+        _clubRepoMock.Verify(r => r.CreateTaskAsync(It.Is<ClubTask>(t => t.Assignees.Single().MemberId == memberId), It.IsAny<CancellationToken>()), Times.Once);
     }
 }

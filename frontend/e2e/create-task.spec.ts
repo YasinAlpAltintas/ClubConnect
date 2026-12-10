@@ -57,8 +57,8 @@ test.describe('INC-37: Create a task', () => {
     const todo = page.getByTestId('kanban-column-todo')
     await expect(todo.getByTestId('kanban-task-title')).toHaveText(['Prepare weekly meeting'])
     await expect(todo.getByTestId('kanban-task-description')).toHaveText('Set up room and materials')
-    // Admins see the assignee as a picker (INC-38); no selection means Unassigned.
-    await expect(todo.getByTestId('kanban-task-assignee-select')).toHaveValue('')
+    // Nobody picked means Unassigned (INC-38, INC-89).
+    await expect(todo.getByTestId('kanban-task-assignee')).toHaveText('Unassigned')
   })
 
   test('UI + API: a plain member cannot create tasks (TC-37-06)', async ({ page, request }) => {

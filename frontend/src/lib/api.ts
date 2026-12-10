@@ -440,9 +440,33 @@ export interface ClubTaskDto {
   title: string
   description?: string | null
   status: ClubTaskStatus
+  /** The first assignee, kept for older code; use {@link taskAssignees} instead (INC-89). */
   assigneeMemberId?: string | null
   assigneeDisplayName?: string | null
   createdAtUtc: string
+  /** Everyone the task is assigned to (0 to 5), in the order they were assigned (INC-89). */
+  assignees?: ClubTaskAssigneeDto[]
+}
+
+export interface ClubTaskAssigneeDto {
+  memberId: string
+  displayName: string
+}
+
+/** The most members one task can be assigned to (INC-89); the API refuses more. */
+export const MAX_TASK_ASSIGNEES = 5
+
+/** The assignees of a task; falls back to the single assignee fields of older responses. */
+export function taskAssignees(task: ClubTaskDto): ClubTaskAssigneeDto[] {
+  if (task.assignees) return task.assignees
+  return task.assigneeMemberId
+    ? [{ memberId: task.assigneeMemberId, displayName: task.assigneeDisplayName?.trim() ?? '' }]
+    : []
+}
+
+/** Whether the member is one of the task's assignees, also when they share it with others (INC-89). */
+export function isAssignedTo(task: ClubTaskDto, memberId: string | null | undefined): boolean {
+  return Boolean(memberId) && taskAssignees(task).some((a) => a.memberId === memberId)
 }
 
 export async function getClubTasks(
@@ -716,7 +740,8 @@ export async function addInventoryItem(
 export interface CreateClubTaskPayload {
   title: string
   description?: string
-  assigneeMemberId?: string
+  /** Up to {@link MAX_TASK_ASSIGNEES} members (INC-89). */
+  assigneeMemberIds?: string[]
 }
 
 /** Creates a task on the club's board (INC-37). Only Club Admins are allowed; the task starts in To Do. */
@@ -787,11 +812,14 @@ export async function updateClubTaskStatus(
   return (await res.json()) as ClubTaskDto
 }
 
-/** Assigns, reassigns or clears (null) the assignee of an existing task (INC-38). Club Admins only. */
+/**
+ * Replaces the assignees of an existing task (INC-38, INC-89); an empty list clears them.
+ * At most {@link MAX_TASK_ASSIGNEES}. Club Admins only.
+ */
 export async function assignClubTask(
   clubId: string,
   taskId: string,
-  assigneeMemberId: string | null,
+  assigneeMemberIds: string[],
   token?: string,
   fetchFn: typeof fetch = fetch,
 ): Promise<ClubTaskDto> {
@@ -801,7 +829,7 @@ export async function assignClubTask(
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body: JSON.stringify({ assigneeMemberId }),
+    body: JSON.stringify({ assigneeMemberIds }),
   })
 
   if (!res.ok) {

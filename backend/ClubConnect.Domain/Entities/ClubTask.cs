@@ -22,11 +22,11 @@ public class ClubTask
     /// <summary>Current workflow status, which decides the board column.</summary>
     public ClubTaskStatus Status { get; set; } = ClubTaskStatus.ToDo;
 
-    /// <summary>ID of the club member the task is assigned to, or null when unassigned.</summary>
-    public Guid? AssigneeMemberId { get; set; }
+    /// <summary>The most members a task can be assigned to (INC-89).</summary>
+    public const int MaxAssignees = 5;
 
-    /// <summary>Member the task is assigned to, or null when unassigned.</summary>
-    public Member? Assignee { get; set; }
+    /// <summary>Members this task is assigned to (0 to <see cref="MaxAssignees"/>), INC-89.</summary>
+    public ICollection<ClubTaskAssignee> Assignees { get; set; } = new List<ClubTaskAssignee>();
 
     /// <summary>ID of the club member who created the task.</summary>
     public Guid CreatedByMemberId { get; set; }

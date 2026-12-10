@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { type ClubTaskDto, type ClubTaskStatus } from '../lib/api'
+import { isAssignedTo, taskAssignees, type ClubTaskDto, type ClubTaskStatus } from '../lib/api'
 import { Badge, Button, Card, Spinner } from './ui'
 
 export interface MyTasksWidgetProps {
@@ -31,7 +31,8 @@ export default function MyTasksWidget({
   const { t } = useTranslation()
 
   const myTasks = tasks
-    .filter((task) => task.assigneeMemberId === memberId && task.status !== 'done')
+    // Shared tasks count too (INC-89).
+    .filter((task) => isAssignedTo(task, memberId) && task.status !== 'done')
     .sort(
       (a, b) =>
         (STATUS_ORDER[a.status] ?? 9) - (STATUS_ORDER[b.status] ?? 9) ||
@@ -79,7 +80,14 @@ export default function MyTasksWidget({
                 onClick={() => onOpenTask(task.id)}
                 className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl bg-aurora-elevated px-3 py-2 text-left ring-1 ring-aurora-border hover:ring-aurora-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
               >
-                <span className="min-w-0 truncate text-sm font-medium text-aurora-text">{task.title}</span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-medium text-aurora-text">{task.title}</span>
+                  {taskAssignees(task).length > 1 && (
+                    <span data-testid="my-tasks-shared" className="block text-[11px] text-aurora-text-secondary">
+                      {t('widgets.myTasks.sharedWith', { count: taskAssignees(task).length - 1 })}
+                    </span>
+                  )}
+                </span>
                 <Badge size="sm" tone={task.status === 'in_progress' ? 'primary' : 'neutral'}>
                   {t(`tasks.columns.${task.status}`)}
                 </Badge>

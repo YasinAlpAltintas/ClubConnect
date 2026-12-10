@@ -29,6 +29,7 @@ public class ClubConnectDbContext : DbContext
     public DbSet<ClubTask> Tasks => Set<ClubTask>();
 
     public DbSet<TaskComment> TaskComments => Set<TaskComment>();
+    public DbSet<ClubTaskAssignee> TaskAssignees => Set<ClubTaskAssignee>();
 
     public DbSet<InventoryItem> InventoryItems => Set<InventoryItem>();
 
@@ -243,10 +244,6 @@ public class ClubConnectDbContext : DbContext
                 .HasForeignKey(t => t.ClubId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            entity.HasOne(t => t.Assignee)
-                .WithMany()
-                .HasForeignKey(t => t.AssigneeMemberId)
-                .OnDelete(DeleteBehavior.SetNull);
 
             entity.HasOne(t => t.CreatedByMember)
                 .WithMany()
@@ -255,6 +252,23 @@ public class ClubConnectDbContext : DbContext
 
             entity.HasIndex(t => new { t.ClubId, t.Status })
                 .HasDatabaseName("IX_ClubTasks_ClubId_Status");
+        });
+
+        // INC-89: a task has 0 to 5 assignees. Deleting the task or the member removes the row.
+        modelBuilder.Entity<ClubTaskAssignee>(entity =>
+        {
+            entity.ToTable("ClubTaskAssignees");
+            entity.HasKey(a => new { a.TaskId, a.MemberId });
+            entity.Property(a => a.AssignedAtUtc).IsRequired();
+            entity.HasOne(a => a.Task)
+                .WithMany(t => t.Assignees)
+                .HasForeignKey(a => a.TaskId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(a => a.Member)
+                .WithMany()
+                .HasForeignKey(a => a.MemberId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(a => a.MemberId).HasDatabaseName("IX_ClubTaskAssignees_MemberId");
         });
 
         modelBuilder.Entity<TaskComment>(entity =>

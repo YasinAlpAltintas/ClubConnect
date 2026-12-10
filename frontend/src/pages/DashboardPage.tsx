@@ -655,8 +655,8 @@ export default function DashboardPage({
                 canManage={isClubAdmin}
                 currentMemberId={member.memberId}
                 members={clubMembers}
-                onAssign={async (taskId, assigneeMemberId) => {
-                  await assignClubTask(currentClub!.id, taskId, assigneeMemberId, member.token)
+                onAssign={async (taskId, assigneeMemberIds) => {
+                  await assignClubTask(currentClub!.id, taskId, assigneeMemberIds, member.token)
                   await refetchTasks()
                 }}
                 onStatusChange={async (taskId, status) => {
@@ -751,6 +751,7 @@ export default function DashboardPage({
           task={openTask}
           clubName={currentClub.name}
           token={member.token}
+          currentMemberId={member.memberId}
           onClose={() => setOpenTaskId(null)}
         />
       )}

@@ -38,20 +38,22 @@ test.describe('INC-38: Assign an existing task', () => {
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
     await page.getByTestId('sidebar-nav-tasks').click()
 
-    const select = page.getByTestId('kanban-task-assignee-select')
-    await expect(select).toHaveValue('')
-    // Wait until the member list has loaded into the picker, then pick the member (shown by e-mail).
-    await expect(select.locator('option')).toHaveCount(3)
-    await select.selectOption({ label: member.email })
-    await expect(select).toHaveValue(member.memberId)
+    await expect(page.getByTestId('kanban-task-assignee')).toHaveText('Unassigned')
+    // Open the picker and tick the member (INC-89 checklist).
+    await page.getByTestId('kanban-task-assignee-edit').click()
+    const option = page.getByTestId(`kanban-task-assignee-option-${member.memberId}`)
+    await option.check()
+    await expect(option).toBeChecked()
+    await expect(option).toBeEnabled()
 
     await page.reload()
-    await expect(page.getByTestId('kanban-task-assignee-select')).toHaveValue(member.memberId)
+    await expect(page.getByTestId('kanban-task-assignee')).toHaveText(member.email)
 
-    await page.getByTestId('kanban-task-assignee-select').selectOption('')
-    await expect(page.getByTestId('kanban-task-assignee-select')).toHaveValue('')
+    await page.getByTestId('kanban-task-assignee-edit').click()
+    await page.getByTestId(`kanban-task-assignee-option-${member.memberId}`).uncheck()
+    await expect(page.getByTestId('kanban-task-assignee')).toHaveText('Unassigned')
     await page.reload()
-    await expect(page.getByTestId('kanban-task-assignee-select')).toHaveValue('')
+    await expect(page.getByTestId('kanban-task-assignee')).toHaveText('Unassigned')
   })
 
   test('API: members and other clubs cannot change assignments (TC-38-05, TC-38-06)', async ({ request }) => {

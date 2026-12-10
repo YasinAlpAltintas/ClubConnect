@@ -1,7 +1,8 @@
-import { useState, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type ClubMemberDto, type ClubTaskDto, type ClubTaskStatus } from '../lib/api'
-import { Badge, Button, Card, Spinner } from './ui'
+import { isAssignedTo, taskAssignees, type ClubMemberDto, type ClubTaskDto, type ClubTaskStatus } from '../lib/api'
+import { AssigneeAvatars, AssigneeChecklist } from './TaskAssignees'
+import { Badge, Button, Card, Spinner, cn } from './ui'
 
 export interface KanbanBoardProps {
   tasks: ClubTaskDto[]
@@ -12,8 +13,8 @@ export interface KanbanBoardProps {
   canManage?: boolean
   /** Club members that can be picked as assignee. */
   members?: ClubMemberDto[]
-  /** Saves a new assignee (null = unassigned). Rejects when the change was not saved. */
-  onAssign?: (taskId: string, assigneeMemberId: string | null) => Promise<void>
+  /** Saves the task's assignees (0 to 5, INC-89). Rejects when the change was not saved. */
+  onAssign?: (taskId: string, assigneeMemberIds: string[]) => Promise<void>
   /**
    * Moves a task to another column (INC-35). Only the task's assignee and Club Admins may do this;
    * unassigned tasks only Club Admins (INC-103). Rejects when the change was not saved.
@@ -29,7 +30,9 @@ interface TaskCardProps {
   task: ClubTaskDto
   canManage: boolean
   members: ClubMemberDto[]
-  onAssign?: (taskId: string, assigneeMemberId: string | null) => Promise<void>
+  onAssign?: (taskId: string, assigneeMemberIds: string[]) => Promise<void>
+  /** The logged-in member, to mark the tasks they share (INC-89). */
+  currentMemberId?: string
   /** Present when the member may change the status (dropdown and drag & drop). */
   onStatusSelect?: (status: ClubTaskStatus) => void
   isSavingStatus: boolean
@@ -57,6 +60,7 @@ function TaskCard({
   canManage,
   members,
   onAssign,
+  currentMemberId,
   onStatusSelect,
   isSavingStatus,
   statusError,
@@ -66,30 +70,54 @@ function TaskCard({
   onOpen,
 }: TaskCardProps) {
   const { t } = useTranslation()
-  const assignee = task.assigneeDisplayName?.trim()
+  const assignees = taskAssignees(task)
+  const isMine = isAssignedTo(task, currentMemberId)
   const [isSaving, setIsSaving] = useState(false)
   const [assignError, setAssignError] = useState<string | null>(null)
+  const [isPicking, setIsPicking] = useState(false)
+  // The choice being saved, shown right away; null shows the saved assignees again.
+  const [pendingIds, setPendingIds] = useState<string[] | null>(null)
+  const pickerRef = useRef<HTMLDivElement>(null)
   const canDrag = Boolean(onStatusSelect) && !isSavingStatus
 
-  async function handleAssign(value: string) {
+  // Close the picker with Escape or a click outside it.
+  useEffect(() => {
+    if (!isPicking) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setIsPicking(false)
+    const onDown = (e: PointerEvent) => {
+      if (!pickerRef.current?.contains(e.target as Node)) setIsPicking(false)
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onDown)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onDown)
+    }
+  }, [isPicking])
+
+  async function handleAssign(next: string[]) {
     if (!onAssign || isSaving) return
     setAssignError(null)
     setIsSaving(true)
+    setPendingIds(next)
     try {
-      await onAssign(task.id, value || null)
+      await onAssign(task.id, next)
     } catch {
-      // The select is controlled by the saved task, so it falls back to the previous assignee.
+      // Dropping the pending choice puts the previous assignees back.
       setAssignError(t('tasks.assignError'))
     } finally {
+      setPendingIds(null)
       setIsSaving(false)
     }
   }
 
-  // Keep the current assignee selectable even if the member list has not loaded it (yet).
-  const assigneeOptions =
-    task.assigneeMemberId && !members.some((m) => m.memberId === task.assigneeMemberId)
-      ? [...members, { memberId: task.assigneeMemberId, displayName: assignee ?? '', email: '', role: '', joinedAtUtc: '' }]
-      : members
+  // Keep current assignees pickable even if the member list has not loaded them (yet).
+  const assigneeOptions = [
+    ...members,
+    ...assignees
+      .filter((a) => !members.some((m) => m.memberId === a.memberId))
+      .map((a) => ({ memberId: a.memberId, displayName: a.displayName, email: '', role: '', joinedAtUtc: '' })),
+  ]
 
   return (
     <Card
@@ -97,6 +125,7 @@ function TaskCard({
       nested
       padding="sm"
       data-testid={`kanban-task-${task.id}`}
+      data-mine={isMine ? 'true' : undefined}
       draggable={canDrag}
       aria-roledescription={onStatusSelect ? t('tasks.dragCard') : undefined}
       onDragStart={
@@ -109,9 +138,13 @@ function TaskCard({
           : undefined
       }
       onDragEnd={canDrag ? () => onDragEnd?.() : undefined}
-      className={`shadow-aurora-1 transition-opacity ${canDrag ? 'cursor-grab active:cursor-grabbing' : ''} ${
-        isDragging || isSavingStatus ? 'opacity-50' : ''
-      }`}
+      className={cn(
+        'shadow-aurora-1 transition-opacity',
+        // INC-89: an accent edge marks the tasks I am (one of the) assignees of.
+        isMine && 'border-l-4 border-l-aurora-primary',
+        canDrag && 'cursor-grab active:cursor-grabbing',
+        (isDragging || isSavingStatus) && 'opacity-50',
+      )}
     >
       <h4 data-testid="kanban-task-title" className="text-sm font-semibold text-aurora-text break-words">
         {onOpen ? (
@@ -163,42 +196,41 @@ function TaskCard({
           {statusError}
         </p>
       )}
-      <p className="mt-3 flex items-center gap-1.5 text-[11px] text-aurora-text-muted">
+      <div className="relative mt-3 flex items-center gap-1.5 text-[11px] text-aurora-text-muted" ref={pickerRef}>
         <span className="sr-only">{t('tasks.assignee')}:</span>
-        <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-        </svg>
-        {canManage && onAssign ? (
+        <AssigneeAvatars assignees={assignees} currentMemberId={currentMemberId} className="min-w-0 flex-1" />
+        {canManage && onAssign && (
           <>
-            <label htmlFor={`kanban-task-assignee-select-${task.id}`} className="sr-only">
-              {t('tasks.assignLabel', { title: task.title })}
-            </label>
-            <select
-              id={`kanban-task-assignee-select-${task.id}`}
-              data-testid="kanban-task-assignee-select"
-              value={task.assigneeMemberId ?? ''}
+            <button
+              type="button"
+              data-testid="kanban-task-assignee-edit"
+              aria-expanded={isPicking}
+              aria-label={t('tasks.assignLabel', { title: task.title })}
               disabled={isSaving}
-              onChange={(e) => void handleAssign(e.target.value)}
-              className="min-w-0 flex-1 cursor-pointer truncate rounded-lg bg-transparent py-0.5 font-medium text-aurora-text-secondary ring-1 ring-transparent hover:ring-aurora-border focus:ring-2 focus:ring-aurora-primary focus:outline-hidden disabled:cursor-wait disabled:opacity-60"
+              onClick={() => setIsPicking((open) => !open)}
+              className="shrink-0 cursor-pointer rounded-lg px-1.5 py-0.5 font-semibold text-aurora-link hover:bg-aurora-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary disabled:cursor-wait disabled:opacity-60"
             >
-              <option value="">{t('tasks.unassigned')}</option>
-              {assigneeOptions.map((m) => (
-                <option key={m.memberId} value={m.memberId}>
-                  {m.displayName?.trim() || m.email}
-                </option>
-              ))}
-            </select>
+              {t('tasks.assignees.edit')}
+            </button>
             {isSaving && <Spinner size="sm" />}
+            {isPicking && (
+              <div
+                data-testid="assignee-picker"
+                className="absolute top-full right-0 z-30 mt-1 w-64 rounded-xl bg-aurora-surface p-3 shadow-aurora-2 ring-1 ring-aurora-border"
+              >
+                <AssigneeChecklist
+                  members={assigneeOptions}
+                  selected={pendingIds ?? assignees.map((a) => a.memberId)}
+                  onChange={(next) => void handleAssign(next)}
+                  disabled={isSaving}
+                  testIdPrefix="kanban-task-assignee"
+                  legend={t('tasks.assignees.legend')}
+                />
+              </div>
+            )}
           </>
-        ) : (
-          <span
-            data-testid="kanban-task-assignee"
-            className={assignee ? 'font-medium text-aurora-text-secondary' : 'italic'}
-          >
-            {assignee || t('tasks.unassigned')}
-          </span>
         )}
-      </p>
+      </div>
       {assignError && (
         <p data-testid="kanban-task-assign-error" role="alert" className="mt-1 text-[11px] font-medium text-aurora-danger-bright">
           {assignError}
@@ -226,10 +258,14 @@ export default function KanbanBoard({
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [dragOver, setDragOver] = useState<ClubTaskStatus | null>(null)
 
-  // Assignees and Club Admins may move a task; unassigned tasks only Club Admins (INC-103).
+  const [onlyMine, setOnlyMine] = useState(false)
+
+  // Every assignee and Club Admins may move a task; unassigned tasks only Club Admins (INC-103, INC-89).
   const canMoveTask = (task: ClubTaskDto) =>
-    Boolean(onStatusChange) &&
-    (canManage || (Boolean(currentMemberId) && task.assigneeMemberId === currentMemberId))
+    Boolean(onStatusChange) && (canManage || isAssignedTo(task, currentMemberId))
+
+  // "Assigned to me" also keeps the tasks I share with others (INC-89).
+  const visibleTasks = onlyMine ? tasks.filter((task) => isAssignedTo(task, currentMemberId)) : tasks
 
   // One save path for the dropdown (INC-35) and drag & drop (INC-36).
   // The board shows the saved tasks, so a failed save leaves the card where it was.
@@ -299,6 +335,25 @@ export default function KanbanBoard({
         </Card>
       )}
 
+      {currentMemberId && !isBoardEmpty && (
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            data-testid="kanban-filter-mine"
+            aria-pressed={onlyMine}
+            onClick={() => setOnlyMine((v) => !v)}
+            className={cn(
+              'cursor-pointer rounded-full px-3 py-1 text-xs font-semibold ring-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary',
+              onlyMine
+                ? 'bg-aurora-primary text-aurora-on-accent ring-aurora-primary'
+                : 'text-aurora-text-secondary ring-aurora-border hover:text-aurora-text',
+            )}
+          >
+            {t('tasks.assignees.filterMine')}
+          </button>
+        </div>
+      )}
+
       {onStatusChange && !canManage && (
         <p data-testid="kanban-move-hint" className="text-xs text-aurora-text-secondary">
           {t('tasks.moveOwnOnly')}
@@ -311,7 +366,7 @@ export default function KanbanBoard({
         className="grid grid-cols-1 gap-4 md:grid-cols-3"
       >
         {COLUMNS.map((status) => {
-          const columnTasks = tasks.filter((task) => task.status === status)
+          const columnTasks = visibleTasks.filter((task) => task.status === status)
           // While a card is dragged, every other column is a drop target.
           const isDropTarget = Boolean(draggingTask) && draggingTask?.status !== status
           const isDropHover = isDropTarget && dragOver === status
@@ -387,6 +442,7 @@ export default function KanbanBoard({
                       canManage={canManage}
                       members={members}
                       onAssign={onAssign}
+                      currentMemberId={currentMemberId}
                       onStatusSelect={canMoveTask(task) ? (value) => void changeStatus(task, value) : undefined}
                       isSavingStatus={savingIds.has(task.id)}
                       statusError={statusErrors[task.id] ?? null}

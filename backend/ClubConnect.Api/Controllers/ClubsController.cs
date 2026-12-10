@@ -591,7 +591,11 @@ public class ClubsController(
         string Status,
         Guid? AssigneeMemberId,
         string? AssigneeDisplayName,
-        DateTimeOffset CreatedAtUtc);
+        DateTimeOffset CreatedAtUtc,
+        IReadOnlyList<TaskAssigneeResponse> Assignees);
+
+    /// <summary>One assignee of a task (INC-89), in the order they were assigned.</summary>
+    public sealed record TaskAssigneeResponse(Guid MemberId, string DisplayName);
 
     private static string MapTaskStatus(ClubTaskStatus status) => status switch
     {
@@ -602,20 +606,27 @@ public class ClubsController(
 
     private static ClubTaskResponse MapToTaskResponse(ClubTask t)
     {
-        // Fall back to the e-mail address when the assignee has no display name yet.
-        string? assigneeName = t.Assignee is null
-            ? null
-            : string.IsNullOrWhiteSpace(t.Assignee.DisplayName) ? t.Assignee.Email : t.Assignee.DisplayName;
+        // Fall back to the e-mail address when an assignee has no display name yet.
+        var assignees = t.Assignees
+            .OrderBy(a => a.AssignedAtUtc)
+            .Select(a => new TaskAssigneeResponse(
+                a.MemberId,
+                a.Member is null ? string.Empty
+                    : string.IsNullOrWhiteSpace(a.Member.DisplayName) ? a.Member.Email : a.Member.DisplayName))
+            .ToList();
+        var first = assignees.FirstOrDefault();
 
+        // assigneeMemberId / assigneeDisplayName: the first assignee, kept for older clients.
         return new ClubTaskResponse(
             t.Id,
             t.ClubId,
             t.Title,
             t.Description,
             MapTaskStatus(t.Status),
-            t.AssigneeMemberId,
-            assigneeName,
-            t.CreatedAtUtc);
+            first?.MemberId,
+            first?.DisplayName,
+            t.CreatedAtUtc,
+            assignees);
     }
 
     /// <summary>
@@ -678,7 +689,8 @@ public class ClubsController(
     public sealed record CreateClubTaskRequest(
         string? Title,
         string? Description,
-        Guid? AssigneeMemberId);
+        Guid? AssigneeMemberId,
+        IReadOnlyList<Guid>? AssigneeMemberIds = null);
 
     /// <summary>
     /// Creates a new task on the club's Kanban board (INC-37). The task starts in To Do.
@@ -732,7 +744,8 @@ public class ClubsController(
             AdminMemberId = validation.MemberId.Value,
             Title = request.Title ?? string.Empty,
             Description = request.Description,
-            AssigneeMemberId = request.AssigneeMemberId
+            AssigneeMemberId = request.AssigneeMemberId,
+            AssigneeMemberIds = request.AssigneeMemberIds
         };
 
         var outcome = await createClubTaskUseCase.ExecuteAsync(command, cancellationToken).ConfigureAwait(false);
@@ -750,8 +763,12 @@ public class ClubsController(
         };
     }
 
-    /// <summary>Request body for <c>PUT /api/clubs/{id}/tasks/{taskId}/assignee</c> (INC-38). <c>null</c> clears the assignee.</summary>
-    public sealed record AssignClubTaskRequest(Guid? AssigneeMemberId);
+    /// <summary>
+    /// Request body for <c>PUT /api/clubs/{id}/tasks/{taskId}/assignee</c> (INC-38, INC-89).
+    /// <c>assigneeMemberIds</c> replaces all assignees (an empty list clears them; at most 5).
+    /// The single <c>assigneeMemberId</c> (null clears) is still accepted for older clients.
+    /// </summary>
+    public sealed record AssignClubTaskRequest(Guid? AssigneeMemberId, IReadOnlyList<Guid>? AssigneeMemberIds = null);
 
     /// <summary>
     /// Assigns, reassigns or clears the assignee of an existing task (INC-38).
@@ -804,7 +821,8 @@ public class ClubsController(
             ClubId = id,
             TaskId = taskId,
             AdminMemberId = validation.MemberId.Value,
-            AssigneeMemberId = request.AssigneeMemberId
+            AssigneeMemberId = request.AssigneeMemberId,
+            AssigneeMemberIds = request.AssigneeMemberIds
         }, cancellationToken).ConfigureAwait(false);
 
         return outcome.Status switch

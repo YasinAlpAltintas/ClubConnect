@@ -37,13 +37,12 @@ function setup(createTaskFn = vi.fn().mockResolvedValue(createdTask())) {
 }
 
 describe('CreateTaskModal (INC-37)', () => {
-  it('lists Unassigned first and every club member, using the e-mail when there is no name', () => {
+  it('lists every club member as a checkbox, using the e-mail when there is no name, none picked', () => {
     setup()
 
-    const options = Array.from((screen.getByTestId('new-task-assignee-select') as HTMLSelectElement).options).map(
-      (o) => o.textContent,
-    )
-    expect(options).toEqual(['Unassigned', 'Sara Peeters', 'tom@example.com'])
+    const list = screen.getByTestId('new-task-assignee-list')
+    expect(Array.from(list.querySelectorAll('label')).map((l) => l.textContent)).toEqual(['Sara Peeters', 'tom@example.com'])
+    expect(list.querySelectorAll('input:checked')).toHaveLength(0)
   })
 
   it('sends a trimmed title and description, without assignee when none is picked (TC-37-01, TC-37-02, TC-37-03)', async () => {
@@ -56,20 +55,21 @@ describe('CreateTaskModal (INC-37)', () => {
     await waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1))
     expect(createTaskFn).toHaveBeenCalledWith(
       'club-a',
-      { title: 'Prepare weekly meeting', description: 'Set up room and materials', assigneeMemberId: undefined },
+      { title: 'Prepare weekly meeting', description: 'Set up room and materials', assigneeMemberIds: undefined },
       'token-123',
     )
   })
 
-  it('sends the chosen assignee', async () => {
+  it('sends every chosen assignee (INC-89)', async () => {
     const { createTaskFn } = setup()
 
     fireEvent.change(screen.getByTestId('new-task-title-input'), { target: { value: 'Order servos' } })
-    fireEvent.change(screen.getByTestId('new-task-assignee-select'), { target: { value: 'm-2' } })
+    fireEvent.click(screen.getByTestId('new-task-assignee-option-m-2'))
+    fireEvent.click(screen.getByTestId('new-task-assignee-option-m-1'))
     fireEvent.click(screen.getByTestId('new-task-submit-btn'))
 
     await waitFor(() => expect(createTaskFn).toHaveBeenCalled())
-    expect(createTaskFn.mock.calls[0][1]).toMatchObject({ title: 'Order servos', assigneeMemberId: 'm-2' })
+    expect(createTaskFn.mock.calls[0][1]).toMatchObject({ title: 'Order servos', assigneeMemberIds: ['m-2', 'm-1'] })
   })
 
   it.each([
