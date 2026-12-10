@@ -22,6 +22,13 @@ public class ClubTask
     /// <summary>Current workflow status, which decides the board column.</summary>
     public ClubTaskStatus Status { get; set; } = ClubTaskStatus.ToDo;
 
+    /// <summary>Optional day the task should be done by (INC-75).</summary>
+    public DateOnly? DueDate { get; set; }
+
+    /// <summary>Optional event of the same club this task prepares (INC-75). Deleting the event only clears the link.</summary>
+    public Guid? EventId { get; set; }
+    public ClubEvent? Event { get; set; }
+
     /// <summary>The most members a task can be assigned to (INC-89).</summary>
     public const int MaxAssignees = 5;
 

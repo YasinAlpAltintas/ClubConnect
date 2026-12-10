@@ -67,7 +67,8 @@ public class CreateClubTaskUseCase(IClubRepository clubRepository)
             return CreateClubTaskOutcome.Forbidden("Only Club Admins can create tasks.");
         }
 
-        var problem = await TaskAssigneeRules.ValidateAsync(clubRepository, command.ClubId, assigneeIds, cancellationToken).ConfigureAwait(false);
+        var problem = await TaskAssigneeRules.ValidateAsync(clubRepository, command.ClubId, assigneeIds, cancellationToken).ConfigureAwait(false)
+            ?? await TaskEventRules.ValidateAsync(clubRepository, command.ClubId, command.EventId, cancellationToken).ConfigureAwait(false);
         if (problem is not null)
         {
             return CreateClubTaskOutcome.InvalidInput(problem);
@@ -80,6 +81,8 @@ public class CreateClubTaskUseCase(IClubRepository clubRepository)
             Title = trimmedTitle,
             Description = trimmedDescription,
             Status = ClubTaskStatus.ToDo,
+            DueDate = command.DueDate,
+            EventId = command.EventId,
             CreatedByMemberId = command.AdminMemberId,
             CreatedAtUtc = DateTimeOffset.UtcNow
         };

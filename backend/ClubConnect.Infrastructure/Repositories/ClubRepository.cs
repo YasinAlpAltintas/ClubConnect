@@ -467,6 +467,7 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
     {
         return await context.Tasks
             .AsNoTracking()
+            .Include(t => t.Event)
             .Include(t => t.Assignees).ThenInclude(a => a.Member)
             .Where(t => t.ClubId == clubId)
             .OrderBy(t => t.CreatedAtUtc)
@@ -480,6 +481,11 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
     {
         await context.Tasks.AddAsync(task, cancellationToken).ConfigureAwait(false);
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        if (task.EventId is not null)
+        {
+            await context.Entry(task).Reference(t => t.Event).LoadAsync(cancellationToken).ConfigureAwait(false);
+        }
 
         foreach (var assignee in task.Assignees)
         {
@@ -622,6 +628,7 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
     {
         return await context.Tasks
             .AsNoTracking()
+            .Include(t => t.Event)
             .Include(t => t.Assignees).ThenInclude(a => a.Member)
             .FirstOrDefaultAsync(t => t.Id == taskId && t.ClubId == clubId, cancellationToken)
             .ConfigureAwait(false);
@@ -664,6 +671,42 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
             await context.Entry(assignee).Reference(a => a.Member).LoadAsync(cancellationToken).ConfigureAwait(false);
         }
 
+        if (task.EventId is not null)
+        {
+            await context.Entry(task).Reference(t => t.Event).LoadAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        return task;
+    }
+
+    public async Task<ClubTask?> UpdateTaskDetailsAsync(
+        Guid clubId,
+        Guid taskId,
+        ClubTaskDetails details,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(details);
+        var task = await context.Tasks
+            .Include(t => t.Assignees).ThenInclude(a => a.Member)
+            .FirstOrDefaultAsync(t => t.Id == taskId && t.ClubId == clubId, cancellationToken)
+            .ConfigureAwait(false);
+        if (task is null)
+        {
+            return null;
+        }
+
+        task.Title = details.Title;
+        task.Description = details.Description;
+        task.DueDate = details.DueDate;
+        task.EventId = details.EventId;
+        task.Event = null;
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        if (task.EventId is not null)
+        {
+            await context.Entry(task).Reference(t => t.Event).LoadAsync(cancellationToken).ConfigureAwait(false);
+        }
+
         return task;
     }
 
@@ -674,6 +717,7 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
         CancellationToken cancellationToken)
     {
         var task = await context.Tasks
+            .Include(t => t.Event)
             .Include(t => t.Assignees).ThenInclude(a => a.Member)
             .FirstOrDefaultAsync(t => t.Id == taskId && t.ClubId == clubId, cancellationToken)
             .ConfigureAwait(false);

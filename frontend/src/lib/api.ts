@@ -446,6 +446,18 @@ export interface ClubTaskDto {
   createdAtUtc: string
   /** Everyone the task is assigned to (0 to 5), in the order they were assigned (INC-89). */
   assignees?: ClubTaskAssigneeDto[]
+  /** Day the task should be done by, as yyyy-mm-dd (INC-75). */
+  dueDate?: string | null
+  /** The event of this club the task prepares, and its title (INC-75). */
+  eventId?: string | null
+  eventTitle?: string | null
+}
+
+/** The local calendar day of a moment, as yyyy-mm-dd (the format of a task's due date, INC-75). */
+export function localDateOf(iso: string): string {
+  const d = new Date(iso)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
 export interface ClubTaskAssigneeDto {
@@ -742,6 +754,52 @@ export interface CreateClubTaskPayload {
   description?: string
   /** Up to {@link MAX_TASK_ASSIGNEES} members (INC-89). */
   assigneeMemberIds?: string[]
+  /** yyyy-mm-dd (INC-75). */
+  dueDate?: string
+  /** An event of the same club (INC-75). */
+  eventId?: string
+}
+
+export interface UpdateClubTaskPayload {
+  title: string
+  description?: string | null
+  /** yyyy-mm-dd, or null for no due date. */
+  dueDate: string | null
+  /** An event of the same club, or null to remove the link. */
+  eventId: string | null
+}
+
+/** Edits a task's title, description, due date and linked event (INC-75). Club Admins only. */
+export async function updateClubTask(
+  clubId: string,
+  taskId: string,
+  payload: UpdateClubTaskPayload,
+  token?: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<ClubTaskDto> {
+  const res = await fetchFn(`/api/clubs/${clubId}/tasks/${taskId}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(payload),
+  })
+
+  if (!res.ok) {
+    let errorDetail = `Failed to update task (${res.status})`
+    try {
+      const data = await res.json()
+      if (data?.detail) errorDetail = data.detail
+    } catch {
+      // ignore
+    }
+    const error = new Error(errorDetail) as Error & { status?: number }
+    error.status = res.status
+    throw error
+  }
+
+  return (await res.json()) as ClubTaskDto
 }
 
 /** Creates a task on the club's board (INC-37). Only Club Admins are allowed; the task starts in To Do. */

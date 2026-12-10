@@ -169,6 +169,12 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<DateOnly?>("DueDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid?>("EventId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -182,6 +188,8 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedByMemberId");
+
+                    b.HasIndex("EventId");
 
                     b.HasIndex("ClubId", "Status")
                         .HasDatabaseName("IX_ClubTasks_ClubId_Status");
@@ -447,9 +455,16 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("ClubConnect.Domain.Entities.ClubEvent", "Event")
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Club");
 
                     b.Navigation("CreatedByMember");
+
+                    b.Navigation("Event");
                 });
 
             modelBuilder.Entity("ClubConnect.Domain.Entities.ClubTaskAssignee", b =>

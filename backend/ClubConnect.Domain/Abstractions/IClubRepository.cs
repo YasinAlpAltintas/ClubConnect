@@ -207,6 +207,16 @@ public interface IClubRepository
         CancellationToken cancellationToken);
 
     /// <summary>
+    /// Saves a task's title, description, due date and linked event (INC-75).
+    /// Returns the updated task with its event and assignees loaded, or <c>null</c> if the task was not found in the club.
+    /// </summary>
+    Task<ClubTask?> UpdateTaskDetailsAsync(
+        Guid clubId,
+        Guid taskId,
+        ClubTaskDetails details,
+        CancellationToken cancellationToken);
+
+    /// <summary>
     /// Moves a task in a club to another status column (INC-35/INC-36).
     /// Returns the updated task with its assignee loaded, or <c>null</c> if the task was not found in the club.
     /// </summary>
