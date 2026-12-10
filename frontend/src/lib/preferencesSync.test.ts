@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import i18n from '../i18n'
-import { getAppearance, initAppearance, setAccent } from './appearance'
+import { getAppearance, initAppearance, setAccent, setHighContrast } from './appearance'
 import { loadAccountPreferences, startPreferencesSync } from './preferencesSync'
 import { getThemeChoice, initTheme, setThemeChoice, THEME_STORAGE_KEY } from './useTheme'
 
@@ -58,7 +58,15 @@ describe('preferences sync (INC-58)', () => {
 
     const result = await loadAccountPreferences('token')
 
-    expect(mockedUpdate).toHaveBeenCalledWith('token', { theme: 'sunset', accent: 'default', density: 'comfortable', language: 'en' })
+    expect(mockedUpdate).toHaveBeenCalledWith('token', {
+      theme: 'sunset',
+      accent: 'default',
+      density: 'comfortable',
+      reduceMotion: 'system',
+      textSize: 'default',
+      highContrast: false,
+      language: 'en',
+    })
     expect(result?.theme).toBe('sunset')
     expect(getThemeChoice()).toBe('sunset')
   })
@@ -71,9 +79,24 @@ describe('preferences sync (INC-58)', () => {
     await loadAccountPreferences('token')
 
     expect(getThemeChoice()).toBe('forest')
-    expect(getAppearance()).toEqual({ accent: 'teal', density: 'compact' })
+    expect(getAppearance()).toMatchObject({ accent: 'teal', density: 'compact' })
     expect(i18n.language).toBe('nl-BE')
     expect(mockedUpdate).not.toHaveBeenCalled()
+  })
+
+  it('applies and saves reduce motion, text size and high contrast (INC-56)', async () => {
+    mockedGet.mockResolvedValue(
+      account({ reduceMotion: 'on', textSize: 'x-large', highContrast: true, updatedAtUtc: '2026-12-10T10:00:00Z' }),
+    )
+    const stop = start(vi.fn())
+    await vi.waitFor(() => expect(getAppearance()).toMatchObject({ reduceMotion: 'on', textSize: 'x-large', highContrast: true }))
+    expect(document.documentElement.getAttribute('data-motion')).toBe('reduce')
+    expect(document.documentElement.getAttribute('data-text-size')).toBe('x-large')
+    expect(document.documentElement.getAttribute('data-contrast')).toBe('high')
+
+    setHighContrast(false)
+    await vi.waitFor(() => expect(mockedUpdate).toHaveBeenCalledWith('token', { highContrast: false }))
+    stop()
   })
 
   it('keeps the device choices when the account cannot be reached', async () => {

@@ -30,6 +30,13 @@
           var accent = localStorage.getItem('clubconnect_accent')
           if (['indigo', 'blue', 'teal', 'green', 'orange', 'pink'].indexOf(accent) >= 0) root.setAttribute('data-accent', accent)
           if (localStorage.getItem('clubconnect_density') === 'compact') root.setAttribute('data-density', 'compact')
+          // INC-56: reduce motion, text size and high contrast.
+          var motion = localStorage.getItem('clubconnect_reduce_motion')
+          if (motion === 'on') root.setAttribute('data-motion', 'reduce')
+          else if (motion === 'off') root.setAttribute('data-motion', 'full')
+          var size = localStorage.getItem('clubconnect_text_size')
+          if (size === 'large' || size === 'x-large') root.setAttribute('data-text-size', size)
+          if (localStorage.getItem('clubconnect_high_contrast') === 'true') root.setAttribute('data-contrast', 'high')
         } catch (e) {}
       })()
     </script>

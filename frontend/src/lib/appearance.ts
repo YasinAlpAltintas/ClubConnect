@@ -7,8 +7,19 @@ export type Accent = (typeof ACCENTS)[number]
 export const DENSITIES = ['comfortable', 'compact'] as const
 export type Density = (typeof DENSITIES)[number]
 
+/** Reduce motion (INC-56): follow the device, always reduce ('on') or never reduce ('off'). */
+export const REDUCE_MOTION = ['system', 'on', 'off'] as const
+export type ReduceMotion = (typeof REDUCE_MOTION)[number]
+
+/** Text size (INC-56): scales the root font size, so everything sized in rem grows with it. */
+export const TEXT_SIZES = ['default', 'large', 'x-large'] as const
+export type TextSize = (typeof TEXT_SIZES)[number]
+
 export const ACCENT_STORAGE_KEY = 'clubconnect_accent'
 export const DENSITY_STORAGE_KEY = 'clubconnect_density'
+export const REDUCE_MOTION_STORAGE_KEY = 'clubconnect_reduce_motion'
+export const TEXT_SIZE_STORAGE_KEY = 'clubconnect_text_size'
+export const HIGH_CONTRAST_STORAGE_KEY = 'clubconnect_high_contrast'
 
 /** Swatch colour per accent, for the picker. Keep in step with index.css. */
 export const ACCENT_SWATCHES: Record<Exclude<Accent, 'default'>, string> = {
@@ -38,17 +49,55 @@ export function readDensity(): Density {
   return readStored(DENSITY_STORAGE_KEY, DENSITIES, 'comfortable')
 }
 
-/** Puts accent and density on <html>; the defaults remove the attribute. */
-export function applyAppearance(accent: Accent, density: Density) {
-  if (typeof document === 'undefined') return
-  const root = document.documentElement
-  if (accent === 'default') root.removeAttribute('data-accent')
-  else root.setAttribute('data-accent', accent)
-  if (density === 'comfortable') root.removeAttribute('data-density')
-  else root.setAttribute('data-density', density)
+export function readReduceMotion(): ReduceMotion {
+  return readStored(REDUCE_MOTION_STORAGE_KEY, REDUCE_MOTION, 'system')
 }
 
-let state = { accent: 'default' as Accent, density: 'comfortable' as Density }
+export function readTextSize(): TextSize {
+  return readStored(TEXT_SIZE_STORAGE_KEY, TEXT_SIZES, 'default')
+}
+
+export function readHighContrast(): boolean {
+  return readStored(HIGH_CONTRAST_STORAGE_KEY, ['true', 'false'] as const, 'false') === 'true'
+}
+
+export interface Appearance {
+  accent: Accent
+  density: Density
+  reduceMotion: ReduceMotion
+  textSize: TextSize
+  highContrast: boolean
+}
+
+export const DEFAULT_APPEARANCE: Appearance = {
+  accent: 'default',
+  density: 'comfortable',
+  reduceMotion: 'system',
+  textSize: 'default',
+  highContrast: false,
+}
+
+function setOrRemove(root: HTMLElement, name: string, value: string | null) {
+  if (value === null) root.removeAttribute(name)
+  else root.setAttribute(name, value)
+}
+
+/**
+ * Puts the appearance on <html> as data attributes; defaults remove the attribute. Keep in step with
+ * the start-up script in index.html. data-motion is 'reduce' (On) or 'full' (Off); System leaves it
+ * to the prefers-reduced-motion media query.
+ */
+export function applyAppearance(a: Appearance) {
+  if (typeof document === 'undefined') return
+  const root = document.documentElement
+  setOrRemove(root, 'data-accent', a.accent === 'default' ? null : a.accent)
+  setOrRemove(root, 'data-density', a.density === 'comfortable' ? null : a.density)
+  setOrRemove(root, 'data-motion', a.reduceMotion === 'on' ? 'reduce' : a.reduceMotion === 'off' ? 'full' : null)
+  setOrRemove(root, 'data-text-size', a.textSize === 'default' ? null : a.textSize)
+  setOrRemove(root, 'data-contrast', a.highContrast ? 'high' : null)
+}
+
+let state: Appearance = { ...DEFAULT_APPEARANCE }
 const listeners = new Set<() => void>()
 
 function store(key: string, value: string) {
@@ -59,9 +108,9 @@ function store(key: string, value: string) {
   }
 }
 
-function update(next: Partial<typeof state>) {
+function update(next: Partial<Appearance>) {
   state = { ...state, ...next }
-  applyAppearance(state.accent, state.density)
+  applyAppearance(state)
   listeners.forEach((listener) => listener())
 }
 
@@ -75,10 +124,31 @@ export function setDensity(density: Density) {
   update({ density })
 }
 
+export function setReduceMotion(reduceMotion: ReduceMotion) {
+  store(REDUCE_MOTION_STORAGE_KEY, reduceMotion)
+  update({ reduceMotion })
+}
+
+export function setTextSize(textSize: TextSize) {
+  store(TEXT_SIZE_STORAGE_KEY, textSize)
+  update({ textSize })
+}
+
+export function setHighContrast(highContrast: boolean) {
+  store(HIGH_CONTRAST_STORAGE_KEY, String(highContrast))
+  update({ highContrast })
+}
+
 /** Reads storage and applies it (on start-up, and in tests). */
 export function initAppearance() {
-  state = { accent: readAccent(), density: readDensity() }
-  applyAppearance(state.accent, state.density)
+  state = {
+    accent: readAccent(),
+    density: readDensity(),
+    reduceMotion: readReduceMotion(),
+    textSize: readTextSize(),
+    highContrast: readHighContrast(),
+  }
+  applyAppearance(state)
 }
 
 function subscribe(listener: () => void) {
@@ -88,11 +158,11 @@ function subscribe(listener: () => void) {
 
 const getSnapshot = () => state
 
-/** The current accent and density and a way to listen for changes, for the account sync (INC-58). */
+/** The current appearance and a way to listen for changes, for the account sync (INC-58). */
 export const getAppearance = getSnapshot
 export { subscribe as subscribeAppearance }
 
 export function useAppearance() {
   const current = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
-  return { ...current, setAccent, setDensity }
+  return { ...current, setAccent, setDensity, setReduceMotion, setTextSize, setHighContrast }
 }

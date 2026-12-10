@@ -5,6 +5,7 @@ import SiteFooter from '../components/SiteFooter'
 import UserMenu from '../components/UserMenu'
 import AppearanceSettings from '../components/AppearanceSettings'
 import AccountSettings from '../components/AccountSettings'
+import AccessibilitySettings from '../components/AccessibilitySettings'
 import type { SupportedLanguage } from '../i18n'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import type { AuthenticatedMember } from './LobbyPage'
@@ -89,9 +90,7 @@ export default function SettingsPage({ member, onLogout, onBack, onMemberUpdated
             </SettingsSectionCard>
 
             <SettingsSectionCard section="motion">
-              <p className="text-sm text-aurora-text-secondary" data-testid="settings-motion-soon">
-                {t('settings.comingSoon')}
-              </p>
+              <AccessibilitySettings />
             </SettingsSectionCard>
 
             <SettingsSectionCard section="language">
