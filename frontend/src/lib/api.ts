@@ -1217,3 +1217,60 @@ export async function updateMemberPreferences(
   if (!res.ok) throw new Error(`Failed to save preferences (${res.status})`)
   return (await res.json()) as MemberPreferencesDto
 }
+
+/** A failed password or email change (INC-59); code is the server's error code, e.g. wrong_password or email_taken. */
+export class AccountChangeError extends Error {
+  readonly code: string
+  constructor(code: string, message: string) {
+    super(message)
+    this.name = 'AccountChangeError'
+    this.code = code
+  }
+}
+
+async function postAccountChange(url: string, token: string, body: unknown, fetchFn: typeof fetch): Promise<unknown> {
+  let res: Response
+  try {
+    res = await fetchFn(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+    })
+  } catch {
+    throw new AccountChangeError('network', 'Network error.')
+  }
+  let payload: unknown
+  try {
+    payload = await res.json()
+  } catch {
+    payload = undefined
+  }
+  if (!res.ok) {
+    const p = (payload ?? {}) as { error?: unknown; detail?: unknown }
+    throw new AccountChangeError(
+      typeof p.error === 'string' ? p.error : `http_${res.status}`,
+      typeof p.detail === 'string' ? p.detail : `Error ${res.status}`,
+    )
+  }
+  return payload
+}
+
+export async function changeMemberPassword(
+  token: string,
+  currentPassword: string,
+  newPassword: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<void> {
+  await postAccountChange('/api/auth/me/password', token, { currentPassword, newPassword }, fetchFn)
+}
+
+/** Changes the email; the response carries a new token, so the member stays logged in. */
+export async function changeMemberEmail(
+  token: string,
+  currentPassword: string,
+  newEmail: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<LoginSuccessResponse> {
+  const data = (await postAccountChange('/api/auth/me/email', token, { currentPassword, newEmail }, fetchFn)) as LoginSuccessResponse
+  return { memberId: data.memberId, email: data.email, displayName: data.displayName, token: data.token }
+}

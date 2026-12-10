@@ -338,6 +338,10 @@ export default function App({
       return (
         <SettingsPage
           member={member}
+          onMemberUpdated={(updated) => {
+            if (updated.token) setStoredToken(updated.token)
+            setMember(updated)
+          }}
           onLogout={() => {
             if (member?.token) {
               void logoutMember(member.token)

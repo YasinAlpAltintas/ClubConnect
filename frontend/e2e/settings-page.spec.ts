@@ -39,8 +39,8 @@ test.describe('INC-54: Settings page', () => {
     for (const name of ['Appearance', 'Motion & accessibility', 'Language', 'Profile & account']) {
       await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
     }
-    await expect(page.getByTestId('settings-account-name')).toHaveText('Ada Lovelace')
-    await expect(page.getByTestId('settings-account-email')).toHaveText(email)
+    await expect(page.getByLabel('Display name')).toHaveValue('Ada Lovelace')
+    await expect(page.getByTestId('account-email')).toContainText(`Current address: ${email}`)
     await expect(page).toHaveTitle('Settings – ClubConnect')
     await page.getByTestId('settings-back').click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
