@@ -41,4 +41,14 @@ public sealed class MemberRepository(ClubConnectDbContext context) : IMemberRepo
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return member;
     }
+
+    public async Task<MemberPreferences?> UpdatePreferencesAsync(Guid id, Action<MemberPreferences> update, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(update);
+        var member = await context.Members.FirstOrDefaultAsync(m => m.Id == id, cancellationToken).ConfigureAwait(false);
+        if (member is null) return null;
+        update(member.Preferences);
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return member.Preferences;
+    }
 }

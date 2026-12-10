@@ -6,6 +6,8 @@ import LobbyPage, { type AuthenticatedMember } from './pages/LobbyPage'
 import DashboardPage from './pages/DashboardPage'
 import InfoPage from './pages/InfoPage'
 import SettingsPage from './pages/SettingsPage'
+import PreferencesSync from './components/PreferencesSync'
+import { loadAccountPreferences } from './lib/preferencesSync'
 import { INFO_PAGES, type InfoPageKind } from './components/SiteFooter'
 import {
   getTokenRemainingTimeMs,
@@ -211,6 +213,7 @@ export default function App({
     return () => clearTimeout(timer)
   }, [member, view])
 
+  const page = (() => {
   if (isInfoPage(view)) {
     return (
       <InfoPage
@@ -269,8 +272,11 @@ export default function App({
             setStoredToken(authMember.token)
           }
           setSessionExpired(false)
-          setMember(authMember)
-          navigateTo('lobby')
+          // INC-58: apply the account's preferences before the next page shows, so it does not flash.
+          void loadAccountPreferences(authMember.token ?? '').finally(() => {
+            setMember(authMember)
+            navigateTo('lobby')
+          })
         }}
         onNavigateToRegister={() => {
           setSessionExpired(false)
@@ -313,8 +319,11 @@ export default function App({
             setStoredToken(authMember.token)
           }
           setSessionExpired(false)
-          setMember(authMember)
-          navigateTo('dashboard')
+          // INC-58: apply the account's preferences before the next page shows, so it does not flash.
+          void loadAccountPreferences(authMember.token ?? '').finally(() => {
+            setMember(authMember)
+            navigateTo('dashboard')
+          })
         }}
         onNavigateToRegister={() => {
           setSessionExpired(false)
@@ -357,8 +366,11 @@ export default function App({
             setStoredToken(authMember.token)
           }
           setSessionExpired(false)
-          setMember(authMember)
-          navigateTo('settings')
+          // INC-58: apply the account's preferences before the next page shows, so it does not flash.
+          void loadAccountPreferences(authMember.token ?? '').finally(() => {
+            setMember(authMember)
+            navigateTo('settings')
+          })
         }}
         onNavigateToRegister={() => {
           setSessionExpired(false)
@@ -377,8 +389,11 @@ export default function App({
             setStoredToken(authMember.token)
           }
           setSessionExpired(false)
-          setMember(authMember)
-          navigateTo('lobby')
+          // INC-58: apply the account's preferences before the next page shows, so it does not flash.
+          void loadAccountPreferences(authMember.token ?? '').finally(() => {
+            setMember(authMember)
+            navigateTo('lobby')
+          })
         }}
         onNavigateToRegister={() => {
           setSessionExpired(false)
@@ -395,5 +410,13 @@ export default function App({
         navigateTo('login')
       }}
     />
+  )
+  })()
+
+  return (
+    <>
+      {page}
+      {member?.token && <PreferencesSync token={member.token} />}
+    </>
   )
 }

@@ -482,6 +482,80 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
                     b.Navigation("ReturnedBy");
                 });
 
+            modelBuilder.Entity("ClubConnect.Domain.Entities.Member", b =>
+                {
+                    b.OwnsOne("ClubConnect.Domain.Entities.MemberPreferences", "Preferences", b1 =>
+                        {
+                            b1.Property<Guid>("MemberId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Accent")
+                                .IsRequired()
+                                .ValueGeneratedOnAdd()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)")
+                                .HasDefaultValue("default")
+                                .HasColumnName("PrefAccent");
+
+                            b1.Property<string>("Density")
+                                .IsRequired()
+                                .ValueGeneratedOnAdd()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)")
+                                .HasDefaultValue("comfortable")
+                                .HasColumnName("PrefDensity");
+
+                            b1.Property<bool>("HighContrast")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("boolean")
+                                .HasDefaultValue(false)
+                                .HasColumnName("PrefHighContrast");
+
+                            b1.Property<string>("Language")
+                                .HasMaxLength(10)
+                                .HasColumnType("character varying(10)")
+                                .HasColumnName("PrefLanguage");
+
+                            b1.Property<string>("ReduceMotion")
+                                .IsRequired()
+                                .ValueGeneratedOnAdd()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)")
+                                .HasDefaultValue("system")
+                                .HasColumnName("PrefReduceMotion");
+
+                            b1.Property<string>("TextSize")
+                                .IsRequired()
+                                .ValueGeneratedOnAdd()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)")
+                                .HasDefaultValue("default")
+                                .HasColumnName("PrefTextSize");
+
+                            b1.Property<string>("Theme")
+                                .IsRequired()
+                                .ValueGeneratedOnAdd()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)")
+                                .HasDefaultValue("system")
+                                .HasColumnName("PrefTheme");
+
+                            b1.Property<DateTimeOffset?>("UpdatedAtUtc")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("PrefUpdatedAtUtc");
+
+                            b1.HasKey("MemberId");
+
+                            b1.ToTable("Members");
+
+                            b1.WithOwner()
+                                .HasForeignKey("MemberId");
+                        });
+
+                    b.Navigation("Preferences")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ClubConnect.Domain.Entities.Membership", b =>
                 {
                     b.HasOne("ClubConnect.Domain.Entities.Club", "Club")

@@ -18,7 +18,9 @@ public class AuthController(
     LoginMemberUseCase loginMemberUseCase,
     IJwtTokenService? jwtTokenService = null,
     IMemberRepository? memberRepository = null,
-    IClubRepository? clubRepository = null) : ControllerBase
+    IClubRepository? clubRepository = null,
+    GetMemberPreferencesUseCase? getPreferencesUseCase = null,
+    UpdateMemberPreferencesUseCase? updatePreferencesUseCase = null) : ControllerBase
 {
     private readonly IJwtTokenService _jwtTokenService =
         jwtTokenService ?? new Infrastructure.Security.JwtTokenService(new ConfigurationBuilder().Build());
@@ -182,6 +184,90 @@ public class AuthController(
 
         var newToken = _jwtTokenService.GenerateToken(updated);
         return Ok(new LoginResponse(updated.Id, updated.Email, updated.DisplayName, newToken));
+    }
+
+    /// <summary>Request body for <c>PATCH /api/auth/me/preferences</c>; fields left out stay unchanged.</summary>
+    public sealed record UpdatePreferencesRequest(
+        [property: System.Text.Json.Serialization.JsonPropertyName("theme")] string? Theme = null,
+        [property: System.Text.Json.Serialization.JsonPropertyName("accent")] string? Accent = null,
+        [property: System.Text.Json.Serialization.JsonPropertyName("density")] string? Density = null,
+        [property: System.Text.Json.Serialization.JsonPropertyName("reduceMotion")] string? ReduceMotion = null,
+        [property: System.Text.Json.Serialization.JsonPropertyName("textSize")] string? TextSize = null,
+        [property: System.Text.Json.Serialization.JsonPropertyName("highContrast")] bool? HighContrast = null,
+        [property: System.Text.Json.Serialization.JsonPropertyName("language")] string? Language = null);
+
+    /// <summary>
+    /// Preferences of the authenticated member (INC-58). The member comes from the token, so nobody can
+    /// read another member's preferences.
+    /// 200 → preferences · 401 → unauthorized · 404 → member not found.
+    /// </summary>
+    [HttpGet("me/preferences")]
+    [ProducesResponseType(typeof(MemberPreferencesDetail), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetPreferences(CancellationToken cancellationToken = default)
+    {
+        var (memberId, unauthorized) = AuthenticateMember();
+        if (unauthorized is not null) return unauthorized;
+        if (getPreferencesUseCase is null)
+            return BadRequest(new { error = "service_unavailable", detail = "Preferences are not configured." });
+
+        var outcome = await getPreferencesUseCase.ExecuteAsync(memberId, cancellationToken).ConfigureAwait(false);
+        return ToActionResult(outcome);
+    }
+
+    /// <summary>
+    /// Partially updates the authenticated member's preferences (INC-58).
+    /// 200 → saved preferences · 400 → a value is not allowed · 401 → unauthorized · 404 → member not found.
+    /// </summary>
+    [HttpPatch("me/preferences")]
+    [ProducesResponseType(typeof(MemberPreferencesDetail), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdatePreferences([FromBody] UpdatePreferencesRequest? request, CancellationToken cancellationToken = default)
+    {
+        var (memberId, unauthorized) = AuthenticateMember();
+        if (unauthorized is not null) return unauthorized;
+        if (updatePreferencesUseCase is null)
+            return BadRequest(new { error = "service_unavailable", detail = "Preferences are not configured." });
+        if (request is null)
+            return BadRequest(new { error = "invalid_input", detail = "Request body is required." });
+
+        var outcome = await updatePreferencesUseCase.ExecuteAsync(new UpdateMemberPreferencesCommand
+        {
+            MemberId = memberId,
+            Theme = request.Theme,
+            Accent = request.Accent,
+            Density = request.Density,
+            ReduceMotion = request.ReduceMotion,
+            TextSize = request.TextSize,
+            HighContrast = request.HighContrast,
+            Language = request.Language,
+        }, cancellationToken).ConfigureAwait(false);
+        return ToActionResult(outcome);
+    }
+
+    private IActionResult ToActionResult(MemberPreferencesOutcome outcome) => outcome.Status switch
+    {
+        MemberPreferencesStatus.Success => Ok(outcome.Preferences),
+        MemberPreferencesStatus.NotFound => NotFound(new { error = "not_found", detail = outcome.Violation }),
+        _ => BadRequest(new { error = "invalid_input", detail = outcome.Violation }),
+    };
+
+    /// <summary>Reads the member id from the Bearer token, or returns the 401 to send.</summary>
+    private (Guid MemberId, IActionResult? Unauthorized) AuthenticateMember()
+    {
+        var authHeader = Request?.Headers?.Authorization.ToString();
+        if (string.IsNullOrWhiteSpace(authHeader) || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            return (Guid.Empty, Unauthorized(new { error = "unauthorized", detail = "Authorization header is missing or malformed." }));
+
+        var result = _jwtTokenService.ValidateToken(authHeader["Bearer ".Length..].Trim());
+        if (result.Status == JwtValidationStatus.Expired)
+            return (Guid.Empty, Unauthorized(new { error = "token_expired", detail = "The session has expired. Please log in again." }));
+        if (result.Status != JwtValidationStatus.Valid || result.MemberId is null)
+            return (Guid.Empty, Unauthorized(new { error = "invalid_token", detail = "The provided token is invalid." }));
+        return (result.MemberId.Value, null);
     }
 
     /// <summary>

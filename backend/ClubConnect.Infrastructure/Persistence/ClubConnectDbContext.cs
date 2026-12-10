@@ -60,6 +60,20 @@ public class ClubConnectDbContext : DbContext
             entity.Property(m => m.CreatedAtUtc)
                 .IsRequired();
 
+            // INC-58: preferences live in columns on the Members table; existing rows get the defaults.
+            entity.OwnsOne(m => m.Preferences, prefs =>
+            {
+                prefs.Property(p => p.Theme).HasColumnName("PrefTheme").HasMaxLength(20).IsRequired().HasDefaultValue("system");
+                prefs.Property(p => p.Accent).HasColumnName("PrefAccent").HasMaxLength(20).IsRequired().HasDefaultValue("default");
+                prefs.Property(p => p.Density).HasColumnName("PrefDensity").HasMaxLength(20).IsRequired().HasDefaultValue("comfortable");
+                prefs.Property(p => p.ReduceMotion).HasColumnName("PrefReduceMotion").HasMaxLength(20).IsRequired().HasDefaultValue("system");
+                prefs.Property(p => p.TextSize).HasColumnName("PrefTextSize").HasMaxLength(20).IsRequired().HasDefaultValue("default");
+                prefs.Property(p => p.HighContrast).HasColumnName("PrefHighContrast").IsRequired().HasDefaultValue(false);
+                prefs.Property(p => p.Language).HasColumnName("PrefLanguage").HasMaxLength(10);
+                prefs.Property(p => p.UpdatedAtUtc).HasColumnName("PrefUpdatedAtUtc");
+            });
+            entity.Navigation(m => m.Preferences).IsRequired();
+
             entity.HasIndex(m => m.Email)
                 .IsUnique()
                 .HasDatabaseName("IX_Members_Email");

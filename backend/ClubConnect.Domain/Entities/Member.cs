@@ -19,6 +19,9 @@ public class Member
 
     public DateTimeOffset CreatedAtUtc { get; init; }
 
+    /// <summary>Appearance, accessibility and language preferences (INC-58).</summary>
+    public MemberPreferences Preferences { get; set; } = new();
+
     /// <summary>Memberships held by this member across various clubs.</summary>
     public ICollection<Membership> Memberships { get; set; } = new List<Membership>();
 }

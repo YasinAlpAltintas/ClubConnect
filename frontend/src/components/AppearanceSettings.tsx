@@ -159,7 +159,7 @@ export default function AppearanceSettings() {
       </fieldset>
 
       <p className="text-xs text-aurora-text-muted" data-testid="settings-appearance-saved">
-        {t('settings.appearance.savedOnDevice')}
+        {t('settings.appearance.savedToAccount')}
       </p>
     </div>
   )
