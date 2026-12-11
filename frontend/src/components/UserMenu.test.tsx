@@ -28,6 +28,7 @@ describe('UserMenu (INC-64)', () => {
     expect(screen.getAllByRole('menuitem').map((m) => m.textContent)).toEqual([
       expect.stringContaining('Theme'),
       'Settings',
+      'Install the app',
       expect.stringContaining('Language'),
       'Log out',
     ])
@@ -76,5 +77,18 @@ describe('UserMenu (INC-64)', () => {
     await user.click(screen.getByTestId('user-menu-btn'))
     await user.click(screen.getByText('outside'))
     expect(screen.queryByRole('menu')).toBeNull()
+  })
+
+  it('"Install the app" opens the install dialog (INC-102)', async () => {
+    const user = userEvent.setup()
+    render(<UserMenu displayName="Alex Janssens" email="alex@example.com" onLogout={vi.fn()} />)
+
+    await user.click(screen.getByTestId('user-menu-btn'))
+    await user.click(screen.getByTestId('user-menu-install'))
+
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(screen.getByRole('dialog', { name: 'Install ClubConnect' })).toBeInTheDocument()
+    await user.click(screen.getByTestId('install-app-close'))
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 })

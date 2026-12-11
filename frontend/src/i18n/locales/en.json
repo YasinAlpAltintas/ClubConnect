@@ -815,5 +815,41 @@
   },
   "preferences": {
     "saveFailed": "Your preference could not be saved to your account, so it was changed back. Please try again."
+  },
+  "install": {
+    "menu": "Install the app",
+    "title": "Install ClubConnect",
+    "intro": "Install ClubConnect to open it like an app, in its own window with its own icon.",
+    "now": "Install now",
+    "installed": "ClubConnect is installed on this device.",
+    "dismissed": "No problem. You can install it later from this menu.",
+    "close": "Close",
+    "platforms": {
+      "ios": {
+        "title": "iPhone or iPad",
+        "steps": [
+          "Open ClubConnect in Safari.",
+          "Tap the Share button.",
+          "Tap \"Add to Home Screen\", then \"Add\"."
+        ],
+        "pushNote": "On iPhone and iPad, push notifications only work once ClubConnect is installed this way."
+      },
+      "android": {
+        "title": "Android",
+        "steps": [
+          "Open ClubConnect in Chrome.",
+          "Tap the menu (three dots).",
+          "Tap \"Install app\" and confirm."
+        ]
+      },
+      "desktop": {
+        "title": "Computer",
+        "steps": [
+          "Open ClubConnect in Chrome or Edge.",
+          "Click the install icon at the right of the address bar.",
+          "Click \"Install\"."
+        ]
+      }
+    }
   }
 }

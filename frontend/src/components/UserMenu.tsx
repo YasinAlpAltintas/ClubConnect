@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type SupportedLanguage } from '../i18n'
 import { THEME_CHOICES, useTheme } from '../lib/useTheme'
+import InstallAppDialog from './InstallAppDialog'
 
 export interface UserMenuProps {
   displayName?: string | null
@@ -31,6 +32,7 @@ export default function UserMenu({ displayName, email, onLogout, logoutTestId = 
   const { choice, setChoice } = useTheme()
   const [open, setOpen] = useState(false)
   const [themeListOpen, setThemeListOpen] = useState(false)
+  const [installOpen, setInstallOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuId = useId()
@@ -160,6 +162,19 @@ export default function UserMenu({ displayName, email, onLogout, logoutTestId = 
             >
               {t('settings.title')}
             </a>
+            {/* INC-102: install ClubConnect as an app. */}
+            <button
+              type="button"
+              role="menuitem"
+              data-testid="user-menu-install"
+              className={itemClass}
+              onClick={() => {
+                setOpen(false)
+                setInstallOpen(true)
+              }}
+            >
+              {t('install.menu')}
+            </button>
             <button type="button" role="menuitem" data-testid="user-menu-language" className={itemClass} onClick={toggleLanguage}>
               <span>{t('header.language')}</span>
               <span className="text-xs text-aurora-text-secondary">{i18n.language === 'nl-BE' ? 'Nederlands' : 'English'}</span>
@@ -181,6 +196,7 @@ export default function UserMenu({ displayName, email, onLogout, logoutTestId = 
           </div>
         </div>
       )}
+      {installOpen && <InstallAppDialog onClose={() => setInstallOpen(false)} />}
     </div>
   )
 }

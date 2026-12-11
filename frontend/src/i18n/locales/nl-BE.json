@@ -815,5 +815,41 @@
   },
   "preferences": {
     "saveFailed": "Je voorkeur kon niet in je account worden bewaard en is teruggezet. Probeer het opnieuw."
+  },
+  "install": {
+    "menu": "App installeren",
+    "title": "ClubConnect installeren",
+    "intro": "Installeer ClubConnect om het als een app te openen, in een eigen venster met een eigen icoon.",
+    "now": "Nu installeren",
+    "installed": "ClubConnect is geïnstalleerd op dit toestel.",
+    "dismissed": "Geen probleem. Je kunt het later installeren via dit menu.",
+    "close": "Sluiten",
+    "platforms": {
+      "ios": {
+        "title": "iPhone of iPad",
+        "steps": [
+          "Open ClubConnect in Safari.",
+          "Tik op de deelknop.",
+          "Tik op \"Zet op beginscherm\" en daarna op \"Voeg toe\"."
+        ],
+        "pushNote": "Op iPhone en iPad werken pushmeldingen pas als ClubConnect zo geïnstalleerd is."
+      },
+      "android": {
+        "title": "Android",
+        "steps": [
+          "Open ClubConnect in Chrome.",
+          "Tik op het menu (drie puntjes).",
+          "Tik op \"App installeren\" en bevestig."
+        ]
+      },
+      "desktop": {
+        "title": "Computer",
+        "steps": [
+          "Open ClubConnect in Chrome of Edge.",
+          "Klik op het installatie-icoon rechts in de adresbalk.",
+          "Klik op \"Installeren\"."
+        ]
+      }
+    }
   }
 }
