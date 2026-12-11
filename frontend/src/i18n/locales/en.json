@@ -280,7 +280,7 @@
   },
   "calendar": {
     "title": "Club Calendar",
-    "subtitle": "Monthly schedule and events for {{clubName}}.",
+    "subtitle": "Schedule and events for {{clubName}}.",
     "navButton": "Calendar",
     "viewCalendar": "View Calendar",
     "openCalendar": "Open Calendar",
@@ -380,6 +380,19 @@
       "tasks": "Tasks",
       "allHidden": "Everything is hidden.",
       "showAll": "Show all"
+    },
+    "view": {
+      "label": "Calendar view",
+      "month": "Month",
+      "week": "Week"
+    },
+    "week": {
+      "tasksDue": "Tasks due",
+      "addAt": "New event on {{day}} at {{time}}",
+      "prev": "Previous week",
+      "next": "Next week",
+      "eventCount_one": "1 event this week",
+      "eventCount_other": "{{count}} events this week"
     }
   },
   "tasks": {

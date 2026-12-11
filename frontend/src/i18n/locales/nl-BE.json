@@ -280,7 +280,7 @@
   },
   "calendar": {
     "title": "Clubkalender",
-    "subtitle": "Maandelijks schema en evenementen voor {{clubName}}.",
+    "subtitle": "Planning en evenementen voor {{clubName}}.",
     "navButton": "Kalender",
     "viewCalendar": "Bekijk Kalender",
     "openCalendar": "Open Kalender",
@@ -380,6 +380,19 @@
       "tasks": "Taken",
       "allHidden": "Alles is verborgen.",
       "showAll": "Alles tonen"
+    },
+    "view": {
+      "label": "Kalenderweergave",
+      "month": "Maand",
+      "week": "Week"
+    },
+    "week": {
+      "tasksDue": "Taken met deadline",
+      "addAt": "Nieuw evenement op {{day}} om {{time}}",
+      "prev": "Vorige week",
+      "next": "Volgende week",
+      "eventCount_one": "1 evenement deze week",
+      "eventCount_other": "{{count}} evenementen deze week"
     }
   },
   "tasks": {
