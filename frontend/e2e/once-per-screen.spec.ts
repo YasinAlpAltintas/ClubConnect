@@ -35,5 +35,5 @@ test('one way back, one Members entry, subtitle and invite code once, active clu
     await expect(page.getByRole('button', { name: /Back to/i })).toHaveCount(0)
   }
   await page.getByTestId('sidebar-nav-calendar').click()
-  await expect(page.getByText('Monthly schedule and events for Once Alpha.')).toHaveCount(1)
+  await expect(page.getByText('Schedule and events for Once Alpha.')).toHaveCount(1)
 })
