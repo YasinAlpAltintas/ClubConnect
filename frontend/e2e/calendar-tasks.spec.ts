@@ -56,10 +56,10 @@ test.describe('INC-76: Task due dates in the calendar', () => {
     await page.keyboard.press('Escape')
 
     // Hide tasks; the choice survives a reload.
-    await page.getByRole('switch', { name: 'Show tasks' }).click()
+    await page.getByRole('checkbox', { name: 'Tasks' }).uncheck()
     await expect(page.getByTestId(`calendar-task-${mine.id}`)).toHaveCount(0)
     await page.reload()
-    await expect(page.getByRole('switch', { name: 'Show tasks' })).toHaveAttribute('aria-checked', 'false')
+    await expect(page.getByRole('checkbox', { name: 'Tasks' })).not.toBeChecked()
     await expect(page.getByTestId(`calendar-task-${mine.id}`)).toHaveCount(0)
   })
 })

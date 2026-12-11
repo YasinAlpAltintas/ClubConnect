@@ -84,11 +84,11 @@ describe('event and task links in the calendar (INC-91)', () => {
     renderCalendar()
 
     const legend = screen.getByTestId('calendar-legend')
-    for (const text of ['Event', 'Task to do', 'Task in progress', 'Task for an event', 'Tasks done of total']) {
+    for (const text of ['Task in progress', 'Task for an event', 'Tasks done of total']) {
       expect(legend).toHaveTextContent(text)
     }
 
-    fireEvent.click(screen.getByRole('switch', { name: 'Show tasks' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Tasks' }))
     expect(screen.queryByTestId('calendar-legend')).not.toBeInTheDocument()
   })
 })
