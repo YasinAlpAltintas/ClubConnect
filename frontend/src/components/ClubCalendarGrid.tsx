@@ -22,6 +22,26 @@ function readShowTasks(): boolean {
 /** At most this many items (events and tasks together) are listed in one day cell. */
 const ITEMS_PER_DAY = 3
 
+/** Small calendar icon on a task that belongs to an event (INC-91). */
+function EventLinkIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 12 12" className={className} aria-hidden="true">
+      <rect x="1.5" y="2.5" width="9" height="8" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.2" />
+      <path d="M1.5 5h9M4 1.5v2M8 1.5v2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/** The task status icon: an open circle for To Do, a half-filled one for In Progress (INC-76). */
+function TaskStatusIcon({ status, className }: { status: ClubTaskDto['status']; className?: string }) {
+  return (
+    <svg viewBox="0 0 12 12" className={className} aria-hidden="true">
+      <circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      {status === 'in_progress' && <path d="M6 1.5 A4.5 4.5 0 0 1 6 10.5 Z" fill="currentColor" />}
+    </svg>
+  )
+}
+
 export interface ClubCalendarGridProps {
   events: ClubEventDto[]
   isLoading?: boolean
@@ -280,6 +300,27 @@ export default function ClubCalendarGrid({
       // Storage can be unavailable (private mode); the switch still works for this visit.
     }
   }
+
+  // INC-91: done/total of the tasks linked to each event, and the event whose links are highlighted.
+  const eventProgress = useMemo(() => {
+    const map = new Map<string, { done: number; total: number }>()
+    for (const task of tasks ?? []) {
+      if (!task.eventId) continue
+      const p = map.get(task.eventId) ?? { done: 0, total: 0 }
+      map.set(task.eventId, { done: p.done + (task.status === 'done' ? 1 : 0), total: p.total + 1 })
+    }
+    return map
+  }, [tasks])
+  const [highlightEventId, setHighlightEventId] = useState<string | null>(null)
+  const highlightProps = (eventId: string | null | undefined) =>
+    eventId
+      ? {
+          onMouseEnter: () => setHighlightEventId(eventId),
+          onMouseLeave: () => setHighlightEventId(null),
+          onFocus: () => setHighlightEventId(eventId),
+          onBlur: () => setHighlightEventId(null),
+        }
+      : {}
 
   const tasksByDate = useMemo(() => {
     const map = new Map<string, ClubTaskDto[]>()
@@ -547,6 +588,32 @@ export default function ClubCalendarGrid({
         </div>
       </header>
 
+      {/* INC-91: what the icons mean. */}
+      {tasks && showTasks && (
+        <dl data-testid="calendar-legend" className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-aurora-text-secondary">
+          <div className="flex items-center gap-1.5">
+            <dt><span aria-hidden="true" className="block h-2.5 w-4 rounded-sm bg-aurora-event" /></dt>
+            <dd>{t('calendar.legend.event')}</dd>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <dt><TaskStatusIcon status="todo" className="h-3 w-3 text-aurora-task" /></dt>
+            <dd>{t('calendar.legend.todo')}</dd>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <dt><TaskStatusIcon status="in_progress" className="h-3 w-3 text-aurora-task" /></dt>
+            <dd>{t('calendar.legend.inProgress')}</dd>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <dt><EventLinkIcon className="h-3 w-3 text-aurora-event" /></dt>
+            <dd>{t('calendar.legend.linked')}</dd>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <dt className="font-bold tabular-nums text-aurora-text">1/3</dt>
+            <dd>{t('calendar.legend.progress')}</dd>
+          </div>
+        </dl>
+      )}
+
       {/* Loading & Error States */}
       {isLoading && (
         <div data-testid="calendar-loading-spinner" className="flex items-center justify-center py-20">
@@ -632,18 +699,25 @@ export default function ClubCalendarGrid({
 
                   {/* Events Container */}
                   <div className="mt-1 space-y-1 flex-1 overflow-hidden">
-                    {shownEvents.map((evt) => (
+                    {shownEvents.map((evt) => {
+                      const progress = eventProgress.get(evt.id)
+                      const highlighted = Boolean(progress) && highlightEventId === evt.id
+                      return (
                       <button
                         key={evt.id}
                         type="button"
                         data-testid={`calendar-event-${evt.id}`}
                         onClick={(e) => handleEventClick(evt, e)}
                         data-kind="event"
-                        className="btn-tactile w-full text-left truncate rounded-md bg-aurora-event px-1.5 py-0.5 text-[11px] font-medium text-aurora-on-accent hover:opacity-90 cursor-pointer block transition-opacity focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-event"
+                        data-highlighted={highlighted ? 'true' : undefined}
+                        {...(progress ? highlightProps(evt.id) : {})}
+                        className={`btn-tactile flex w-full items-center text-left truncate rounded-md bg-aurora-event px-1.5 py-0.5 text-[11px] font-medium text-aurora-on-accent hover:opacity-90 cursor-pointer transition-opacity focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-event ${
+                          highlighted ? 'ring-2 ring-aurora-text ring-offset-1 ring-offset-aurora-surface' : ''
+                        }`}
                         title={`${evt.title} (${formatTime(evt.startTimeUtc)})`}
                       >
                         <span className="font-semibold mr-1">{formatTime(evt.startTimeUtc)}</span>
-                        <span>{evt.title}</span>
+                        <span className="min-w-0 truncate">{evt.title}</span>
                         {evt.isAttending && (
                           <span
                             className="ml-1 text-[10px] text-aurora-on-accent font-bold"
@@ -652,8 +726,18 @@ export default function ClubCalendarGrid({
                             ✓
                           </span>
                         )}
+                        {progress && (
+                          <span
+                            data-testid={`calendar-event-progress-${evt.id}`}
+                            aria-label={t('calendar.eventProgress', { done: progress.done, total: progress.total })}
+                            className="ml-auto shrink-0 rounded bg-aurora-on-accent/20 px-1 text-[10px] font-bold tabular-nums"
+                          >
+                            {progress.done}/{progress.total}
+                          </span>
+                        )}
                       </button>
-                    ))}
+                      )
+                    })}
                     {shownTasks.map((task) => {
                       const mine = isAssignedTo(task, currentMemberId)
                       const statusLabel = t(`tasks.columns.${task.status}`)
@@ -664,21 +748,31 @@ export default function ClubCalendarGrid({
                           data-testid={`calendar-task-${task.id}`}
                           data-kind="task"
                           data-status={task.status}
+                          data-highlighted={task.eventId && highlightEventId === task.eventId ? 'true' : undefined}
+                          {...highlightProps(task.eventId)}
                           disabled={!onOpenTask}
                           onClick={(e) => {
                             e.stopPropagation()
                             onOpenTask?.(task.id)
                           }}
                           title={t('calendar.taskItem', { title: task.title, status: statusLabel })}
-                          className="flex w-full items-center gap-1 truncate rounded-md bg-aurora-task/15 px-1.5 py-0.5 text-left text-[11px] font-medium text-aurora-text ring-1 ring-aurora-task/40 enabled:cursor-pointer enabled:hover:bg-aurora-task/25 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-task"
+                          className={`flex w-full items-center gap-1 truncate rounded-md bg-aurora-task/15 px-1.5 py-0.5 text-left text-[11px] font-medium text-aurora-text enabled:cursor-pointer enabled:hover:bg-aurora-task/25 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-task ${
+                            task.eventId && highlightEventId === task.eventId ? 'ring-2 ring-aurora-event' : 'ring-1 ring-aurora-task/40'
+                          }`}
                         >
-                          {/* Status icon: an open circle for To Do, a half-filled one for In Progress. */}
-                          <svg viewBox="0 0 12 12" className="h-3 w-3 shrink-0 text-aurora-task" aria-hidden="true">
-                            <circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                            {task.status === 'in_progress' && <path d="M6 1.5 A4.5 4.5 0 0 1 6 10.5 Z" fill="currentColor" />}
-                          </svg>
+                          <TaskStatusIcon status={task.status} className="h-3 w-3 shrink-0 text-aurora-task" />
                           <span className="sr-only">{statusLabel}:</span>
                           <span className="min-w-0 truncate">{task.title}</span>
+                          {task.eventId && (
+                            <span
+                              data-testid="calendar-task-event-icon"
+                              title={t('calendar.linkedEvent', { title: task.eventTitle ?? '' })}
+                              className="shrink-0 text-aurora-event"
+                            >
+                              <EventLinkIcon className="h-3 w-3" />
+                              <span className="sr-only">{t('calendar.linkedEvent', { title: task.eventTitle ?? '' })}</span>
+                            </span>
+                          )}
                           {mine && (
                             <span
                               data-testid="calendar-task-you"
