@@ -367,7 +367,16 @@
     },
     "showTasks": "Taken tonen",
     "taskItem": "Taak: {{title}} ({{status}})",
-    "moreItems": "+{{count}} meer"
+    "moreItems": "+{{count}} meer",
+    "eventProgress": "{{done}} van {{total}} taken klaar",
+    "linkedEvent": "Voor evenement: {{title}}",
+    "legend": {
+      "event": "Evenement",
+      "todo": "Taak te doen",
+      "inProgress": "Taak bezig",
+      "linked": "Taak voor een evenement (wijs ze aan om het evenement te zien)",
+      "progress": "Taken klaar van totaal voor een evenement"
+    }
   },
   "tasks": {
     "title": "Takenbord",

@@ -367,7 +367,16 @@
     },
     "showTasks": "Show tasks",
     "taskItem": "Task: {{title}} ({{status}})",
-    "moreItems": "+{{count}} more"
+    "moreItems": "+{{count}} more",
+    "eventProgress": "{{done}} of {{total}} tasks done",
+    "linkedEvent": "For event: {{title}}",
+    "legend": {
+      "event": "Event",
+      "todo": "Task to do",
+      "inProgress": "Task in progress",
+      "linked": "Task for an event (point at it to see the event)",
+      "progress": "Tasks done of total for an event"
+    }
   },
   "tasks": {
     "title": "Task Board",
