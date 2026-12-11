@@ -8,14 +8,30 @@ const FIELD_CLASS =
   'w-full rounded-xl bg-aurora-elevated px-3.5 py-2 text-xs text-aurora-text ring-1 ring-aurora-border placeholder:text-aurora-text-muted focus:ring-2 focus:ring-aurora-primary focus:outline-hidden'
 const LABEL_CLASS = 'block text-xs font-semibold text-aurora-text mb-1'
 
-/** Remembers the "Show tasks" switch of the calendar (INC-76). */
-export const SHOW_TASKS_STORAGE_KEY = 'clubconnect_calendar_show_tasks'
+/** What the calendar shows (INC-85). Recurring items get their own switch with INC-86. */
+export interface CalendarFilters {
+  events: boolean
+  tasks: boolean
+}
 
-function readShowTasks(): boolean {
+/** Filters are remembered per member on this device (INC-85), e.g. `clubconnect_calendar_filters:<memberId>`. */
+export function calendarFiltersKey(memberId?: string): string {
+  return `clubconnect_calendar_filters${memberId ? `:${memberId}` : ''}`
+}
+
+/** The INC-76 "Show tasks" switch, read once so its choice carries over. */
+const LEGACY_SHOW_TASKS_KEY = 'clubconnect_calendar_show_tasks'
+
+function readFilters(memberId?: string): CalendarFilters {
   try {
-    return localStorage.getItem(SHOW_TASKS_STORAGE_KEY) !== 'false'
+    const stored = localStorage.getItem(calendarFiltersKey(memberId))
+    if (stored) {
+      const parsed = JSON.parse(stored) as Partial<CalendarFilters>
+      return { events: parsed.events !== false, tasks: parsed.tasks !== false }
+    }
+    return { events: true, tasks: localStorage.getItem(LEGACY_SHOW_TASKS_KEY) !== 'false' }
   } catch {
-    return true
+    return { events: true, tasks: true }
   }
 }
 
@@ -289,17 +305,18 @@ export default function ClubCalendarGrid({
     return cells
   }, [year, month])
 
-  // INC-76: open tasks with a due date appear on that day; the switch is remembered on this device.
-  const [showTasks, setShowTasks] = useState(readShowTasks)
-  function toggleShowTasks() {
-    const next = !showTasks
-    setShowTasks(next)
+  // INC-85: show or hide events and tasks right away; remembered per member on this device.
+  const [filters, setFilters] = useState<CalendarFilters>(() => readFilters(currentMemberId))
+  function updateFilters(next: CalendarFilters) {
+    setFilters(next)
     try {
-      localStorage.setItem(SHOW_TASKS_STORAGE_KEY, String(next))
+      localStorage.setItem(calendarFiltersKey(currentMemberId), JSON.stringify(next))
     } catch {
-      // Storage can be unavailable (private mode); the switch still works for this visit.
+      // Storage can be unavailable (private mode); the filters still work for this visit.
     }
   }
+  const showTasks = Boolean(tasks) && filters.tasks
+  const nothingShown = !filters.events && !showTasks
 
   // INC-91: done/total of the tasks linked to each event, and the event whose links are highlighted.
   const eventProgress = useMemo(() => {
@@ -534,29 +551,6 @@ export default function ClubCalendarGrid({
             </Button>
           )}
 
-          {tasks && (
-            <label className="mr-2 flex cursor-pointer items-center gap-2 text-xs font-medium text-aurora-text-secondary">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={showTasks}
-                data-testid="calendar-show-tasks"
-                onClick={toggleShowTasks}
-                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary ${
-                  showTasks ? 'border-aurora-task bg-aurora-task' : 'border-aurora-border bg-aurora-elevated'
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`inline-block h-3.5 w-3.5 rounded-full shadow-aurora-1 transition-transform ${
-                    showTasks ? 'translate-x-4 bg-aurora-on-accent' : 'translate-x-0.5 bg-aurora-text-secondary'
-                  }`}
-                />
-              </button>
-              {t('calendar.showTasks')}
-            </label>
-          )}
-
           <Button variant="secondary" size="sm" data-testid="calendar-today-btn" onClick={handleToday}>
             {t('calendar.today', 'Today')}
           </Button>
@@ -588,30 +582,63 @@ export default function ClubCalendarGrid({
         </div>
       </header>
 
-      {/* INC-91: what the icons mean. */}
-      {tasks && showTasks && (
-        <dl data-testid="calendar-legend" className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-aurora-text-secondary">
-          <div className="flex items-center gap-1.5">
-            <dt><span aria-hidden="true" className="block h-2.5 w-4 rounded-sm bg-aurora-event" /></dt>
-            <dd>{t('calendar.legend.event')}</dd>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <dt><TaskStatusIcon status="todo" className="h-3 w-3 text-aurora-task" /></dt>
-            <dd>{t('calendar.legend.todo')}</dd>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <dt><TaskStatusIcon status="in_progress" className="h-3 w-3 text-aurora-task" /></dt>
-            <dd>{t('calendar.legend.inProgress')}</dd>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <dt><EventLinkIcon className="h-3 w-3 text-aurora-event" /></dt>
-            <dd>{t('calendar.legend.linked')}</dd>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <dt className="font-bold tabular-nums text-aurora-text">1/3</dt>
-            <dd>{t('calendar.legend.progress')}</dd>
-          </div>
-        </dl>
+      {/* INC-85: what to show; the checkboxes double as the legend (INC-91). */}
+      <fieldset data-testid="calendar-filters" className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-aurora-text-secondary">
+        <legend className="sr-only">{t('calendar.filters.title')}</legend>
+        <label className="flex cursor-pointer items-center gap-1.5 font-medium text-aurora-text">
+          <input
+            type="checkbox"
+            data-testid="calendar-filter-events"
+            checked={filters.events}
+            onChange={() => updateFilters({ ...filters, events: !filters.events })}
+            className="h-4 w-4 accent-aurora-event"
+          />
+          <span aria-hidden="true" className="block h-2.5 w-4 rounded-sm bg-aurora-event" />
+          {t('calendar.filters.events')}
+        </label>
+        {tasks && (
+          <label className="flex cursor-pointer items-center gap-1.5 font-medium text-aurora-text">
+            <input
+              type="checkbox"
+              data-testid="calendar-filter-tasks"
+              checked={filters.tasks}
+              onChange={() => updateFilters({ ...filters, tasks: !filters.tasks })}
+              className="h-4 w-4 accent-aurora-task"
+            />
+            <TaskStatusIcon status="todo" className="h-3 w-3 text-aurora-task" />
+            {t('calendar.filters.tasks')}
+          </label>
+        )}
+        {tasks && filters.tasks && (
+          <dl data-testid="calendar-legend" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]">
+            <div className="flex items-center gap-1.5">
+              <dt><TaskStatusIcon status="in_progress" className="h-3 w-3 text-aurora-task" /></dt>
+              <dd>{t('calendar.legend.inProgress')}</dd>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <dt><EventLinkIcon className="h-3 w-3 text-aurora-event" /></dt>
+              <dd>{t('calendar.legend.linked')}</dd>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <dt className="font-bold tabular-nums text-aurora-text">1/3</dt>
+              <dd>{t('calendar.legend.progress')}</dd>
+            </div>
+          </dl>
+        )}
+      </fieldset>
+
+      {nothingShown && (
+        <Alert tone="info" data-testid="calendar-all-hidden" className="mt-3">
+          <span>{t('calendar.filters.allHidden')}</span>{' '}
+          <button
+            type="button"
+            data-testid="calendar-show-all"
+            onClick={() => updateFilters({ events: true, tasks: true })}
+            className="cursor-pointer font-semibold text-aurora-link underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
+          >
+            {t('calendar.filters.showAll')}
+          </button>
+        </Alert>
       )}
 
       {/* Loading & Error States */}
@@ -655,7 +682,7 @@ export default function ClubCalendarGrid({
             className="grid grid-cols-7 gap-1 sm:gap-2 auto-rows-fr"
           >
             {calendarCells.map((cell) => {
-              const dayEvents = eventsByDate.get(cell.dateString) ?? []
+              const dayEvents = filters.events ? (eventsByDate.get(cell.dateString) ?? []) : []
               const dayTasks = tasksByDate.get(cell.dateString) ?? []
               // Events first, then tasks, together at most ITEMS_PER_DAY.
               const shownEvents = dayEvents.slice(0, ITEMS_PER_DAY)

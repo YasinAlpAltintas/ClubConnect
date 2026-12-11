@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import ClubCalendarGrid, { SHOW_TASKS_STORAGE_KEY } from './ClubCalendarGrid'
+import ClubCalendarGrid, { calendarFiltersKey } from './ClubCalendarGrid'
 import { type ClubEventDto, type ClubTaskDto } from '../lib/api'
 import '../i18n'
 
@@ -84,23 +84,23 @@ describe('tasks in the calendar (INC-76)', () => {
     expect(onOpenTask).toHaveBeenCalledWith('t-todo')
   })
 
-  it('"Show tasks" hides them, and the choice is remembered', () => {
+  it('the Tasks checkbox hides them, and the choice is remembered (INC-85)', () => {
     renderCalendar()
 
-    const toggle = screen.getByRole('switch', { name: 'Show tasks' })
-    expect(toggle).toHaveAttribute('aria-checked', 'true')
+    const toggle = screen.getByRole('checkbox', { name: 'Tasks' })
+    expect(toggle).toBeChecked()
     fireEvent.click(toggle)
 
-    expect(toggle).toHaveAttribute('aria-checked', 'false')
+    expect(toggle).not.toBeChecked()
     expect(screen.queryByTestId('calendar-task-t-todo')).not.toBeInTheDocument()
-    expect(localStorage.getItem(SHOW_TASKS_STORAGE_KEY)).toBe('false')
+    expect(JSON.parse(localStorage.getItem(calendarFiltersKey('me'))!)).toEqual({ events: true, tasks: false })
   })
 
-  it('starts hidden when that was the last choice', () => {
-    localStorage.setItem(SHOW_TASKS_STORAGE_KEY, 'false')
+  it('starts hidden when that was the last choice, also from the old INC-76 switch', () => {
+    localStorage.setItem('clubconnect_calendar_show_tasks', 'false')
     renderCalendar()
 
-    expect(screen.getByRole('switch', { name: 'Show tasks' })).toHaveAttribute('aria-checked', 'false')
+    expect(screen.getByRole('checkbox', { name: 'Tasks' })).not.toBeChecked()
     expect(screen.queryByTestId('calendar-task-t-todo')).not.toBeInTheDocument()
   })
 
@@ -113,9 +113,9 @@ describe('tasks in the calendar (INC-76)', () => {
     expect(within(day).getByTestId('calendar-day-more-2026-11-18')).toHaveTextContent('+1 more')
   })
 
-  it('shows no switch and no tasks when the calendar gets no tasks', () => {
+  it('shows no Tasks checkbox when the calendar gets no tasks', () => {
     renderCalendar({ tasks: undefined })
 
-    expect(screen.queryByRole('switch')).not.toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: 'Tasks' })).not.toBeInTheDocument()
   })
 })
