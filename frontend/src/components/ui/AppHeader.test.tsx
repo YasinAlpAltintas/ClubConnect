@@ -19,7 +19,7 @@ describe('AppHeader location (INC-64)', () => {
     )
 
     const nav = screen.getByRole('navigation', { name: 'You are here' })
-    expect(within(nav).getAllByRole('listitem').filter((li) => li.textContent !== '›').map((li) => li.textContent)).toEqual([
+    expect(within(nav).getAllByRole('listitem').filter((li) => li.textContent !== '/').map((li) => li.textContent)).toEqual([
       'My clubs',
       'Robotics Lab',
       'Task Board',

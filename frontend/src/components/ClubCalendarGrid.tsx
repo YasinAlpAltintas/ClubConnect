@@ -567,8 +567,8 @@ export default function ClubCalendarGrid({
           onOpenTask?.(task.id)
         }}
         title={t('calendar.taskItem', { title: task.title, status: statusLabel })}
-        className={`flex w-full items-center gap-1 truncate rounded-md bg-aurora-task/15 px-1.5 py-0.5 text-left text-[11px] font-medium text-aurora-text enabled:cursor-pointer enabled:hover:bg-aurora-task/25 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-task ${
-          task.eventId && highlightEventId === task.eventId ? 'ring-2 ring-aurora-event' : 'ring-1 ring-aurora-task/40'
+        className={`flex w-full items-center gap-1 truncate rounded-md bg-aurora-surface px-1.5 py-0.5 text-left text-[11px] font-medium text-aurora-task enabled:cursor-pointer enabled:hover:bg-aurora-task/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-task ${
+          task.eventId && highlightEventId === task.eventId ? 'ring-2 ring-aurora-event' : 'ring-1 ring-aurora-task'
         }`}
       >
         <TaskStatusIcon status={task.status} className="h-3 w-3 shrink-0 text-aurora-task" />
@@ -610,7 +610,7 @@ export default function ClubCalendarGrid({
         onClick={(e) => handleEventClick(evt, e)}
         title={`${evt.title} (${formatTime(evt.startTimeUtc)}–${formatTime(evt.endTimeUtc)})`}
         style={style}
-        className={`z-10 flex cursor-pointer flex-col overflow-hidden rounded-md bg-aurora-event px-1.5 py-1 text-left text-[11px] leading-tight text-aurora-on-accent shadow-aurora-1 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-event ${
+        className={`z-10 flex cursor-pointer flex-col overflow-hidden rounded-md border-l-[3px] border-aurora-event bg-aurora-surface bg-linear-to-r from-aurora-event/15 to-aurora-event/15 px-1.5 py-1 text-left text-[11px] leading-tight text-aurora-event transition-colors hover:from-aurora-event/25 hover:to-aurora-event/25 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-event ${
           highlighted ? 'ring-2 ring-aurora-text ring-offset-1 ring-offset-aurora-surface' : ''
         }`}
       >
@@ -625,7 +625,7 @@ export default function ClubCalendarGrid({
             <span
               data-testid={`calendar-event-progress-${evt.id}`}
               aria-label={t('calendar.eventProgress', { done: progress.done, total: progress.total })}
-              className="ml-auto shrink-0 rounded bg-aurora-on-accent/20 px-1 text-[10px] font-bold tabular-nums"
+              className="ml-auto shrink-0 rounded bg-aurora-task/10 px-1 text-[10px] font-bold tabular-nums text-aurora-task"
             >
               {progress.done}/{progress.total}
             </span>
@@ -755,7 +755,7 @@ export default function ClubCalendarGrid({
             onChange={() => updateFilters({ ...filters, events: !filters.events })}
             className="h-4 w-4 accent-aurora-event"
           />
-          <span aria-hidden="true" className="block h-2.5 w-4 rounded-sm bg-aurora-event" />
+          <span aria-hidden="true" className="block h-3 w-4 rounded-sm border-l-[3px] border-aurora-event bg-aurora-event/15" />
           {t('calendar.filters.events')}
         </label>
         {tasks && (
@@ -914,7 +914,7 @@ export default function ClubCalendarGrid({
                         data-kind="event"
                         data-highlighted={highlighted ? 'true' : undefined}
                         {...(progress ? highlightProps(evt.id) : {})}
-                        className={`btn-tactile flex w-full items-center text-left truncate rounded-md bg-aurora-event px-1.5 py-0.5 text-[11px] font-medium text-aurora-on-accent hover:opacity-90 cursor-pointer transition-opacity focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-event ${
+                        className={`btn-tactile flex w-full items-center text-left truncate rounded-md border-l-[3px] border-aurora-event bg-aurora-event/10 px-1.5 py-0.5 text-[11px] font-medium text-aurora-event hover:bg-aurora-event/20 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-event ${
                           highlighted ? 'ring-2 ring-aurora-text ring-offset-1 ring-offset-aurora-surface' : ''
                         }`}
                         title={`${evt.title} (${formatTime(evt.startTimeUtc)})`}
@@ -923,7 +923,7 @@ export default function ClubCalendarGrid({
                         <span className="min-w-0 truncate">{evt.title}</span>
                         {evt.isAttending && (
                           <span
-                            className="ml-1 text-[10px] text-aurora-on-accent font-bold"
+                            className="ml-1 text-[10px] text-aurora-event font-bold"
                             title={t('calendar.rsvp.youAreAttending', "You're attending")}
                           >
                             ✓
@@ -933,7 +933,7 @@ export default function ClubCalendarGrid({
                           <span
                             data-testid={`calendar-event-progress-${evt.id}`}
                             aria-label={t('calendar.eventProgress', { done: progress.done, total: progress.total })}
-                            className="ml-auto shrink-0 rounded bg-aurora-on-accent/20 px-1 text-[10px] font-bold tabular-nums"
+                            className="ml-auto shrink-0 rounded bg-aurora-task/10 px-1 text-[10px] font-bold tabular-nums text-aurora-task"
                           >
                             {progress.done}/{progress.total}
                           </span>

@@ -134,13 +134,14 @@ test.describe('INC-15: View Club Members', () => {
     await membersBtn.click()
 
     // 6. Verify Members page header and table contents
-    await expect(page.getByTestId('members-page-heading')).toHaveText(/Club Members|Clubleden/i)
+    await expect(page.getByTestId('members-page-heading')).toHaveText(/^(Members|Leden)$/)
     await expect(page.getByTestId('club-members-table')).toBeVisible()
 
     // Verify 2 members are listed (Admin and joined Member)
-    await expect(page.getByText(adminName)).toBeVisible()
+    const table = page.getByTestId('club-members-table')
+    await expect(table.getByText(adminName)).toBeVisible()
     await expect(page.locator('[data-testid^="member-email-"]', { hasText: adminEmail })).toBeVisible()
-    await expect(page.getByText(memberName)).toBeVisible()
+    await expect(table.getByText(memberName)).toBeVisible()
     await expect(page.locator('[data-testid^="member-email-"]', { hasText: memberEmail })).toBeVisible()
 
     const adminRoleBadge = page.getByText(/Club Admin|Clubbeheerder/i)
@@ -158,12 +159,12 @@ test.describe('INC-15: View Club Members', () => {
     await listbox.getByRole('option', { name: /Leuven Cyber Security/i }).click()
 
     // URL and table update to Club 2
-    await expect(page.getByTestId('members-page-heading')).toHaveText(/Club Members|Clubleden/i)
+    await expect(page.getByTestId('members-page-heading')).toHaveText(/^(Members|Leden)$/)
     await expect(page.getByTestId('members-page-subtitle')).toContainText('Leuven Cyber Security')
     await expect(page.getByTestId('club-switcher-trigger')).toContainText('Leuven Cyber Security')
 
     // In Club 2: Admin is present, but memberName/memberEmail is NOT a member of Club 2!
-    await expect(page.getByText(adminName)).toBeVisible()
+    await expect(page.getByTestId('club-members-table').getByText(adminName)).toBeVisible()
     await expect(page.locator('[data-testid^="member-email-"]', { hasText: adminEmail })).toBeVisible()
     await expect(page.getByText(memberName)).not.toBeVisible()
     await expect(page.locator('[data-testid^="member-email-"]', { hasText: memberEmail })).not.toBeVisible()

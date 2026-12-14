@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type ClubDto } from '../lib/api'
 import { Badge } from './ui'
+import ClubAvatar from './ClubAvatar'
 
 export interface ClubSwitcherDropdownProps {
   clubs: ClubDto[]
@@ -11,6 +12,8 @@ export interface ClubSwitcherDropdownProps {
   hideSingleIndicator?: boolean
   /** Fill the width of the parent, e.g. at the top of the club sidebar (INC-63). */
   fullWidth?: boolean
+  /** Redesign: with `fullWidth`, the trigger is a club card with this line under the name, e.g. "Club Admin, 5 members". */
+  subtitle?: string
 }
 
 export default function ClubSwitcherDropdown({
@@ -19,6 +22,7 @@ export default function ClubSwitcherDropdown({
   onSelectClub,
   hideSingleIndicator = false,
   fullWidth = false,
+  subtitle,
 }: ClubSwitcherDropdownProps) {
   const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
@@ -133,28 +137,47 @@ export default function ClubSwitcherDropdown({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-label={t('clubSwitcher.label')}
-        className={`btn-tactile inline-flex items-center justify-between gap-2 rounded-xl bg-aurora-surface px-3 py-1.5 text-xs font-semibold text-aurora-text shadow-aurora-1 ring-1 ring-aurora-border hover:bg-aurora-elevated hover:ring-aurora-primary/40 focus:outline-none focus:ring-2 focus:ring-aurora-primary/30 cursor-pointer ${fullWidth ? 'w-full' : 'max-w-[260px]'}`}
+        className={
+          fullWidth
+            ? 'flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-aurora-border bg-aurora-elevated/60 p-2 text-left transition-colors hover:bg-aurora-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary'
+            : 'btn-tactile inline-flex max-w-[260px] cursor-pointer items-center justify-between gap-2 rounded-xl bg-aurora-surface px-3 py-1.5 text-xs font-semibold text-aurora-text shadow-aurora-1 ring-1 ring-aurora-border hover:bg-aurora-elevated hover:ring-aurora-primary/40 focus:outline-none focus:ring-2 focus:ring-aurora-primary/30'
+        }
       >
-        <span className="flex items-center space-x-2 truncate">
-          <span className="h-2 w-2 shrink-0 rounded-full bg-aurora-success-bright" aria-hidden="true" />
-          <span className="truncate font-medium">{activeClub?.name ?? t('clubSwitcher.selectClub')}</span>
-        </span>
-        {activeClub?.role && (
-          <Badge size="sm" tone={activeClub.role === 'Club Admin' ? 'warning' : 'primary'}>
-            {activeClub.role === 'Club Admin'
-              ? t('clubSwitcher.roleAdmin')
-              : t('clubSwitcher.roleMember')}
-          </Badge>
+        {fullWidth && activeClub ? (
+          <>
+            <ClubAvatar clubId={activeClub.id} name={activeClub.name} size="sm" />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold text-aurora-text">{activeClub.name}</span>
+              {subtitle && <span className="block truncate text-xs text-aurora-text-secondary">{subtitle}</span>}
+            </span>
+            <svg className="h-4 w-4 shrink-0 text-aurora-text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 9l4-4 4 4M16 15l-4 4-4-4" />
+            </svg>
+          </>
+        ) : (
+          <>
+          <span className="flex items-center space-x-2 truncate">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-aurora-success-bright" aria-hidden="true" />
+            <span className="truncate font-medium">{activeClub?.name ?? t('clubSwitcher.selectClub')}</span>
+          </span>
+          {activeClub?.role && (
+            <Badge size="sm" tone={activeClub.role === 'Club Admin' ? 'warning' : 'primary'}>
+              {activeClub.role === 'Club Admin'
+                ? t('clubSwitcher.roleAdmin')
+                : t('clubSwitcher.roleMember')}
+            </Badge>
+          )}
+          <svg
+            className={`h-4 w-4 shrink-0 text-aurora-text-muted transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            aria-hidden="true"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+          </svg>
+          </>
         )}
-        <svg
-          className={`h-4 w-4 shrink-0 text-aurora-text-muted transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-        </svg>
       </button>
 
       {isOpen && (

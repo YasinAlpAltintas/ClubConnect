@@ -221,7 +221,7 @@
     }
   },
   "members": {
-    "title": "Clubleden",
+    "title": "Leden",
     "subtitle": "Actieve leden van {{clubName}}.",
     "backToDashboard": "Terug naar dashboard",
     "navButton": "Leden",
@@ -279,7 +279,7 @@
     }
   },
   "calendar": {
-    "title": "Clubkalender",
+    "title": "Kalender",
     "subtitle": "Planning en evenementen voor {{clubName}}.",
     "navButton": "Kalender",
     "viewCalendar": "Bekijk Kalender",
@@ -396,7 +396,7 @@
     }
   },
   "tasks": {
-    "title": "Takenbord",
+    "title": "Taken",
     "subtitle": "Al het werk van {{clubName}}, gegroepeerd per status.",
     "openBoard": "Takenbord openen",
     "boardLabel": "Kanban-takenbord",
@@ -707,7 +707,12 @@
     "collapse": "Zijbalk inklappen",
     "expand": "Zijbalk uitklappen",
     "open": "Menu openen",
-    "close": "Menu sluiten"
+    "close": "Menu sluiten",
+    "inviteCode": "Uitnodigingscode",
+    "copy": "Kopiëren",
+    "clubRole": "{{role}}",
+    "clubRoleMembers_one": "{{role}}, {{count}} lid",
+    "clubRoleMembers_other": "{{role}}, {{count}} leden"
   },
   "theme": {
     "names": {

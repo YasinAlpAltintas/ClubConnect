@@ -33,7 +33,7 @@ export default function AppHeader({ location, start, end, leading }: AppHeaderPr
         <Logo className="shrink-0" />
         {location && location.length > 0 ? (
           <nav aria-label={t('header.location')} className="min-w-0" data-testid="header-location">
-            <ol className="flex min-w-0 items-center gap-1.5 text-sm">
+            <ol className="flex min-w-0 items-center gap-2 text-sm">
               {location.map((crumb, i) => {
                 const isLast = i === location.length - 1
                 // On narrow screens only the last two steps are shown, so the bar stays on one line.
@@ -41,8 +41,8 @@ export default function AppHeader({ location, start, end, leading }: AppHeaderPr
                 return (
                   <Fragment key={i}>
                     {i > 0 && (
-                      <li aria-hidden="true" className={`shrink-0 text-aurora-text-muted ${i - 1 < location.length - 2 ? 'hidden sm:block' : ''}`}>
-                        ›
+                      <li aria-hidden="true" className={`shrink-0 text-aurora-border ${i - 1 < location.length - 2 ? 'hidden sm:block' : ''}`}>
+                        /
                       </li>
                     )}
                     <li className={`${isLast ? 'max-w-[60%] shrink-0 sm:max-w-none' : 'min-w-0'} ${hideOnMobile ? 'hidden sm:block' : ''}`}>
@@ -51,7 +51,7 @@ export default function AppHeader({ location, start, end, leading }: AppHeaderPr
                           type="button"
                           data-testid={crumb.testId}
                           onClick={crumb.onClick}
-                          className="block max-w-full cursor-pointer truncate rounded font-medium text-aurora-text-secondary hover:text-aurora-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
+                          className="block max-w-full cursor-pointer truncate rounded text-aurora-text-secondary hover:text-aurora-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
                         >
                           {crumb.label}
                         </button>

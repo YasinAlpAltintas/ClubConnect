@@ -75,9 +75,18 @@ export default function UserMenu({ displayName, email, onLogout, logoutTestId = 
           setOpen((v) => !v)
           setThemeListOpen(false)
         }}
-        className="btn-tactile flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-aurora-primary text-xs font-bold text-aurora-on-accent ring-2 ring-aurora-border hover:ring-aurora-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
+        className="btn-tactile flex cursor-pointer items-center gap-2 rounded-full p-0.5 transition-colors hover:bg-aurora-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary sm:pr-2"
       >
-        <span aria-hidden="true">{initialsOf(displayName, email)}</span>
+        <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-aurora-primary text-xs font-bold text-aurora-on-accent">
+          {initialsOf(displayName, email)}
+        </span>
+        {/* Redesign: the name next to the avatar, from small tablets up. */}
+        <span aria-hidden="true" className="hidden max-w-[160px] truncate text-sm font-medium text-aurora-text sm:block">
+          {name}
+        </span>
+        <svg aria-hidden="true" className="hidden h-4 w-4 text-aurora-text-secondary sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 9l6 6 6-6" />
+        </svg>
       </button>
 
       {open && (

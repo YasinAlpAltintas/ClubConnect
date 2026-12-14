@@ -53,7 +53,7 @@ describe('LobbyPage', () => {
     expect(screen.getByRole('heading', { name: 'Club Lobby' })).toBeInTheDocument()
     expect(screen.getByText('Welcome back, Test Visitor!')).toBeInTheDocument()
     expect(screen.queryByText('mem-12345')).not.toBeInTheDocument()
-    expect(screen.getByText('Test Visitor')).toBeInTheDocument()
+    expect(screen.getAllByText('Test Visitor').length).toBeGreaterThan(0)
   })
 
   it('calls onLogout when clicking logout button', async () => {

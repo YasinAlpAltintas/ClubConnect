@@ -11,7 +11,7 @@ describe('ClubAvatar (INC-69)', () => {
 
   it('gives the same club the same colour every time', () => {
     expect(clubAvatarColour('club-1')).toBe(clubAvatarColour('club-1'))
-    expect(clubAvatarColour('club-1')).toMatch(/^bg-aurora-/)
+    expect(clubAvatarColour('club-1')).toMatch(/^bg-club-[1-6]$/)
   })
 
   it('renders the initials, hidden from screen readers (the name is next to it)', () => {

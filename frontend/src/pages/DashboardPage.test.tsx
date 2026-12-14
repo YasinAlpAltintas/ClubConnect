@@ -293,7 +293,7 @@ describe('DashboardPage', () => {
     const membersBtn = await screen.findByTestId('sidebar-nav-members')
     await user.click(membersBtn)
 
-    expect(await screen.findByTestId('members-page-heading')).toHaveTextContent(/Club Members|Clubleden/i)
+    expect(await screen.findByTestId('members-page-heading')).toHaveTextContent(/^(Members|Leden)$/)
     expect(screen.getByTestId('members-invite-code-card')).toBeInTheDocument()
     expect(screen.getByTestId('invite-code-value')).toHaveTextContent('048291')
     expect(screen.getByTestId('club-members-table')).toBeInTheDocument()
@@ -352,7 +352,7 @@ describe('DashboardPage', () => {
     const calendarBtn = await screen.findByTestId('sidebar-nav-calendar')
     await user.click(calendarBtn)
 
-    expect(await screen.findByTestId('calendar-page-heading')).toHaveTextContent(/Club Calendar|Clubkalender/i)
+    expect(await screen.findByTestId('calendar-page-heading')).toHaveTextContent(/^(Calendar|Kalender)$/)
     expect(screen.getByTestId('club-calendar-section')).toBeInTheDocument()
     expect(screen.getByTestId('calendar-month-heading')).toBeInTheDocument()
     expect(window.location.hash).toBe('#dashboard/club-alpha/calendar')
@@ -391,7 +391,7 @@ describe('DashboardPage', () => {
 
     await user.click(await screen.findByTestId('sidebar-nav-tasks'))
 
-    expect(await screen.findByTestId('tasks-page-heading')).toHaveTextContent(/Task Board|Takenbord/i)
+    expect(await screen.findByTestId('tasks-page-heading')).toHaveTextContent(/^(Tasks|Taken)$/)
     expect(window.location.hash).toBe('#dashboard/club-alpha/tasks')
     expect(api.getClubTasks).toHaveBeenCalledWith('club-alpha', dummyMember.token)
     expect(await screen.findByText('Prepare robot demo')).toBeInTheDocument()
@@ -518,7 +518,7 @@ describe('DashboardPage', () => {
       initialActiveClubId: 'club-beta',
     })
 
-    expect(await screen.findByTestId('calendar-page-heading')).toHaveTextContent(/Club Calendar|Clubkalender/i)
+    expect(await screen.findByTestId('calendar-page-heading')).toHaveTextContent(/^(Calendar|Kalender)$/)
     expect(screen.getByTestId('club-calendar-section')).toBeInTheDocument()
     expect(screen.queryByTestId('dashboard-access-denied')).not.toBeInTheDocument()
   })

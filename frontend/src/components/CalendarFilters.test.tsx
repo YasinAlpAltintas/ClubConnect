@@ -54,7 +54,7 @@ describe('calendar filters (INC-85)', () => {
     renderCalendar()
 
     const events = screen.getByRole('checkbox', { name: 'Events' }).closest('label')!
-    expect(events.querySelector('.bg-aurora-event')).not.toBeNull()
+    expect(events.querySelector('.border-aurora-event')).not.toBeNull()
     const tasks = screen.getByRole('checkbox', { name: 'Tasks' }).closest('label')!
     expect(tasks.querySelector('svg.text-aurora-task')).not.toBeNull()
   })

@@ -156,11 +156,13 @@ export default function DashboardPage({
     isError: isMembersError,
     error: membersError,
     refetch: refetchMembers,
+    isSuccess: hasClubMembers,
   } = useQuery({
     queryKey: ['clubMembers', targetClubId, member.token],
     queryFn: () => getClubMembers(targetClubId!, member.token),
-    // Admins also need the member list on the task board, to pick an assignee (INC-37).
-    enabled: !!targetClubId && !!member.token && (subView === 'members' || subView === 'tasks' || subView === 'calendar') && isClubAdmin,
+    // Admins need the member list on the task board, to pick an assignee (INC-37), and everywhere
+    // for the member count on the club card in the sidebar (redesign).
+    enabled: !!targetClubId && !!member.token && isClubAdmin,
     retry: false,
   })
 
@@ -458,11 +460,14 @@ export default function DashboardPage({
           }}
           drawerOpen={drawerOpen}
           onCloseDrawer={closeDrawer}
+          memberCount={hasClubMembers ? clubMembers.length : undefined}
+          inviteCode={isClubAdmin ? currentClub?.inviteCode : undefined}
         />
+        <div className="flex min-w-0 flex-1 flex-col">
         <div key={subView} className="flex min-w-0 flex-1 animate-page-enter flex-col">
           {/* Main Dashboard Body */}
           {subView === 'members' ? (
-            <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6" data-testid="members-page">
+            <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8" data-testid="members-page">
               <PageHeader
                 title={t('members.title')}
                 titleTestId="members-page-heading"
@@ -525,7 +530,7 @@ export default function DashboardPage({
               />
             </div>
           ) : subView === 'calendar' ? (
-            <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6" data-testid="calendar-page">
+            <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8" data-testid="calendar-page">
               <PageHeader
                 title={t('calendar.title')}
                 titleTestId="calendar-page-heading"
@@ -558,7 +563,7 @@ export default function DashboardPage({
               />
             </div>
           ) : subView === 'inventory' ? (
-            <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6" data-testid="inventory-page">
+            <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8" data-testid="inventory-page">
               <PageHeader
                 title={t('inventory.title')}
                 titleTestId="inventory-page-heading"
@@ -642,7 +647,7 @@ export default function DashboardPage({
               />
             </div>
           ) : subView === 'tasks' ? (
-            <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6" data-testid="tasks-page">
+            <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8" data-testid="tasks-page">
               <PageHeader
                 title={t('tasks.title')}
                 titleTestId="tasks-page-heading"
@@ -691,7 +696,7 @@ export default function DashboardPage({
               />
             </div>
           ) : (
-            <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
+            <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
               {currentClub && (
                 <Card as="section" className="mb-8 text-aurora-text" aria-label="Club Overview">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -721,14 +726,6 @@ export default function DashboardPage({
 
                   </div>
 
-                  {currentClub.role === 'Club Admin' && currentClub.inviteCode && (
-                    <InviteCodeCard
-                      code={currentClub.inviteCode}
-                      clubName={currentClub.name}
-                      role={currentClub.role}
-                      variant="overview"
-                    />
-                  )}
                 </Card>
               )}
 
@@ -764,9 +761,9 @@ export default function DashboardPage({
             </div>
           )}
         </div>
+        <SiteFooter variant="app" />
+        </div>
       </div>
-
-      <SiteFooter variant="app" />
 
       {/* Task window with its discussion (INC-39), opened from the board or from My tasks (INC-20). */}
       {currentClub && openTask && (subView === 'tasks' || subView === 'overview' || subView === 'calendar') && (

@@ -221,7 +221,7 @@
     }
   },
   "members": {
-    "title": "Club Members",
+    "title": "Members",
     "subtitle": "Active members belonging to {{clubName}}.",
     "backToDashboard": "Back to Dashboard",
     "navButton": "Members",
@@ -279,7 +279,7 @@
     }
   },
   "calendar": {
-    "title": "Club Calendar",
+    "title": "Calendar",
     "subtitle": "Schedule and events for {{clubName}}.",
     "navButton": "Calendar",
     "viewCalendar": "View Calendar",
@@ -396,7 +396,7 @@
     }
   },
   "tasks": {
-    "title": "Task Board",
+    "title": "Tasks",
     "subtitle": "All work for {{clubName}}, grouped by status.",
     "openBoard": "Open Task Board",
     "boardLabel": "Kanban task board",
@@ -707,7 +707,12 @@
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar",
     "open": "Open menu",
-    "close": "Close menu"
+    "close": "Close menu",
+    "inviteCode": "Invite code",
+    "copy": "Copy",
+    "clubRole": "{{role}}",
+    "clubRoleMembers_one": "{{role}}, {{count}} member",
+    "clubRoleMembers_other": "{{role}}, {{count}} members"
   },
   "theme": {
     "names": {

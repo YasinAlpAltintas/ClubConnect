@@ -24,7 +24,7 @@ export default function PageHeader({
   subtitleTestId,
 }: PageHeaderProps) {
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         {back && (
           <button
@@ -37,13 +37,13 @@ export default function PageHeader({
           </button>
         )}
         <div className={back ? 'mt-2 flex items-center gap-3' : 'flex items-center gap-3'}>
-          <h1 data-testid={titleTestId} className="text-2xl font-bold tracking-tight text-aurora-text sm:text-3xl">
+          <h1 data-testid={titleTestId} className="text-2xl font-bold tracking-tight text-aurora-text sm:text-[28px] sm:leading-tight">
             {title}
           </h1>
           {badge}
         </div>
         {subtitle && (
-          <p data-testid={subtitleTestId} className="mt-1 text-xs text-aurora-text-secondary">
+          <p data-testid={subtitleTestId} className="mt-1.5 text-[15px] text-aurora-text-secondary">
             {subtitle}
           </p>
         )}
