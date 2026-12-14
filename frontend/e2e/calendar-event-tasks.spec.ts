@@ -37,7 +37,7 @@ test.describe('INC-91: Tasks and their event in the calendar', () => {
     await page.fill('#email', admin.email)
     await page.fill('#password', password)
     await page.click('button[type="submit"]')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
     await page.getByTestId('sidebar-nav-calendar').click()
 

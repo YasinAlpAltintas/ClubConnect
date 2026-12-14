@@ -132,7 +132,7 @@ test.describe('INC-8: Token Expiration and Duplicate Email Check', () => {
     await page.fill('#password', password)
     await page.click('button[type="submit"]')
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
     // Verify token is saved in localStorage
     const storedToken = await page.evaluate(() => window.localStorage.getItem('clubconnect_token'))

@@ -112,7 +112,7 @@ test.describe('INC-14: Switch Between Clubs', () => {
     await page.click('button[type="submit"]')
 
     // Verify Lobby loads
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
     // INC-65: in the Lobby the active club is marked once, on its card; there is no switcher in the top bar.
     await expect(page.getByTestId('club-switcher-trigger')).toHaveCount(0)

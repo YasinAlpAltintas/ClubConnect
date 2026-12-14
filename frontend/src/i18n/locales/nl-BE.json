@@ -116,7 +116,7 @@
     }
   },
   "lobby": {
-    "title": "Club Lobby",
+    "title": "Mijn clubs",
     "welcome": "Welkom terug, {{name}}!",
     "welcomeWithEmail": "Welkom terug, {{email}}!",
     "memberId": "Lid ID",
@@ -128,7 +128,7 @@
     "createNewClub": "Nieuwe club oprichten",
     "joinClub": "Lid worden",
     "switchToClub": "Wissel naar werkruimte",
-    "currentlyActive": "Actief",
+    "currentlyActive": "Laatst geopend",
     "inviteCodeBadge": "Uitnodigingscode: {{code}}",
     "copyInviteCode": "Kopieer code",
     "inviteCodeCopied": "Gekopieerd!",
@@ -194,7 +194,11 @@
       "step3Title": "3. Neem deel aan evenementen",
       "step3Desc": "Doe mee aan workshops, lezingen, cantussen en studentenactiviteiten."
     },
-    "openClub": "{{name}} openen"
+    "openClub": "{{name}} openen",
+    "pickClub": "Kies een club om haar werkruimte te openen.",
+    "noClubYet": "Je zit nog niet in een club. Maak er een aan of sluit aan met een uitnodigingscode.",
+    "createTileTitle": "Een nieuwe club aanmaken",
+    "createTileHint": "of sluit aan bij een club met een uitnodigingscode"
   },
   "success": {
     "title": "Account aangemaakt",
@@ -565,14 +569,17 @@
       "empty": "Geen openstaande taken voor jou. Top!",
       "openBoard": "Takenbord openen",
       "sharedWith_one": "Gedeeld met 1 ander",
-      "sharedWith_other": "Gedeeld met {{count}} anderen"
+      "sharedWith_other": "Gedeeld met {{count}} anderen",
+      "due": "tegen {{date}}"
     },
     "nextEvents": {
       "title": "Volgende activiteiten",
       "loading": "Activiteiten laden…",
       "error": "De activiteiten konden niet geladen worden.",
       "empty": "Geen komende activiteiten.",
-      "openCalendar": "Kalender openen"
+      "openCalendar": "Kalender openen",
+      "when": "{{from}} tot {{to}}",
+      "going": "{{count}} komen"
     }
   },
   "inventory": {
@@ -837,5 +844,21 @@
   },
   "preferences": {
     "saveFailed": "Je voorkeur kon niet in je account worden bewaard en is teruggezet. Probeer het opnieuw."
+  },
+  "overview": {
+    "stats": {
+      "label": "In één oogopslag",
+      "nextEvent": "Volgend evenement",
+      "none": "Geen",
+      "nothingPlanned": "Nog niets gepland",
+      "nextEventGoing": "{{title}}, {{count}} komen",
+      "openTasks": "Open taken",
+      "openTasksSplit": "{{todo}} te doen, {{inProgress}} bezig",
+      "members": "Leden",
+      "admins_one": "1 beheerder",
+      "admins_other": "{{count}} beheerders",
+      "yourTasks": "Jouw taken",
+      "assignedToYou": "Open en aan jou toegewezen"
+    }
   }
 }

@@ -16,9 +16,10 @@ import NextEventsWidget from '../components/NextEventsWidget'
 import InventoryList from '../components/InventoryList'
 import AddInventoryItemModal from '../components/AddInventoryItemModal'
 import BorrowItemModal from '../components/BorrowItemModal'
-import { Alert, AppHeader, Badge, Button, Card, PageHeader, Spinner } from '../components/ui'
+import { Alert, AppHeader, Badge, Button, PageHeader, Spinner } from '../components/ui'
 import InviteCodeCard from '../components/InviteCodeCard'
 import SiteFooter from '../components/SiteFooter'
+import OverviewStats from '../components/OverviewStats'
 import UserMenu from '../components/UserMenu'
 
 type DashboardSubView = 'overview' | 'members' | 'calendar' | 'tasks' | 'inventory'
@@ -697,50 +698,42 @@ export default function DashboardPage({
             </div>
           ) : (
             <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+              {/* Redesign: the club name is the page title, the role sits on the right. */}
               {currentClub && (
-                <Card as="section" className="mb-8 text-aurora-text" aria-label="Club Overview">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <div className="flex items-center space-x-3">
-                        <h1
-                          data-testid="dashboard-club-name"
-                          className="text-2xl font-bold tracking-tight text-aurora-text sm:text-3xl"
-                        >
-                          {currentClub.name}
-                        </h1>
-                        {currentClub.role && (
-                          <Badge data-testid="dashboard-role-badge" tone={currentClub.role === 'Club Admin' ? 'warning' : 'primary'}>
-                            {currentClub.role === 'Club Admin' ? t('dashboard.roleAdmin') : t('dashboard.roleMember')}
-                          </Badge>
-                        )}
-                      </div>
-                      {currentClub.description && (
-                        <p
-                          data-testid="dashboard-club-description"
-                          className="mt-2 max-w-2xl text-sm text-aurora-text-secondary leading-relaxed"
-                        >
-                          {currentClub.description}
-                        </p>
-                      )}
-                    </div>
-
+                <section aria-label="Club Overview" className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
+                    <h1
+                      data-testid="dashboard-club-name"
+                      className="text-2xl font-bold tracking-tight text-aurora-text [overflow-wrap:anywhere] sm:text-[28px] sm:leading-tight"
+                    >
+                      {currentClub.name}
+                    </h1>
+                    {currentClub.description && (
+                      <p data-testid="dashboard-club-description" className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-aurora-text-secondary">
+                        {currentClub.description}
+                      </p>
+                    )}
                   </div>
+                  {currentClub.role && (
+                    <Badge data-testid="dashboard-role-badge" tone={currentClub.role === 'Club Admin' ? 'warning' : 'primary'} className="self-start">
+                      {currentClub.role === 'Club Admin' ? t('dashboard.roleAdmin') : t('dashboard.roleMember')}
+                    </Badge>
+                  )}
+                </section>
+              )}
 
-                </Card>
+              {currentClub && (
+                <OverviewStats
+                  events={clubEvents}
+                  tasks={clubTasks}
+                  memberId={member.memberId}
+                  members={isClubAdmin && hasClubMembers ? clubMembers : undefined}
+                />
               )}
 
               {/* Personal widgets (INC-20, INC-21) */}
               {currentClub && (
-                <section aria-label={t('widgets.title')} className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <MyTasksWidget
-                    tasks={clubTasks}
-                    memberId={member.memberId}
-                    isLoading={isLoadingTasks}
-                    isError={isTasksError}
-                    onRetry={() => void refetchTasks()}
-                    onOpenTask={setOpenTaskId}
-                    onOpenBoard={() => navigateToSubView('tasks')}
-                  />
+                <section aria-label={t('widgets.title')} className="mb-8 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                   <NextEventsWidget
                     events={clubEvents}
                     isLoading={isLoadingEvents}
@@ -754,6 +747,15 @@ export default function DashboardPage({
                       setCalendarFocusDate(undefined)
                       navigateToSubView('calendar')
                     }}
+                  />
+                  <MyTasksWidget
+                    tasks={clubTasks}
+                    memberId={member.memberId}
+                    isLoading={isLoadingTasks}
+                    isError={isTasksError}
+                    onRetry={() => void refetchTasks()}
+                    onOpenTask={setOpenTaskId}
+                    onOpenBoard={() => navigateToSubView('tasks')}
                   />
                 </section>
               )}

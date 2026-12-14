@@ -116,7 +116,7 @@
     }
   },
   "lobby": {
-    "title": "Club Lobby",
+    "title": "My clubs",
     "welcome": "Welcome back, {{name}}!",
     "welcomeWithEmail": "Welcome back, {{email}}!",
     "memberId": "Member ID",
@@ -128,7 +128,7 @@
     "createNewClub": "Create New Club",
     "joinClub": "Join Club",
     "switchToClub": "Switch to workspace",
-    "currentlyActive": "Active",
+    "currentlyActive": "Last opened",
     "inviteCodeBadge": "Invite Code: {{code}}",
     "copyInviteCode": "Copy code",
     "inviteCodeCopied": "Copied!",
@@ -194,7 +194,11 @@
       "step3Title": "3. Attend Events",
       "step3Desc": "Participate in workshops, social gatherings, and student initiatives."
     },
-    "openClub": "Open {{name}}"
+    "openClub": "Open {{name}}",
+    "pickClub": "Pick a club to open its workspace.",
+    "noClubYet": "You are not in a club yet. Create one or join with an invite code.",
+    "createTileTitle": "Create a new club",
+    "createTileHint": "or join one with an invite code"
   },
   "success": {
     "title": "Account created",
@@ -565,14 +569,17 @@
       "empty": "No open tasks for you. Nice!",
       "openBoard": "Open task board",
       "sharedWith_one": "Shared with 1 other",
-      "sharedWith_other": "Shared with {{count}} others"
+      "sharedWith_other": "Shared with {{count}} others",
+      "due": "due {{date}}"
     },
     "nextEvents": {
       "title": "Next events",
       "loading": "Loading events…",
       "error": "The events could not be loaded.",
       "empty": "No upcoming events.",
-      "openCalendar": "Open calendar"
+      "openCalendar": "Open calendar",
+      "when": "{{from}} to {{to}}",
+      "going": "{{count}} going"
     }
   },
   "inventory": {
@@ -837,5 +844,21 @@
   },
   "preferences": {
     "saveFailed": "Your preference could not be saved to your account, so it was changed back. Please try again."
+  },
+  "overview": {
+    "stats": {
+      "label": "At a glance",
+      "nextEvent": "Next event",
+      "none": "None",
+      "nothingPlanned": "Nothing planned yet",
+      "nextEventGoing": "{{title}}, {{count}} going",
+      "openTasks": "Open tasks",
+      "openTasksSplit": "{{todo}} to do, {{inProgress}} in progress",
+      "members": "Members",
+      "admins_one": "1 admin",
+      "admins_other": "{{count}} admins",
+      "yourTasks": "Your tasks",
+      "assignedToYou": "Open and assigned to you"
+    }
   }
 }

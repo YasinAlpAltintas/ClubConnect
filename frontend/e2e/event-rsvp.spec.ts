@@ -191,7 +191,7 @@ test.describe('INC-26: Event RSVP ("I\'m Attending")', () => {
     await page.click('button[type="submit"]')
 
     // 6. Enter Club Dashboard -> Calendar
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
     await page.getByTestId('sidebar-nav-calendar').click()
     await expect(page).toHaveURL(new RegExp(`.*#dashboard/${club.id}/calendar`))

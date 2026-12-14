@@ -9,7 +9,7 @@ async function logIn(page: Page, email: string) {
   await page.fill('#email', email)
   await page.fill('#password', password)
   await page.click('button[type="submit"]')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 }
 
 test.describe('INC-70: enter your name when you create an account', () => {

@@ -110,7 +110,7 @@ describe('App navigation flows', () => {
     const user = userEvent.setup()
     renderApp({ initialView: 'lobby', initialMember: { memberId: 'm-1', email: 'ada@example.com', token: futureToken() } })
 
-    expect(await screen.findByRole('heading', { name: 'Club Lobby' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'My clubs' })).toBeInTheDocument()
     await user.click(screen.getByTestId('user-menu-btn'))
     await user.click(screen.getByRole('menuitem', { name: 'Settings' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
@@ -172,7 +172,7 @@ describe('App navigation flows', () => {
     await user.click(screen.getByRole('button', { name: 'Log in' }))
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Club Lobby' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'My clubs' })).toBeInTheDocument()
     })
     expect(screen.getByText('Welcome back, visitor@example.com!')).toBeInTheDocument()
     expect(window.location.hash).toBe('#lobby')
@@ -198,7 +198,7 @@ describe('App navigation flows', () => {
 
     renderApp()
 
-    expect(screen.getByRole('heading', { name: 'Club Lobby' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'My clubs' })).toBeInTheDocument()
     expect(screen.getByText('Welcome back, persisted@example.com!')).toBeInTheDocument()
   })
 
@@ -248,7 +248,7 @@ describe('App navigation flows', () => {
       },
     })
 
-    expect(screen.getByRole('heading', { name: 'Club Lobby' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'My clubs' })).toBeInTheDocument()
 
     await user.click(screen.getByTestId('user-menu-btn'))
     await user.click(screen.getByRole('menuitem', { name: 'Log out' }))
@@ -306,7 +306,7 @@ describe('App navigation flows', () => {
       },
     })
 
-    expect(screen.getByRole('heading', { name: 'Club Lobby' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'My clubs' })).toBeInTheDocument()
 
     // Advance timers past expiration
     act(() => {
@@ -376,7 +376,7 @@ describe('App navigation flows', () => {
     const backBtn = await screen.findByTestId('back-to-lobby-btn')
     await user.click(backBtn)
 
-    expect(await screen.findByRole('heading', { name: 'Club Lobby' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'My clubs' })).toBeInTheDocument()
     expect(window.location.hash).toBe('#lobby')
   })
 

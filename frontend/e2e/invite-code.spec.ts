@@ -83,7 +83,7 @@ test.describe('INC-16: View and Share Club Invite Code', () => {
     await page.click('button[type="submit"]')
 
     // Enter club dashboard
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
     await expect(page.getByTestId('club-dashboard-page')).toBeVisible()
 
@@ -133,7 +133,7 @@ test.describe('INC-16: View and Share Club Invite Code', () => {
     await page.click('button[type="submit"]')
 
     // Member enters dashboard
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
     await expect(page.getByTestId('club-dashboard-page')).toBeVisible()
 

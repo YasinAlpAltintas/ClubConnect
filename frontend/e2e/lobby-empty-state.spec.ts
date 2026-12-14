@@ -37,7 +37,7 @@ test.describe('INC-10: Empty Lobby with Clear Calls-to-Action', () => {
     await page.click('button[type="submit"]')
 
     // Confirm Lobby is reached
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
     // Confirm Empty State container
     const emptyState = page.getByTestId('lobby-empty-state')
@@ -70,7 +70,7 @@ test.describe('INC-10: Empty Lobby with Clear Calls-to-Action', () => {
     await page.fill('#password', password)
     await page.click('button[type="submit"]')
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
     // 1. Open Explore Clubs modal
     await page.getByRole('button', { name: /Explore Clubs|Ontdek clubs/ }).click()
@@ -116,7 +116,7 @@ test.describe('INC-10: Empty Lobby with Clear Calls-to-Action', () => {
     await page.fill('#password', password)
     await page.click('button[type="submit"]')
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
     // 3. Submit empty code -> error alert
     await page.getByRole('button', { name: /Join Club|Deelnemen/ }).click()
@@ -148,7 +148,7 @@ test.describe('INC-10: Empty Lobby with Clear Calls-to-Action', () => {
     await page.fill('#password', password)
     await page.click('button[type="submit"]')
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Club Lobby')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('My clubs')
 
     // Switch to Dutch via the avatar menu (INC-64)
     await page.getByTestId('user-menu-btn').click()

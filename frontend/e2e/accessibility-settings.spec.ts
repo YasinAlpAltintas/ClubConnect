@@ -58,7 +58,7 @@ test.describe('INC-56: motion & accessibility', () => {
     const second = await browser.newContext()
     const other = await second.newPage()
     await logIn(other, email)
-    await expect(other.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(other.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await expect(other.locator('html')).toHaveAttribute('data-motion', 'reduce')
     await expect(other.locator('html')).toHaveAttribute('data-text-size', 'x-large')
     await expect(other.locator('html')).toHaveAttribute('data-contrast', 'high')
@@ -91,7 +91,7 @@ test.describe('INC-56: motion & accessibility', () => {
     await page.setViewportSize({ width: 400, height: 860 })
     await page.addInitScript(() => localStorage.setItem('clubconnect_text_size', 'x-large'))
     await logIn(page, email)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
     const noSideways = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
     for (const hash of ['#lobby', `#dashboard/${club.id}`, '#settings']) {

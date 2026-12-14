@@ -50,7 +50,7 @@ describe('LobbyPage', () => {
   it('renders lobby heading, welcome with displayName, and initials avatar', () => {
     renderLobbyPage({ member: dummyMember, onLogout: vi.fn(), initialClubs: [] })
 
-    expect(screen.getByRole('heading', { name: 'Club Lobby' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'My clubs' })).toBeInTheDocument()
     expect(screen.getByText('Welcome back, Test Visitor!')).toBeInTheDocument()
     expect(screen.queryByText('mem-12345')).not.toBeInTheDocument()
     expect(screen.getAllByText('Test Visitor').length).toBeGreaterThan(0)
@@ -387,7 +387,7 @@ describe('LobbyPage', () => {
     expect(screen.getAllByText('Club Alpha')).toHaveLength(1)
     const activeCard = screen.getByTestId('club-card-club-alpha')
     expect(activeCard).toHaveAttribute('aria-current', 'true')
-    expect(within(activeCard).getAllByText('Active')).toHaveLength(1)
+    expect(within(activeCard).getAllByText('Last opened')).toHaveLength(1)
     expect(screen.queryByText('Active Club Workspace')).toBeNull()
     expect(screen.getAllByText('Invite Code: 111111')).toHaveLength(1)
   })

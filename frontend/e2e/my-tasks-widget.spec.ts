@@ -37,7 +37,7 @@ test.describe('INC-20: My tasks widget', () => {
     await page.fill('#email', member.email)
     await page.fill('#password', password)
     await page.click('button[type="submit"]')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
 
     const widget = page.getByTestId('my-tasks-widget')

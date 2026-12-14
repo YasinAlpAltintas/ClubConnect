@@ -102,7 +102,7 @@ test.describe('INC-23: View Monthly Calendar Grid', () => {
     await page.click('button[type="submit"]')
 
     // 4. Enter club dashboard from Lobby
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
 
     // 5. On Overview page, verify Club Header and Calendar module

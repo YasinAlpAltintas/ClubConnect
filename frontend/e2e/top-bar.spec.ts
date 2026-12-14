@@ -22,11 +22,11 @@ test.describe('INC-64: Clean and consistent top bar', () => {
     await page.fill('#email', admin.email)
     await page.fill('#password', password)
     await page.click('button[type="submit"]')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
     // Lobby: location "My clubs", no separate theme, language or log-out buttons in the bar.
     const header = page.locator('header').first()
-    await expect(header.getByTestId('header-location')).toHaveText(/My clubs/)
+    await expect(header.getByTestId('header-location')).toHaveText(/My clubs|Mijn clubs/)
     await expect(header.getByTestId('theme-toggle')).toHaveCount(0)
     await expect(header.getByTestId('language-toggle')).toHaveCount(0)
     await expect(header.getByTestId('header-logout-btn')).toHaveCount(0)
@@ -56,7 +56,7 @@ test.describe('INC-64: Clean and consistent top bar', () => {
     await page.keyboard.press('Escape')
     await expect(page.getByRole('menu')).toHaveCount(0)
     await page.getByTestId('back-to-lobby-btn').click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
     await page.getByTestId('user-menu-btn').click()
     await page.getByTestId('header-logout-btn').click()

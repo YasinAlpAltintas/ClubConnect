@@ -64,11 +64,12 @@ test.describe('Member Login Flow', () => {
     await page.click('button[type="submit"]')
 
     // 4. Verify Lobby is reached
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
-    await expect(page.locator('main')).toContainText(uniqueEmail)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
+    // The account (name or e-mail) is in the user menu at the top right (redesign).
+    await page.getByTestId('user-menu-btn').click()
+    await expect(page.getByTestId('user-menu')).toContainText(uniqueEmail)
 
     // 5. Log out back to login screen
-    await page.getByTestId('user-menu-btn').click()
     await page.getByRole('menuitem', { name: /Log out|Uitloggen/ }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Welcome back|Welkom terug/)
   })

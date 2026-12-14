@@ -54,7 +54,7 @@ test.describe('INC-57: language setting', () => {
     const page = await first.newPage()
     const email = await newMember(page)
     await logIn(page, email)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
     await page.getByTestId('user-menu-btn').click()
     await page.getByTestId('user-menu-language').click()

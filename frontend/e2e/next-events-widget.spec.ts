@@ -41,7 +41,7 @@ test.describe('INC-21: Next events widget', () => {
     await page.fill('#email', admin.email)
     await page.fill('#password', password)
     await page.click('button[type="submit"]')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
 
     const widget = page.getByTestId('next-events-widget')
