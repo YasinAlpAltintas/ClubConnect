@@ -31,7 +31,7 @@ test.describe('INC-54: Settings page', () => {
 
     await page.goto('/#login')
     await logIn(page, email)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
     // From the lobby.
     await openSettingsFromMenu(page)
@@ -43,7 +43,7 @@ test.describe('INC-54: Settings page', () => {
     await expect(page.getByTestId('account-email')).toContainText(`Current address: ${email}`)
     await expect(page).toHaveTitle('Settings – ClubConnect')
     await page.getByTestId('settings-back').click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
     // From a club dashboard.
     await page.goto(`/#dashboard/${club.id}`)
@@ -57,7 +57,7 @@ test.describe('INC-54: Settings page', () => {
     const { email } = await newMember(page)
     await page.goto('/#login')
     await logIn(page, email)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await openSettingsFromMenu(page)
 
     await page.getByTestId('settings-theme-sunset').click()
@@ -85,7 +85,7 @@ test.describe('INC-54: Settings page', () => {
     await page.setViewportSize({ width: 400, height: 800 })
     await page.goto('/#login')
     await logIn(page, email)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await openSettingsFromMenu(page)
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

@@ -27,7 +27,7 @@ test('INC-60: themes, reduce motion and language are kept after a reload and a n
   await page.request.post('/api/auth/register', { data: { email, password, displayName: 'Ada Lovelace' } })
 
   await logIn(page, email)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
   // Open Settings from the avatar menu.
   await page.getByTestId('user-menu-btn').click()

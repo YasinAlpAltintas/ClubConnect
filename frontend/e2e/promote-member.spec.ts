@@ -122,7 +122,7 @@ test.describe('INC-17: Promote Club Member to Club Admin', () => {
     await page.click('button[type="submit"]')
 
     // Navigate to Club Dashboard
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
     await expect(page.getByTestId('club-dashboard-page')).toBeVisible()
 
@@ -162,7 +162,7 @@ test.describe('INC-17: Promote Club Member to Club Admin', () => {
     await page.fill('#password', password)
     await page.click('button[type="submit"]')
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
     await expect(page.getByTestId('club-dashboard-page')).toBeVisible()
 

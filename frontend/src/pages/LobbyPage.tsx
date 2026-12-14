@@ -302,42 +302,33 @@ export default function LobbyPage({
         }
       />
 
-      <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
-        {/* Member Profile Overview Card */}
-        <Card as="section" className="mb-8" aria-label="Member details">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div className="h-0.5 w-16 rounded-full bg-gradient-to-r from-aurora-primary to-aurora-secondary mb-3" />
-              <h1 className="text-2xl font-bold tracking-tight text-aurora-text">
-                {t('lobby.title')}
-              </h1>
-              <p className="mt-1 font-medium text-aurora-text">
+      <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+        {/* Redesign: "My clubs" as the page title, with the actions on the right. */}
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight text-aurora-text sm:text-[28px] sm:leading-tight">{t('lobby.title')}</h1>
+            <p className="mt-1.5 text-[15px] text-aurora-text-secondary">
+              <span>
                 {t('lobby.welcome', {
                   name: currentMember.displayName || currentMember.email,
                   email: currentMember.email,
                 })}
-              </p>
-            </div>
-
-            {currentMember.displayName && (
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-aurora-primary/10 text-aurora-link font-bold text-sm ring-1 ring-aurora-primary/20">
-                  {currentMember.displayName
-                    .split(' ')
-                    .filter(Boolean)
-                    .map((n) => n[0])
-                    .slice(0, 2)
-                    .join('')
-                    .toUpperCase()}
-                </div>
-                <div className="text-left">
-                  <p className="text-sm font-semibold text-aurora-text">{currentMember.displayName}</p>
-                  <p className="text-xs text-aurora-text-muted">{currentMember.email}</p>
-                </div>
-              </div>
-            )}
+              </span>{' '}
+              <span>{clubs.length > 0 ? t('lobby.pickClub') : t('lobby.noClubYet')}</span>
+            </p>
           </div>
+          {clubs.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="secondary" onClick={() => setModalType('join')}>
+                {t('lobby.joinClub')}
+              </Button>
+              <Button onClick={() => setModalType('create')}>{t('lobby.createNewClub')}</Button>
+            </div>
+          )}
+        </div>
 
+        {!currentMember.displayName && (
+        <Card as="section" className="mb-6" aria-label={t('onboarding.title')}>
           {/* First-time onboarding: Enter First Name & Surname */}
           {!currentMember.displayName && (
             <div data-testid="onboarding-name-prompt" className="mt-5 rounded-xl bg-aurora-elevated p-4 sm:p-5 ring-1 ring-aurora-border">
@@ -385,36 +376,10 @@ export default function LobbyPage({
             </div>
           )}
         </Card>
+        )}
 
         {/* My Clubs Section */}
-        <section className="space-y-6" aria-label="My Clubs">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold tracking-tight text-aurora-text">
-              {t('lobby.myClubs')}
-            </h2>
-            <div className="flex items-center gap-3">
-              <Badge>
-                {clubs.length} {clubs.length === 1 ? 'club' : 'clubs'}
-              </Badge>
-              {clubs.length > 0 && (
-                <div className="flex items-center gap-2">
-                  <Button variant="secondary" size="sm" onClick={() => setModalType('join')}>
-                    <svg className="h-3.5 w-3.5 text-aurora-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                    </svg>
-                    {t('lobby.joinClub')}
-                  </Button>
-                  <Button size="sm" onClick={() => setModalType('create')}>
-                    <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
-                    </svg>
-                    {t('lobby.createNewClub')}
-                  </Button>
-                </div>
-              )}
-            </div>
-          </div>
-
+        <section aria-label="My Clubs">
           {isLoading ? (
             <div data-testid="lobby-skeleton-grid" aria-busy="true" className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3].map((i) => (
@@ -562,7 +527,7 @@ export default function LobbyPage({
                     selected={isActive}
                     data-testid={`club-card-${club.id}`}
                     aria-current={isActive ? 'true' : undefined}
-                    className="relative flex animate-list-item flex-col"
+                    className="relative flex animate-list-item flex-col p-6"
                     style={{ '--i': index } as React.CSSProperties}
                   >
                     <div className="flex items-start gap-4">
@@ -600,9 +565,9 @@ export default function LobbyPage({
                         {club.description}
                       </p>
                     )}
-                    <div className="min-h-4 flex-1" aria-hidden="true" />
+                    <div className="min-h-5 flex-1" aria-hidden="true" />
                     {(!isActive || (club.role === 'Club Admin' && club.inviteCode)) && (
-                      <div className="relative z-10 mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-aurora-border/60 pt-3">
+                      <div className="relative z-10 mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-aurora-border pt-4">
                         {!isActive ? (
                           <button
                             type="button"
@@ -634,6 +599,19 @@ export default function LobbyPage({
                   </Card>
                 )
               })}
+              {/* Redesign: the last tile starts a new club. */}
+              <button
+                type="button"
+                data-testid="lobby-create-club-tile"
+                onClick={() => setModalType('create')}
+                className="flex min-h-[200px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-aurora-border p-6 text-center text-aurora-text-secondary transition-colors hover:border-aurora-primary/60 hover:bg-aurora-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
+              >
+                <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-full bg-aurora-primary/10 text-xl text-aurora-link">
+                  +
+                </span>
+                <span className="text-sm font-semibold text-aurora-text">{t('lobby.createTileTitle')}</span>
+                <span className="text-sm">{t('lobby.createTileHint')}</span>
+              </button>
             </div>
           )}
         </section>
@@ -826,19 +804,7 @@ export default function LobbyPage({
         </Modal>
       )}
 
-      {/* Bottom-left Connected status indicator */}
       <SiteFooter variant="app" />
-
-      <div
-        data-testid="lobby-connected-status"
-        className="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-full bg-aurora-surface/90 px-3 py-1.5 text-xs font-medium text-aurora-text ring-1 ring-aurora-border shadow-md backdrop-blur-md select-none"
-      >
-        <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-aurora-success-bright opacity-75" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-aurora-success" />
-        </span>
-        <span className="text-aurora-text-secondary">{t('lobby.connected', 'Connected')}</span>
-      </div>
     </main>
   )
 }

@@ -157,7 +157,7 @@ test.describe('INC-24: Schedule Club Activities ("New Event" Form for Club Admin
     await page.click('button[type="submit"]')
 
     // 5. Navigate from Lobby to Club Dashboard
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
 
     // 6. Navigate to Calendar view
@@ -214,7 +214,7 @@ test.describe('INC-24: Schedule Club Activities ("New Event" Form for Club Admin
     await page.click('button[type="submit"]')
 
     // 15. Enter Club Dashboard -> Calendar
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
     await page.getByTestId('sidebar-nav-calendar').click()
 

@@ -19,7 +19,7 @@ test('club cards: two per row, full name, whole card opens the club, keyboard wo
   await page.fill('#email', email)
   await page.fill('#password', password)
   await page.click('button[type="submit"]')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
   // At most two per row on desktop. The lobby can still shift (e.g. the name prompt appears after /me),
   // so read all three card tops in one go and retry until the layout has settled.

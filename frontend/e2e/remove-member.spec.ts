@@ -125,7 +125,7 @@ test.describe('INC-18: Remove Club Member', () => {
     await page.click('button[type="submit"]')
 
     // Navigate to Club Dashboard
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
     await expect(page.getByTestId('club-dashboard-page')).toBeVisible()
 
@@ -173,7 +173,7 @@ test.describe('INC-18: Remove Club Member', () => {
     await page.click('button[type="submit"]')
 
     // Member should see empty lobby or not see the club
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await expect(page.getByTestId(`enter-dashboard-${club.id}`)).not.toBeVisible()
   })
 })

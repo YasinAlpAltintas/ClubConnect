@@ -122,7 +122,7 @@ test.describe('INC-15: View Club Members', () => {
     await page.click('button[type="submit"]')
 
     // 4. Enter Club 1 Dashboard from Lobby
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await page.getByTestId(`enter-dashboard-${club1.id}`).click()
 
     await expect(page.getByTestId('dashboard-club-name')).toHaveText('Leuven AI Society')
@@ -213,7 +213,7 @@ test.describe('INC-15: View Club Members', () => {
     await page.click('button[type="submit"]')
 
     // 4. Enter dashboard
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
 
     await expect(page.getByTestId('dashboard-club-name')).toHaveText('Leuven Debate Union')

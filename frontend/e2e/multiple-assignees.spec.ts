@@ -31,7 +31,7 @@ test.describe('INC-89: Multiple assignees', () => {
     await page.fill('#email', email)
     await page.fill('#password', password)
     await page.click('button[type="submit"]')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
   }
 
   test('UI: an admin assigns 5 members, a 6th is refused, and the card stacks the avatars', async ({ page, request }) => {

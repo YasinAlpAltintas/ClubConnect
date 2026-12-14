@@ -67,7 +67,7 @@ test.describe('INC-11: Create New Club', () => {
     await page.click('button[type="submit"]')
 
     // Verify user arrives in Lobby
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
     // Initially in empty state
     await expect(page.getByTestId('lobby-empty-state')).toBeVisible()
@@ -105,7 +105,7 @@ test.describe('INC-11: Create New Club', () => {
       page.getByText('Community of student developers and designers'),
     ).toBeVisible()
     await expect(page.getByText('Club Admin')).toBeVisible()
-    await expect(page.getByText('1 club')).toBeVisible()
+    await expect(page.locator('article[data-testid^="club-card-"]')).toHaveCount(1)
   })
 
   test('multi-tenant isolation: new user does not see clubs created by another user', async ({
@@ -137,7 +137,7 @@ test.describe('INC-11: Create New Club', () => {
     await page.fill('#password', password)
     await page.click('button[type="submit"]')
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
     // User 2 must see empty state (not user 1's club)
     await expect(page.getByTestId('lobby-empty-state')).toBeVisible()

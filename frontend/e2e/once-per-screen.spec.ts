@@ -14,13 +14,13 @@ test('one way back, one Members entry, subtitle and invite code once, active clu
   await page.fill('#email', email)
   await page.fill('#password', password)
   await page.click('button[type="submit"]')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
   // Lobby (TC-65-02, 03): the active club is marked once, on its card; each invite code shows once.
   await expect(page.getByTestId('active-club-workspace')).toHaveCount(0)
   const alphaCard = page.getByTestId(`club-card-${alpha.id}`)
   await expect(alphaCard).toHaveAttribute('aria-current', 'true')
-  await expect(alphaCard.getByText('Active', { exact: true })).toHaveCount(1)
+  await expect(alphaCard.getByText('Last opened', { exact: true })).toHaveCount(1)
   await expect(page.getByText('Active Club Workspace')).toHaveCount(0)
   await expect(page.getByText(`Invite Code: ${alpha.inviteCode}`)).toHaveCount(1)
 

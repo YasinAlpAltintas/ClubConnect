@@ -3,7 +3,8 @@ import { type ClubTaskDto } from '../lib/api'
 import { cn } from './ui'
 
 /** A yyyy-mm-dd due date as a short local day, e.g. "20 Dec". */
-function formatDueDate(dueDate: string, language: string): string {
+// eslint-disable-next-line react-refresh/only-export-components -- a small helper shared with the overview
+export function formatDueDate(dueDate: string, language: string): string {
   const [y, m, d] = dueDate.split('-').map(Number)
   return new Date(y, m - 1, d).toLocaleDateString(language, { day: 'numeric', month: 'short' })
 }

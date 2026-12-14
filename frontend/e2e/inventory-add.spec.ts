@@ -17,7 +17,7 @@ test.describe('INC-32: Add an inventory item', () => {
     await page.fill('#email', email)
     await page.fill('#password', password)
     await page.click('button[type="submit"]')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await page.getByTestId(`enter-dashboard-${clubId}`).click()
     await page.getByTestId('sidebar-nav-inventory').click()
     await expect(page.getByTestId('inventory-page-heading')).toBeVisible()

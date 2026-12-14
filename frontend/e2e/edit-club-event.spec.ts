@@ -186,7 +186,7 @@ test.describe('INC-25: Complete Event Details (Validation & Edit Event for Club 
     await page.click('button[type="submit"]')
 
     // 5. Navigate to Club Dashboard -> Calendar
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
     await page.getByTestId('sidebar-nav-calendar').click()
     await expect(page).toHaveURL(new RegExp(`.*#dashboard/${club.id}/calendar`))
@@ -268,7 +268,7 @@ test.describe('INC-25: Complete Event Details (Validation & Edit Event for Club 
     await page.click('button[type="submit"]')
 
     // 18. Enter Club Dashboard -> Calendar
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
     await page.getByTestId('sidebar-nav-calendar').click()
 

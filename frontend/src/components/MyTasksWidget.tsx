@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { isAssignedTo, taskAssignees, type ClubTaskDto, type ClubTaskStatus } from '../lib/api'
 import { Badge, Button, Card, Spinner } from './ui'
+import { KindChip } from './OverviewStats'
+import TaskStatusIcon from './TaskStatusIcon'
+import { formatDueDate } from './TaskMeta'
 
 export interface MyTasksWidgetProps {
   tasks: ClubTaskDto[]
@@ -28,7 +31,7 @@ export default function MyTasksWidget({
   onOpenTask,
   onOpenBoard,
 }: MyTasksWidgetProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   const myTasks = tasks
     // Shared tasks count too (INC-89).
@@ -41,15 +44,25 @@ export default function MyTasksWidget({
 
   return (
     <Card as="section" padding="md" aria-labelledby="my-tasks-title" data-testid="my-tasks-widget" className="flex flex-col">
-      <header className="mb-3 flex items-center justify-between gap-3">
-        <h2 id="my-tasks-title" className="text-sm font-bold text-aurora-text">
+      {/* Redesign: icon, title and count, with the link to the board on the right. */}
+      <header className="mb-2 flex items-center justify-between gap-3">
+        <h2 id="my-tasks-title" className="flex items-center gap-2 text-[15px] font-semibold text-aurora-text">
+          <KindChip kind="task" className="h-7 w-7" />
           {t('widgets.myTasks.title')}
+          {!isLoading && !isError && myTasks.length > 0 && (
+            <Badge size="sm" data-testid="my-tasks-count">
+              {t('tasks.taskCount', { count: myTasks.length })}
+            </Badge>
+          )}
         </h2>
-        {!isLoading && !isError && myTasks.length > 0 && (
-          <Badge size="sm" data-testid="my-tasks-count">
-            {t('tasks.taskCount', { count: myTasks.length })}
-          </Badge>
-        )}
+        <button
+          type="button"
+          data-testid="my-tasks-open-board"
+          onClick={onOpenBoard}
+          className="shrink-0 cursor-pointer rounded text-xs font-semibold text-aurora-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
+        >
+          {t('widgets.myTasks.openBoard')}
+        </button>
       </header>
 
       {isLoading ? (
@@ -67,41 +80,37 @@ export default function MyTasksWidget({
           )}
         </div>
       ) : myTasks.length === 0 ? (
-        <p data-testid="my-tasks-empty" className="py-4 text-sm text-aurora-text-muted">
+        <p data-testid="my-tasks-empty" className="py-6 text-center text-sm text-aurora-text-secondary">
           {t('widgets.myTasks.empty')}
         </p>
       ) : (
-        <ul className="space-y-2" data-testid="my-tasks-list">
+        <ul className="divide-y divide-aurora-border" data-testid="my-tasks-list">
           {myTasks.map((task) => (
             <li key={task.id}>
               <button
                 type="button"
                 data-testid="my-tasks-item"
                 onClick={() => onOpenTask(task.id)}
-                className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl bg-aurora-elevated px-3 py-2 text-left ring-1 ring-aurora-border hover:ring-aurora-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
+                className="-mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-center gap-3 rounded-lg px-2 py-3 text-left transition-colors hover:bg-aurora-elevated/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
               >
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium text-aurora-text">{task.title}</span>
+                <TaskStatusIcon status={task.status} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm text-aurora-text">{task.title}</span>
+                  <span className="block truncate text-xs text-aurora-text-secondary">
+                    <span data-testid="my-tasks-status">{t(`tasks.columns.${task.status}`)}</span>
+                    {task.dueDate && <span>, {t('widgets.myTasks.due', { date: formatDueDate(task.dueDate, i18n.language) })}</span>}
+                  </span>
                   {taskAssignees(task).length > 1 && (
                     <span data-testid="my-tasks-shared" className="block text-[11px] text-aurora-text-secondary">
                       {t('widgets.myTasks.sharedWith', { count: taskAssignees(task).length - 1 })}
                     </span>
                   )}
                 </span>
-                <Badge size="sm" tone={task.status === 'in_progress' ? 'primary' : 'neutral'}>
-                  {t(`tasks.columns.${task.status}`)}
-                </Badge>
               </button>
             </li>
           ))}
         </ul>
       )}
-
-      <div className="mt-auto pt-3">
-        <Button variant="secondary" size="sm" data-testid="my-tasks-open-board" onClick={onOpenBoard}>
-          {t('widgets.myTasks.openBoard')}
-        </Button>
-      </div>
     </Card>
   )
 }

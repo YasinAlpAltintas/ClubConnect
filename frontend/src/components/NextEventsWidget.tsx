@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { type ClubEventDto } from '../lib/api'
 import { Badge, Button, Card, Spinner } from './ui'
+import { KindChip } from './OverviewStats'
 
 export interface NextEventsWidgetProps {
   events: ClubEventDto[]
@@ -37,15 +38,26 @@ export default function NextEventsWidget({
     .sort((a, b) => new Date(a.startTimeUtc).getTime() - new Date(b.startTimeUtc).getTime())
     .slice(0, NEXT_EVENTS_LIMIT)
 
-  const dateFormat = new Intl.DateTimeFormat(i18n.language, { weekday: 'short', day: 'numeric', month: 'short' })
-  const timeFormat = new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit' })
+  const monthFormat = new Intl.DateTimeFormat(i18n.language, { month: 'short' })
+  const dateFormat = new Intl.DateTimeFormat(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })
+  const timeFormat = new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 
   return (
     <Card as="section" padding="md" aria-labelledby="next-events-title" data-testid="next-events-widget" className="flex flex-col">
-      <header className="mb-3">
-        <h2 id="next-events-title" className="text-sm font-bold text-aurora-text">
+      {/* Redesign: icon, title and the link to the calendar on one line. */}
+      <header className="mb-2 flex items-center justify-between gap-3">
+        <h2 id="next-events-title" className="flex items-center gap-2 text-[15px] font-semibold text-aurora-text">
+          <KindChip kind="event" className="h-7 w-7" />
           {t('widgets.nextEvents.title')}
         </h2>
+        <button
+          type="button"
+          data-testid="next-events-open-calendar"
+          onClick={onOpenCalendar}
+          className="cursor-pointer rounded text-xs font-semibold text-aurora-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
+        >
+          {t('widgets.nextEvents.openCalendar')}
+        </button>
       </header>
 
       {isLoading ? (
@@ -63,11 +75,11 @@ export default function NextEventsWidget({
           )}
         </div>
       ) : nextEvents.length === 0 ? (
-        <p data-testid="next-events-empty" className="py-4 text-sm text-aurora-text-muted">
+        <p data-testid="next-events-empty" className="py-6 text-center text-sm text-aurora-text-secondary">
           {t('widgets.nextEvents.empty')}
         </p>
       ) : (
-        <ul className="space-y-2" data-testid="next-events-list">
+        <ul className="divide-y divide-aurora-border" data-testid="next-events-list">
           {nextEvents.map((event) => {
             const start = new Date(event.startTimeUtc)
             const end = new Date(event.endTimeUtc)
@@ -77,36 +89,44 @@ export default function NextEventsWidget({
                   type="button"
                   data-testid="next-events-item"
                   onClick={() => onOpenEvent(event)}
-                  className="flex w-full cursor-pointer items-start gap-3 rounded-xl bg-aurora-elevated px-3 py-2 text-left ring-1 ring-aurora-border hover:ring-aurora-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
+                  className="-mx-2 grid w-[calc(100%+1rem)] cursor-pointer grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-4 rounded-lg px-2 py-3 text-left transition-colors hover:bg-aurora-elevated/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
                 >
-                  <span className="min-w-0 flex-1">
-                    <span data-testid="next-events-title" className="block truncate text-sm font-medium text-aurora-text">
+                  {/* Date tile in the event colour. */}
+                  <span aria-hidden="true" className="rounded-lg bg-aurora-event/10 py-1.5 text-center">
+                    <span className="block text-xs font-semibold text-aurora-event">{monthFormat.format(start)}</span>
+                    <span className="block text-lg font-bold leading-tight text-aurora-text">{start.getDate()}</span>
+                  </span>
+                  <span className="min-w-0">
+                    <span data-testid="next-events-title" className="block truncate text-sm font-semibold text-aurora-text">
                       {event.title}
                     </span>
-                    <span className="mt-0.5 block text-xs text-aurora-text-secondary">
+                    <span className="mt-0.5 block truncate text-xs text-aurora-text-secondary">
                       <time dateTime={event.startTimeUtc} data-testid="next-events-when">
-                        {dateFormat.format(start)}, {timeFormat.format(start)}–{timeFormat.format(end)}
+                        {/* The date tile is hidden from screen readers, so they hear the date here. */}
+                        <span className="sr-only">{dateFormat.format(start)}, </span>
+                        {t('widgets.nextEvents.when', { from: timeFormat.format(start), to: timeFormat.format(end) })}
                       </time>
-                      {event.location && <span data-testid="next-events-location"> · {event.location}</span>}
+                      {event.location && <span data-testid="next-events-location">, {event.location}</span>}
                     </span>
                   </span>
-                  {event.isAttending && (
-                    <Badge size="sm" tone="success" data-testid="next-events-attending">
-                      {t('calendar.rsvp.youAreAttending')}
-                    </Badge>
-                  )}
+                  <span className="flex flex-col items-end gap-1">
+                    {Boolean(event.attendeeCount) && (
+                      <span className="text-xs text-aurora-text-secondary tabular-nums">
+                        {t('widgets.nextEvents.going', { count: event.attendeeCount })}
+                      </span>
+                    )}
+                    {event.isAttending && (
+                      <Badge size="sm" tone="success" data-testid="next-events-attending">
+                        {t('calendar.rsvp.youAreAttending')}
+                      </Badge>
+                    )}
+                  </span>
                 </button>
               </li>
             )
           })}
         </ul>
       )}
-
-      <div className="mt-auto pt-3">
-        <Button variant="secondary" size="sm" data-testid="next-events-open-calendar" onClick={onOpenCalendar}>
-          {t('widgets.nextEvents.openCalendar')}
-        </Button>
-      </div>
     </Card>
   )
 }

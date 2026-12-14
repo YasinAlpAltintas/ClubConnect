@@ -24,7 +24,7 @@ test.describe('INC-9: Member Logout Session Flow', () => {
     await page.click('button[type="submit"]')
 
     // 3. Confirm Lobby is reached
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     const storedToken = await page.evaluate(() => window.localStorage.getItem('clubconnect_token'))
     expect(storedToken).toBeTruthy()
 
@@ -59,7 +59,7 @@ test.describe('INC-9: Member Logout Session Flow', () => {
     await page.fill('#password', password)
     await page.click('button[type="submit"]')
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
     // 3. Log out via the avatar menu in the header (INC-64)
     await page.getByTestId('user-menu-btn').click()

@@ -107,7 +107,7 @@ test.describe('INC-12: Join Club Using Invite Code', () => {
     await page.click('button[type="submit"]')
 
     // Verify Lobby empty state
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await expect(page.getByTestId('lobby-empty-state')).toBeVisible()
 
     // Enter invite code in the inline empty-state input
@@ -123,7 +123,7 @@ test.describe('INC-12: Join Club Using Invite Code', () => {
     await expect(page.getByRole('heading', { name: 'Campus Astronomy Club' })).toBeVisible()
     await expect(page.getByText('Stargazing and telescopes')).toBeVisible()
     await expect(page.getByText('Club Member')).toBeVisible()
-    await expect(page.getByText('1 club')).toBeVisible()
+    await expect(page.locator('article[data-testid^="club-card-"]')).toHaveCount(1)
   })
 
   test('user joins another club from populated lobby using modal', async ({
@@ -168,9 +168,9 @@ test.describe('INC-12: Join Club Using Invite Code', () => {
     await page.click('button[type="submit"]')
 
     // Initially sees 1 club (populated lobby)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await expect(page.getByRole('heading', { name: 'First Club Alpha' })).toBeVisible()
-    await expect(page.getByText('1 club')).toBeVisible()
+    await expect(page.locator('article[data-testid^="club-card-"]')).toHaveCount(1)
 
     // Click "Join Club" button in the header
     await page.getByRole('button', { name: /Join Club|Club binnengaan/i }).click()
@@ -190,7 +190,7 @@ test.describe('INC-12: Join Club Using Invite Code', () => {
     await expect(dialog).not.toBeVisible()
 
     // Now lobby shows 2 clubs
-    await expect(page.getByText('2 clubs')).toBeVisible()
+    await expect(page.locator('article[data-testid^="club-card-"]')).toHaveCount(2)
     await expect(page.getByRole('heading', { name: 'First Club Alpha' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Second Club Beta' })).toBeVisible()
   })

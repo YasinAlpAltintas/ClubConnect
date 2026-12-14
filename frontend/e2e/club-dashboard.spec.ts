@@ -108,7 +108,7 @@ test.describe('INC-13: Access Club Dashboard from Lobby', () => {
     await page.click('button[type="submit"]')
 
     // 1. Verify Lobby loads and contains "Enter Dashboard" CTA on club cards
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
     const enterClub1Btn = page.getByTestId(`enter-dashboard-${club1.id}`)
     const enterClub2Btn = page.getByTestId(`enter-dashboard-${club2.id}`)
@@ -149,7 +149,7 @@ test.describe('INC-13: Access Club Dashboard from Lobby', () => {
     await backBtn.click()
 
     // Verify returned to Lobby
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
     // 7. Click "Enter Dashboard →" on Club 2 (Leuven Chess Masters)
     await page.getByTestId(`enter-dashboard-${club2.id}`).click()
@@ -176,7 +176,7 @@ test.describe('INC-13: Access Club Dashboard from Lobby', () => {
 
     // 10. Test Back to Lobby from reloaded dashboard
     await page.getByTestId('back-to-lobby-btn').click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
   })
 
   test('cross-tenant security isolation: navigating to non-member club displays Access Denied', async ({
@@ -197,7 +197,7 @@ test.describe('INC-13: Access Club Dashboard from Lobby', () => {
     await page.click('button[type="submit"]')
 
     // Wait for Lobby
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
 
     // User attempts to access a club they do not belong to
     await page.goto('/#dashboard/00000000-0000-0000-0000-000000000000')
@@ -210,6 +210,6 @@ test.describe('INC-13: Access Club Dashboard from Lobby', () => {
 
     // Back to Lobby button safely restores user to Lobby
     await page.getByTestId('back-to-lobby-btn').click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
   })
 })

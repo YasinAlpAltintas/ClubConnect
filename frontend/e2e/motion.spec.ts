@@ -15,7 +15,7 @@ async function setUp(page: Page) {
   await page.fill('#email', email)
   await page.fill('#password', password)
   await page.click('button[type="submit"]')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
   return club.id as string
 }
 
@@ -75,6 +75,14 @@ test.describe('INC-53: motion', () => {
 
   test('a click during the page entrance works at once', async ({ page }) => {
     const clubId = await setUp(page)
+    // On a fast server the entrance can be over before the test looks; slow animations down
+    // (one tenth of the speed) so the click really lands while the card is still moving in.
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Animation.enable')
+    await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.1 })
+    // Open a club first, so coming back to the lobby plays its entrance again.
+    await page.goto(`/#dashboard/${clubId}`)
+    await expect(page.getByTestId('club-dashboard-page')).toBeVisible()
     await page.goto('/#lobby')
     // Click the card as soon as it exists, while it is still animating in. A real mouse click at its
     // position, without waiting for the animation to finish (as Playwright's click would).
@@ -94,7 +102,7 @@ test.describe('INC-53: motion', () => {
     await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce')
     await page.goto(`/#dashboard/${clubId}`)
     await page.goto('/#lobby')
-    await expect(page.getByTestId('lobby-clubs-heading').or(page.getByRole('heading', { name: 'My Clubs' }))).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'My clubs' })).toBeVisible()
     expect(await runningAnimations(page)).not.toContain('cc-enter')
   })
 })

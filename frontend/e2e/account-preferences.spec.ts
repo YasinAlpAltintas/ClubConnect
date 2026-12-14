@@ -52,7 +52,7 @@ test.describe('INC-58: preferences follow the member', () => {
     // A second device with nothing stored.
     const second = await freshDevice(browser)
     await logIn(second.page, email)
-    await expect(second.page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(second.page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     const html = second.page.locator('html')
     await expect(html).toHaveAttribute('data-theme', 'forest')
     await expect(html).toHaveAttribute('data-accent', 'orange')
@@ -70,7 +70,7 @@ test.describe('INC-58: preferences follow the member', () => {
     })
     const email = await newMember(page)
     await logIn(page, email)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Club Lobby/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/My clubs|Mijn clubs/)
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'sunset')
 
     const token = await tokenFor(page, email)
