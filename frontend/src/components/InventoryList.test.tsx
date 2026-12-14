@@ -92,17 +92,17 @@ describe('InventoryList (INC-41)', () => {
     render(<InventoryList items={[items[0], mine]} currentMemberId="me" />)
 
     const rows = screen.getAllByTestId('inventory-item')
-    expect(within(rows[0]).getByTestId('inventory-item-return-date')).toHaveTextContent(/Back by .*14.*2026/)
+    expect(within(rows[0]).getByTestId('inventory-item-return-date')).toHaveTextContent(/14.*2026/)
     expect(within(rows[0]).queryByTestId('inventory-item-yours')).not.toBeInTheDocument()
-    expect(within(rows[1]).getByTestId('inventory-item-yours')).toHaveTextContent('You have this item.')
-    expect(within(rows[1]).getByTestId('inventory-item-return-date')).toHaveTextContent(/Back by .*20.*2026/)
+    expect(within(rows[1]).getByTestId('inventory-item-yours')).toHaveTextContent(/^You$/)
+    expect(within(rows[1]).getByTestId('inventory-item-return-date')).toHaveTextContent(/20.*2026/)
   })
 
   it('shows who borrowed an item, and no borrower on available items (TC-42-01, TC-42-02)', () => {
     render(<InventoryList items={items} currentMemberId="me" />)
 
     const rows = screen.getAllByTestId('inventory-item')
-    expect(within(rows[0]).getByTestId('inventory-item-borrower')).toHaveTextContent('Borrowed by Sara Peeters.')
+    expect(within(rows[0]).getByTestId('inventory-item-borrower')).toHaveTextContent(/^Sara Peeters$/)
     expect(within(rows[1]).queryByTestId('inventory-item-borrower')).not.toBeInTheDocument()
     expect(within(rows[1]).queryByTestId('inventory-item-loan')).not.toBeInTheDocument()
   })

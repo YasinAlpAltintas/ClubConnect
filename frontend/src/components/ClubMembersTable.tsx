@@ -1,16 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { initialsOf } from './UserMenu'
 import { type ClubMemberDto } from '../lib/api'
 import { Badge, Button, Card, Modal } from './ui'
-
-/** Small outline icon used in the row action buttons. */
-function RowIcon({ d }: { d: string }) {
-  return (
-    <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={d} />
-    </svg>
-  )
-}
 
 export interface ClubMembersTableProps {
   members: ClubMemberDto[]
@@ -55,7 +47,7 @@ export default function ClubMembersTable({
     if (!isoString) return ''
     try {
       const date = new Date(isoString)
-      const locale = i18n.language === 'nl-BE' ? 'nl-BE' : 'en-US'
+      const locale = i18n.language === 'nl-BE' ? 'nl-BE' : 'en-GB'
       return new Intl.DateTimeFormat(locale, {
         year: 'numeric',
         month: 'short',
@@ -137,48 +129,48 @@ export default function ClubMembersTable({
   return (
     <Card padding="none" className="w-full overflow-hidden">
       <div className="overflow-x-auto">
-        <table data-testid="club-members-table" className="min-w-full divide-y divide-aurora-border">
+        <table data-testid="club-members-table" className="w-full min-w-[760px] divide-y divide-aurora-border">
           <caption className="sr-only">{t('members.tableCaption', 'Club members list')}</caption>
-          <thead className="bg-aurora-elevated/70">
+          <thead>
             <tr>
               <th
                 scope="col"
-                className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-aurora-text-muted"
+                className="px-4 py-3 text-left text-xs font-semibold text-aurora-text-secondary"
               >
                 {t('members.columns.name', 'Name')}
               </th>
               <th
                 scope="col"
-                className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-aurora-text-muted"
+                className="px-4 py-3 text-left text-xs font-semibold text-aurora-text-secondary"
               >
                 {t('members.columns.email', 'Email')}
               </th>
               <th
                 scope="col"
-                className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-aurora-text-muted"
+                className="px-4 py-3 text-left text-xs font-semibold text-aurora-text-secondary"
               >
                 {t('members.columns.role', 'Role')}
               </th>
               <th
                 scope="col"
-                className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-aurora-text-muted"
+                className="px-4 py-3 text-left text-xs font-semibold text-aurora-text-secondary"
               >
                 {t('members.columns.joined', 'Joined')}
               </th>
               {isClubAdmin && (onPromoteMember || onDemoteMember || onRemoveMember) && (
                 <th
                   scope="col"
-                  className="px-6 py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-aurora-text-muted"
+                  className="px-4 py-3 text-right text-xs font-semibold text-aurora-text-secondary"
                 >
                   {t('members.columns.actions', 'Actions')}
                 </th>
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-aurora-border/60 bg-aurora-surface">
+          <tbody className="divide-y divide-aurora-border bg-aurora-surface">
             {members.map((member, index) => {
               const displayName = member.displayName?.trim() || member.email
-              const initial = displayName[0]?.toUpperCase() || 'M'
+              const initials = initialsOf(member.displayName, member.email)
 
               return (
                 <tr
@@ -187,28 +179,28 @@ export default function ClubMembersTable({
                   className="animate-list-item transition-colors hover:bg-aurora-elevated/40"
                   style={{ '--i': index } as React.CSSProperties}
                 >
-                  <td className="whitespace-nowrap px-6 py-4">
+                  <td className="whitespace-nowrap px-4 py-3">
                     <div className="flex items-center space-x-3">
                       <div
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-aurora-primary/10 font-semibold text-aurora-muted ring-1 ring-aurora-primary/20"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-aurora-primary text-[11px] font-bold text-aurora-on-accent"
                         aria-hidden="true"
                       >
-                        {initial}
+                        {initials}
                       </div>
-                      <div className="font-medium text-aurora-text" data-testid={`member-name-${member.memberId}`}>
+                      <div className="text-[15px] font-medium text-aurora-text" data-testid={`member-name-${member.memberId}`}>
                         {member.displayName || member.email}
                       </div>
                     </div>
                   </td>
-                  <td className="whitespace-nowrap px-6 py-4">
+                  <td className="whitespace-nowrap px-4 py-3">
                     <span
-                      className="text-xs text-aurora-text-secondary font-mono"
+                      className="block max-w-[260px] truncate text-sm text-aurora-text-secondary"
                       data-testid={`member-email-${member.memberId}`}
                     >
                       {member.email}
                     </span>
                   </td>
-                  <td className="whitespace-nowrap px-6 py-4">
+                  <td className="whitespace-nowrap px-4 py-3">
                     <Badge
                       data-testid={`member-role-${member.memberId}`}
                       tone={member.role === 'Club Admin' ? 'warning' : 'primary'}
@@ -216,18 +208,18 @@ export default function ClubMembersTable({
                       {member.role === 'Club Admin' ? t('dashboard.roleAdmin') : t('dashboard.roleMember')}
                     </Badge>
                   </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-xs text-aurora-text-muted">
+                  <td className="whitespace-nowrap px-4 py-3 text-sm text-aurora-text-secondary tabular-nums">
                     <span data-testid={`member-joined-${member.memberId}`}>
                       {formatDate(member.joinedAtUtc)}
                     </span>
                   </td>
                   {isClubAdmin && (onPromoteMember || onDemoteMember || onRemoveMember) && (
-                    <td className="whitespace-nowrap px-6 py-4 text-right text-xs">
-                      <div className="flex items-center justify-end space-x-2">
+                    <td className="whitespace-nowrap px-4 py-3 text-right text-xs">
+                      <div className="flex items-center justify-end gap-2">
                         {currentMemberId && member.memberId === currentMemberId ? (
                           <span
                             data-testid={`current-user-tag-${member.memberId}`}
-                            className="text-xs text-aurora-text-muted italic"
+                            className="text-sm text-aurora-text-secondary"
                           >
                             {t('members.actions.you', 'You')}
                           </span>
@@ -235,7 +227,7 @@ export default function ClubMembersTable({
                           <>
                             {onPromoteMember && member.role === 'Club Member' && (
                               <Button
-                                variant="primary-soft"
+                                variant="secondary"
                                 size="sm"
                                 data-testid={`promote-member-${member.memberId}`}
                                 disabled={isRowBusy(member.memberId)}
@@ -243,8 +235,7 @@ export default function ClubMembersTable({
                                 onClick={() => void onPromoteMember(member.memberId)}
                                 aria-label={t('members.actions.promoteAria', { name: displayName })}
                               >
-                                {isPromotingMemberId !== member.memberId && <RowIcon d="M5 10l7-7m0 0l7 7m-7-7v18" />}
-                                <span>
+                                                                <span>
                                   {isPromotingMemberId === member.memberId
                                     ? t('members.actions.promoting', 'Promoting…')
                                     : t('members.actions.promote', 'Make Admin')}
@@ -253,7 +244,7 @@ export default function ClubMembersTable({
                             )}
                             {onDemoteMember && member.role === 'Club Admin' && (
                               <Button
-                                variant="warning-soft"
+                                variant="secondary"
                                 size="sm"
                                 data-testid={`demote-member-${member.memberId}`}
                                 disabled={isRowBusy(member.memberId)}
@@ -261,8 +252,7 @@ export default function ClubMembersTable({
                                 onClick={() => setMemberPendingDemotion(member)}
                                 aria-label={t('members.actions.demoteAria', { name: displayName })}
                               >
-                                {isDemotingMemberId !== member.memberId && <RowIcon d="M19 14l-7 7m0 0l-7-7m7 7V3" />}
-                                <span>
+                                                                <span>
                                   {isDemotingMemberId === member.memberId
                                     ? t('members.actions.demoting', 'Demoting…')
                                     : t('members.actions.demote', 'Demote')}
@@ -279,9 +269,6 @@ export default function ClubMembersTable({
                                 onClick={() => setMemberPendingRemoval(member)}
                                 aria-label={t('members.actions.removeAria', { name: displayName })}
                               >
-                                {isRemovingMemberId !== member.memberId && (
-                                  <RowIcon d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                )}
                                 <span>
                                   {isRemovingMemberId === member.memberId
                                     ? t('members.actions.removing', 'Removing…')

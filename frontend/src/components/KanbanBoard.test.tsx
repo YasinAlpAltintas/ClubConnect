@@ -45,7 +45,8 @@ describe('KanbanBoard', () => {
     expect(within(screen.getByTestId('kanban-column-in_progress')).getByText('Order new boards')).toBeInTheDocument()
     expect(within(screen.getByTestId('kanban-column-done')).getByText('Send newsletter')).toBeInTheDocument()
     expect(within(screen.getByTestId('kanban-column-todo')).queryByText('Send newsletter')).not.toBeInTheDocument()
-    expect(screen.getByTestId('kanban-column-count-todo')).toHaveTextContent('1 task')
+    expect(screen.getByTestId('kanban-column-count-todo')).toHaveTextContent(/^1$/)
+    expect(screen.getByTestId('kanban-column-count-todo')).toHaveAccessibleName('1 task')
   })
 
   it('shows title, description and assignee name on a card (TC-27-03)', () => {

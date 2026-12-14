@@ -491,7 +491,10 @@
       "due": "Tegen {{date}}",
       "event": "Evenement",
       "openEvent": "Open evenement {{title}}"
-    }
+    },
+    "filterLabel": "Taken filteren",
+    "filterAll": "Alle taken",
+    "moveHint": "Sleep een kaart naar een andere kolom, of wijzig de status op de kaart."
   },
   "onboarding": {
     "title": "Welkom bij ClubConnect!",
@@ -595,7 +598,8 @@
     "availableCount": "{{available}} van {{total}} beschikbaar",
     "status": {
       "available": "Beschikbaar",
-      "borrowed": "Uitgeleend"
+      "borrowed": "Uitgeleend",
+      "overdue": "Te laat"
     },
     "add": {
       "button": "Item toevoegen",
@@ -659,7 +663,8 @@
       "returnedBy": "Laatst teruggebracht door {{name}}.",
       "returnedFor": "Teruggebracht door {{returner}} voor {{borrower}}.",
       "notBorrowed": "Dit item was al teruggebracht.",
-      "error": "Het item kon niet teruggebracht worden. Probeer het opnieuw."
+      "error": "Het item kon niet teruggebracht worden. Probeer het opnieuw.",
+      "markReturned": "Als teruggebracht markeren"
     },
     "categories": {
       "audio_video": "Audio en video",
@@ -683,7 +688,23 @@
     "keptIn": "ligt in {{place}}",
     "upTo": "tot {{length}}",
     "staysAtClub": "Blijft in de club",
-    "membersHint": "Clubbeheerders voegen items toe aan de inventaris."
+    "membersHint": "Clubbeheerders voegen items toe aan de inventaris.",
+    "you": "Jij",
+    "nobody": "Niemand",
+    "filter": {
+      "label": "Items filteren",
+      "all": "Alles",
+      "available": "Beschikbaar",
+      "borrowed": "Uitgeleend",
+      "none": "Geen items voor deze filter."
+    },
+    "columns": {
+      "item": "Item",
+      "status": "Status",
+      "borrowedBy": "Uitgeleend aan",
+      "backBy": "Terug op",
+      "actions": "Acties"
+    }
   },
   "footer": {
     "rights": "© {{year}} ClubConnect",

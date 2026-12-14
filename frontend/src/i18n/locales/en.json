@@ -491,7 +491,10 @@
       "due": "Due {{date}}",
       "event": "Event",
       "openEvent": "Open event {{title}}"
-    }
+    },
+    "filterLabel": "Filter tasks",
+    "filterAll": "All tasks",
+    "moveHint": "Drag a card to another column, or change its status on the card."
   },
   "onboarding": {
     "title": "Welcome to ClubConnect!",
@@ -595,7 +598,8 @@
     "availableCount": "{{available}} of {{total}} available",
     "status": {
       "available": "Available",
-      "borrowed": "Borrowed"
+      "borrowed": "Borrowed",
+      "overdue": "Overdue"
     },
     "add": {
       "button": "Add item",
@@ -659,7 +663,8 @@
       "returnedBy": "Last returned by {{name}}.",
       "returnedFor": "Returned by {{returner}} for {{borrower}}.",
       "notBorrowed": "This item was already returned.",
-      "error": "The item could not be returned. Please try again."
+      "error": "The item could not be returned. Please try again.",
+      "markReturned": "Mark as returned"
     },
     "categories": {
       "audio_video": "Audio and video",
@@ -683,7 +688,23 @@
     "keptIn": "kept in {{place}}",
     "upTo": "up to {{length}}",
     "staysAtClub": "Stays at the club",
-    "membersHint": "Club Admins add items to the inventory."
+    "membersHint": "Club Admins add items to the inventory.",
+    "you": "You",
+    "nobody": "Nobody",
+    "filter": {
+      "label": "Filter items",
+      "all": "All",
+      "available": "Available",
+      "borrowed": "Borrowed",
+      "none": "No items match this filter."
+    },
+    "columns": {
+      "item": "Item",
+      "status": "Status",
+      "borrowedBy": "Borrowed by",
+      "backBy": "Back by",
+      "actions": "Actions"
+    }
   },
   "footer": {
     "rights": "© {{year}} ClubConnect",
