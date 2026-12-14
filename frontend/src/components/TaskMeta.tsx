@@ -22,12 +22,13 @@ export function TaskMeta({ task, onOpenEvent, className }: TaskMetaProps) {
   if (!task.dueDate && !task.eventId) return null
 
   const eventLabel = task.eventTitle?.trim() || t('tasks.meta.event')
-  const chip = 'inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium'
+  // Redesign: the event as a small tag in the event colour; the due date as plain text.
+  const chip = 'inline-flex max-w-full items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold'
 
   return (
     <div className={cn('flex flex-wrap items-center gap-1.5', className)}>
       {task.dueDate && (
-        <span data-testid="task-due-date" className={cn(chip, 'bg-aurora-surface text-aurora-text-secondary ring-1 ring-aurora-border')}>
+        <span data-testid="task-due-date" className="text-xs text-aurora-text-secondary">
           {t('tasks.meta.due', { date: formatDueDate(task.dueDate, i18n.language) })}
         </span>
       )}
@@ -40,15 +41,15 @@ export function TaskMeta({ task, onOpenEvent, className }: TaskMetaProps) {
             title={t('tasks.meta.openEvent', { title: eventLabel })}
             className={cn(
               chip,
-              'cursor-pointer bg-aurora-event/15 text-aurora-text hover:bg-aurora-event/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary',
+              'cursor-pointer bg-aurora-event/10 text-aurora-event hover:bg-aurora-event/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary',
             )}
           >
-            <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-aurora-event" />
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M7 3v3M17 3v3M3.5 9h17M5 5h14a1.5 1.5 0 0 1 1.5 1.5v12A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-12A1.5 1.5 0 0 1 5 5z" /></svg>
             <span className="truncate">{eventLabel}</span>
           </button>
         ) : (
-          <span data-testid="task-event-link" className={cn(chip, 'bg-aurora-event/15 text-aurora-text')}>
-            <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-aurora-event" />
+          <span data-testid="task-event-link" className={cn(chip, 'bg-aurora-event/10 text-aurora-event')}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M7 3v3M17 3v3M3.5 9h17M5 5h14a1.5 1.5 0 0 1 1.5 1.5v12A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-12A1.5 1.5 0 0 1 5 5z" /></svg>
             <span className="truncate">{eventLabel}</span>
           </span>
         ))}

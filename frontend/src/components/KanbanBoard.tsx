@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { isAssignedTo, taskAssignees, type ClubMemberDto, type ClubTaskDto, type ClubTaskStatus } from '../lib/api'
 import { AssigneeAvatars, AssigneeChecklist } from './TaskAssignees'
 import { TaskMeta } from './TaskMeta'
+import TaskStatusIcon from './TaskStatusIcon'
 import { Badge, Button, Card, Spinner, cn } from './ui'
 
 export interface KanbanBoardProps {
@@ -52,12 +53,6 @@ const DRAG_TYPE = 'application/x-clubconnect-task'
 
 // Board column order: To Do → In Progress → Done.
 const COLUMNS: ClubTaskStatus[] = ['todo', 'in_progress', 'done']
-
-const COLUMN_ACCENTS: Record<ClubTaskStatus, string> = {
-  todo: 'bg-aurora-text-muted',
-  in_progress: 'bg-aurora-primary',
-  done: 'bg-aurora-secondary',
-}
 
 function TaskCard({
   task,
@@ -127,8 +122,7 @@ function TaskCard({
   return (
     <Card
       as="li"
-      nested
-      padding="sm"
+      padding="none"
       data-testid={`kanban-task-${task.id}`}
       data-mine={isMine ? 'true' : undefined}
       draggable={canDrag}
@@ -144,20 +138,21 @@ function TaskCard({
       }
       onDragEnd={canDrag ? () => onDragEnd?.() : undefined}
       className={cn(
-        'shadow-aurora-1 transition-opacity',
+        // Redesign: a white card on the tinted column that lifts a little on hover.
+        'rounded-xl px-4 py-3 shadow-aurora-1 transition-[opacity,box-shadow,translate] hover:-translate-y-0.5 hover:shadow-aurora-2 motion-reduce:hover:translate-y-0',
         // INC-89: an accent edge marks the tasks I am (one of the) assignees of.
-        isMine && 'border-l-4 border-l-aurora-primary',
+        isMine && 'border-l-[3px] border-l-aurora-primary',
         canDrag && 'cursor-grab active:cursor-grabbing',
         (isDragging || isSavingStatus) && 'opacity-50',
       )}
     >
-      <h4 data-testid="kanban-task-title" className="text-sm font-semibold text-aurora-text break-words">
+      <h4 data-testid="kanban-task-title" className="text-[13px] font-semibold text-aurora-text break-words">
         {onOpen ? (
           <button
             type="button"
             data-testid="kanban-task-open"
             onClick={onOpen}
-            className="cursor-pointer rounded text-left hover:text-aurora-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
+            className="cursor-pointer rounded text-left hover:text-aurora-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
           >
             {task.title}
           </button>
@@ -168,7 +163,7 @@ function TaskCard({
       {task.description && (
         <p
           data-testid="kanban-task-description"
-          className="mt-1 text-xs text-aurora-text-secondary leading-relaxed line-clamp-3 break-words"
+          className="mt-0.5 text-xs text-aurora-text-secondary leading-relaxed line-clamp-3 break-words"
           title={task.description}
         >
           {task.description}
@@ -177,6 +172,7 @@ function TaskCard({
       <TaskMeta task={task} onOpenEvent={onOpenEvent} className="mt-2" />
       {onStatusSelect && (
         <div className="mt-3 flex items-center gap-1.5">
+          <TaskStatusIcon status={task.status} className="h-3.5 w-3.5" />
           <label htmlFor={`kanban-task-status-select-${task.id}`} className="sr-only">
             {t('tasks.statusLabel', { title: task.title })}
           </label>
@@ -186,7 +182,7 @@ function TaskCard({
             value={task.status}
             disabled={isSavingStatus}
             onChange={(e) => onStatusSelect(e.target.value as ClubTaskStatus)}
-            className="cursor-pointer rounded-lg bg-aurora-elevated px-2 py-1 text-[11px] font-semibold text-aurora-text ring-1 ring-aurora-border hover:ring-aurora-primary/40 focus:ring-2 focus:ring-aurora-primary focus:outline-hidden disabled:cursor-wait disabled:opacity-60"
+            className="cursor-pointer rounded-md bg-transparent py-0.5 pr-1 text-xs font-medium text-aurora-text-secondary hover:text-aurora-text focus:ring-2 focus:ring-aurora-primary focus:outline-hidden disabled:cursor-wait disabled:opacity-60"
           >
             {COLUMNS.map((status) => (
               <option key={status} value={status}>
@@ -202,9 +198,9 @@ function TaskCard({
           {statusError}
         </p>
       )}
-      <div className="relative mt-3 flex items-center gap-1.5 text-[11px] text-aurora-text-muted" ref={pickerRef}>
+      <div className="relative mt-2 flex items-center justify-end gap-1.5 text-xs text-aurora-text-secondary" ref={pickerRef}>
         <span className="sr-only">{t('tasks.assignee')}:</span>
-        <AssigneeAvatars assignees={assignees} currentMemberId={currentMemberId} className="min-w-0 flex-1" />
+        <AssigneeAvatars assignees={assignees} currentMemberId={currentMemberId} className="min-w-0" />
         {canManage && onAssign && (
           <>
             <button
@@ -214,7 +210,7 @@ function TaskCard({
               aria-label={t('tasks.assignLabel', { title: task.title })}
               disabled={isSaving}
               onClick={() => setIsPicking((open) => !open)}
-              className="shrink-0 cursor-pointer rounded-lg px-1.5 py-0.5 font-semibold text-aurora-link hover:bg-aurora-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary disabled:cursor-wait disabled:opacity-60"
+              className="shrink-0 cursor-pointer rounded-lg px-1.5 py-0.5 text-xs font-semibold text-aurora-link hover:bg-aurora-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary disabled:cursor-wait disabled:opacity-60"
             >
               {t('tasks.assignees.edit')}
             </button>
@@ -342,29 +338,36 @@ export default function KanbanBoard({
         </Card>
       )}
 
-      {currentMemberId && !isBoardEmpty && (
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            data-testid="kanban-filter-mine"
-            aria-pressed={onlyMine}
-            onClick={() => setOnlyMine((v) => !v)}
-            className={cn(
-              'cursor-pointer rounded-full px-3 py-1 text-xs font-semibold ring-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary',
-              onlyMine
-                ? 'bg-aurora-primary text-aurora-on-accent ring-aurora-primary'
-                : 'text-aurora-text-secondary ring-aurora-border hover:text-aurora-text',
-            )}
-          >
-            {t('tasks.assignees.filterMine')}
-          </button>
+      {/* Redesign: "All tasks / Assigned to me" on the left, how to move a card on the right. */}
+      {!isBoardEmpty && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {currentMemberId ? (
+            <div role="group" aria-label={t('tasks.filterLabel')} className="inline-flex rounded-lg border border-aurora-border bg-aurora-elevated p-0.5">
+              {([false, true] as const).map((mine) => (
+                <button
+                  key={String(mine)}
+                  type="button"
+                  data-testid={mine ? 'kanban-filter-mine' : 'kanban-filter-all'}
+                  aria-pressed={onlyMine === mine}
+                  onClick={() => setOnlyMine(mine)}
+                  className={cn(
+                    'cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-primary',
+                    onlyMine === mine ? 'bg-aurora-surface text-aurora-text shadow-aurora-1' : 'text-aurora-text-secondary hover:text-aurora-text',
+                  )}
+                >
+                  {mine ? t('tasks.assignees.filterMine') : t('tasks.filterAll')}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <span />
+          )}
+          {onStatusChange && (
+            <p data-testid={canManage ? 'kanban-hint' : 'kanban-move-hint'} className="text-xs text-aurora-text-secondary">
+              {canManage ? t('tasks.moveHint') : t('tasks.moveOwnOnly')}
+            </p>
+          )}
         </div>
-      )}
-
-      {onStatusChange && !canManage && (
-        <p data-testid="kanban-move-hint" className="text-xs text-aurora-text-secondary">
-          {t('tasks.moveOwnOnly')}
-        </p>
       )}
 
       <div
@@ -378,10 +381,8 @@ export default function KanbanBoard({
           const isDropTarget = Boolean(draggingTask) && draggingTask?.status !== status
           const isDropHover = isDropTarget && dragOver === status
           return (
-            <Card
-              as="section"
+            <section
               key={status}
-              padding="md"
               data-testid={`kanban-column-${status}`}
               data-drop-target={isDropTarget ? (isDropHover ? 'active' : 'available') : undefined}
               aria-labelledby={`kanban-column-heading-${status}`}
@@ -412,36 +413,36 @@ export default function KanbanBoard({
                     }
                   : undefined
               }
-              className={`flex flex-col transition-shadow ${
+              className={`flex min-h-60 flex-col rounded-2xl border border-aurora-border bg-aurora-elevated p-4 transition-colors ${
                 isDropHover
-                  ? 'ring-2 ring-aurora-primary'
+                  ? 'bg-aurora-primary/10 outline-2 -outline-offset-4 outline-dashed outline-aurora-primary'
                   : isDropTarget
-                    ? 'outline-2 outline-offset-2 outline-dashed outline-aurora-primary/50'
+                    ? 'outline-2 -outline-offset-4 outline-dashed outline-aurora-primary/50'
                     : ''
               }`}
             >
               <header className="mb-3 flex items-center justify-between">
                 <h3
                   id={`kanban-column-heading-${status}`}
-                  className="flex items-center gap-2 text-sm font-bold text-aurora-text"
+                  className="flex items-center gap-2 text-[13px] font-semibold text-aurora-text"
                 >
-                  <span className={`h-2 w-2 rounded-full ${COLUMN_ACCENTS[status]}`} aria-hidden="true" />
+                  <TaskStatusIcon status={status} />
                   {t(`tasks.columns.${status}`)}
                 </h3>
-                <Badge size="sm" data-testid={`kanban-column-count-${status}`}>
-                  {t('tasks.taskCount', { count: columnTasks.length })}
+                <Badge size="sm" data-testid={`kanban-column-count-${status}`} aria-label={t('tasks.taskCount', { count: columnTasks.length })} className="tabular-nums">
+                  {columnTasks.length}
                 </Badge>
               </header>
 
               {columnTasks.length === 0 ? (
                 <p
                   data-testid={`kanban-column-empty-${status}`}
-                  className="rounded-xl border border-dashed border-aurora-border py-6 text-center text-xs text-aurora-text-muted"
+                  className="rounded-xl border border-dashed border-aurora-border py-6 text-center text-xs text-aurora-text-secondary"
                 >
                   {t('tasks.emptyColumn')}
                 </p>
               ) : (
-                <ul className="space-y-2">
+                <ul className="space-y-3">
                   {columnTasks.map((task) => (
                     <TaskCard
                       key={task.id}
@@ -462,7 +463,7 @@ export default function KanbanBoard({
                   ))}
                 </ul>
               )}
-            </Card>
+            </section>
           )
         })}
       </div>
