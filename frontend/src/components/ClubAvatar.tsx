@@ -1,14 +1,7 @@
 import { cn } from './ui'
 
 /** Colours for the initials avatar until clubs have their own colour (INC-71) or logo (INC-73). */
-const AVATAR_COLOURS = [
-  'bg-aurora-primary',
-  'bg-aurora-event',
-  'bg-aurora-task',
-  'bg-aurora-people',
-  'bg-aurora-success',
-  'bg-aurora-warning-strong',
-] as const
+const AVATAR_COLOURS = ['bg-club-1', 'bg-club-2', 'bg-club-3', 'bg-club-4', 'bg-club-5', 'bg-club-6'] as const
 
 /** Up to two initials from the club name, e.g. "Leuven Robotics Lab" → "LR". */
 export function clubInitials(name: string): string {
@@ -28,17 +21,20 @@ export function clubAvatarColour(clubId: string): string {
 export interface ClubAvatarProps {
   clubId: string
   name: string
+  /** `sm`: the club card in the sidebar (redesign). */
+  size?: 'sm' | 'md'
   className?: string
 }
 
 /** Club avatar (INC-69): the club's initials on its colour. */
-export default function ClubAvatar({ clubId, name, className }: ClubAvatarProps) {
+export default function ClubAvatar({ clubId, name, size = 'md', className }: ClubAvatarProps) {
   return (
     <span
       aria-hidden="true"
       data-testid={`club-avatar-${clubId}`}
       className={cn(
-        'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-base font-bold text-aurora-on-accent',
+        'flex shrink-0 items-center justify-center font-bold text-club-on',
+        size === 'sm' ? 'h-9 w-9 rounded-lg text-xs' : 'h-12 w-12 rounded-xl text-base',
         clubAvatarColour(clubId),
         className,
       )}

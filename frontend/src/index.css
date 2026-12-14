@@ -29,11 +29,24 @@
   --color-aurora-warning: var(--warning-color);
   --color-aurora-warning-strong: var(--warning-strong);
 
-  /* Item kinds (INC-88): the same colour in every theme, so an event, a task or a request is
-     recognised at a glance. Dark enough for white text on a filled block. */
-  --color-aurora-event: oklch(54.6% 0.245 262.881);
-  --color-aurora-task: oklch(54.1% 0.281 293.009);
-  --color-aurora-people: oklch(59.2% 0.249 0.584);
+  /* Item kinds (INC-88, redesign): every kind keeps its own hue in every theme (events sky blue,
+     tasks orange, people teal), tuned per theme so the colour itself reads as text (AA) on the
+     surface. Use it as text, an edge or a soft tint (e.g. bg-aurora-event/10), not as a fill
+     under white text. */
+  --color-aurora-event: var(--event-color, #0369A1);
+  --color-aurora-task: var(--task-color, #C2410C);
+  --color-aurora-people: var(--people-color, #0F766E);
+  /* Task status "in progress" (amber), as in the redesign. */
+  --color-aurora-progress: var(--progress-color, #B45309);
+
+  /* Club avatars: fixed colours, dark enough for white initials in every theme. */
+  --color-club-1: #4F46E5;
+  --color-club-2: #0369A1;
+  --color-club-3: #C2410C;
+  --color-club-4: #0F766E;
+  --color-club-5: #15803D;
+  --color-club-6: #BE185D;
+  --color-club-on: #FFFFFF;
 
   /* Text/icons placed on a solid accent or status background (buttons, spinners). */
   --color-aurora-on-accent: var(--on-accent);
@@ -45,7 +58,7 @@
   --shadow-aurora-2: var(--elevation-2);
   --shadow-aurora-3: var(--elevation-3);
 
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* Themes (INC-51). Each theme sets the same token list. Every pair of text and background,
@@ -55,6 +68,10 @@
 /* Aurora Dark: the default dark theme. */
 :root,
 [data-theme='aurora-dark'] {
+  --event-color: #38BDF8;
+  --task-color: #FB923C;
+  --people-color: #2DD4BF;
+  --progress-color: #FACC15;
   --bg-app: #101522;
   --bg-surface: #171E2D;
   --bg-elevated: #1D2637;
@@ -89,17 +106,21 @@
 
 /* Aurora Light: the default light theme. */
 [data-theme='aurora-light'] {
-  --bg-app: #F8FAFC;
+  --event-color: #0369A1;
+  --task-color: #C2410C;
+  --people-color: #0F766E;
+  --progress-color: #B45309;
+  --bg-app: #F6F7FB;
   --bg-surface: #FFFFFF;
-  --bg-elevated: #F1F5F9;
-  --border-color: #E2E8F0;
+  --bg-elevated: #F1F3F9;
+  --border-color: #E3E6EF;
   --primary-color: #5B5BD6;
   --primary-hover: #4F46E5;
   --link-color: #4F46E5;
   --secondary-color: #0369A1;
   --muted-accent: #4338CA;
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
+  --text-primary: #12172A;
+  --text-secondary: #4A5368;
   --text-muted: #5B6577;
   --danger-soft: oklch(44.4% 0.177 26.899);
   --danger-bright: oklch(50.5% 0.213 27.518);
@@ -123,6 +144,10 @@
 
 /* Midnight: near-black for OLED screens, with a blue accent. */
 [data-theme='midnight'] {
+  --event-color: #7DD3FC;
+  --task-color: #FDBA74;
+  --people-color: #5EEAD4;
+  --progress-color: #FDE047;
   --bg-app: #000000;
   --bg-surface: #0A0D14;
   --bg-elevated: #121722;
@@ -157,6 +182,10 @@
 
 /* Sunset: warm cream and orange, light. */
 [data-theme='sunset'] {
+  --event-color: #1D4ED8;
+  --task-color: #7C3AED;
+  --people-color: #0F766E;
+  --progress-color: #B45309;
   --bg-app: #FFF7F0;
   --bg-surface: #FFFFFF;
   --bg-elevated: #FDEEE3;
@@ -191,6 +220,10 @@
 
 /* Forest: deep green and earthy, dark. */
 [data-theme='forest'] {
+  --event-color: #7DD3FC;
+  --task-color: #FDBA74;
+  --people-color: #C4B5FD;
+  --progress-color: #FDE047;
   --bg-app: #0D1712;
   --bg-surface: #13211A;
   --bg-elevated: #1A2C22;

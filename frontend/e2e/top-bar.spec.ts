@@ -31,11 +31,11 @@ test.describe('INC-64: Clean and consistent top bar', () => {
     await expect(header.getByTestId('language-toggle')).toHaveCount(0)
     await expect(header.getByTestId('header-logout-btn')).toHaveCount(0)
 
-    // Club and module: "My clubs › Top Bar Club › Task Board"; no "Back to …" buttons in the bar.
+    // Club and module: "My clubs / Top Bar Club / Tasks"; no "Back to …" buttons in the bar.
     await page.getByTestId(`enter-dashboard-${club.id}`).click()
     await expect(header.getByTestId('header-club-crumb')).toHaveText('Top Bar Club')
     await page.getByTestId('sidebar-nav-tasks').click()
-    await expect(header.getByTestId('header-module-crumb')).toHaveText('Task Board')
+    await expect(header.getByTestId('header-module-crumb')).toHaveText('Tasks')
     await expect(header.getByTestId('header-module-crumb')).toHaveAttribute('aria-current', 'page')
     await expect(header.getByRole('button', { name: /Back to/i })).toHaveCount(0)
 
@@ -48,9 +48,9 @@ test.describe('INC-64: Clean and consistent top bar', () => {
     await page.getByTestId('theme-option-system').click()
 
     await page.getByTestId('user-menu-language').click()
-    await expect(header.getByTestId('header-module-crumb')).toHaveText('Takenbord')
+    await expect(header.getByTestId('header-module-crumb')).toHaveText('Taken')
     await page.getByTestId('user-menu-language').click()
-    await expect(header.getByTestId('header-module-crumb')).toHaveText('Task Board')
+    await expect(header.getByTestId('header-module-crumb')).toHaveText('Tasks')
 
     // Escape closes the menu; "My clubs" goes back to the lobby.
     await page.keyboard.press('Escape')

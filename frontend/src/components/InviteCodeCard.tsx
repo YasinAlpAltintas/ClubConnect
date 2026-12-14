@@ -6,7 +6,7 @@ export interface InviteCodeCardProps {
   code: string
   clubName?: string
   role?: string
-  variant?: 'overview' | 'members'
+  variant?: 'overview' | 'members' | 'sidebar'
   className?: string
 }
 
@@ -69,6 +69,26 @@ export default function InviteCodeCard({
 
     // Always provide the user with confirmation feedback on click
     setCopied(true)
+  }
+
+  // Redesign: the invite code sits at the bottom of the club sidebar, for admins.
+  if (variant === 'sidebar') {
+    return (
+      <div
+        data-testid="dashboard-invite-code-section"
+        className={`rounded-xl border border-dashed border-aurora-border bg-aurora-surface p-3 ${className}`}
+      >
+        <p className="text-xs font-medium text-aurora-text-secondary">{t('sidebar.inviteCode')}</p>
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <span data-testid="sidebar-invite-code" className="text-base font-bold tracking-[0.12em] text-aurora-text tabular-nums">
+            {code}
+          </span>
+          <Button variant="secondary" size="sm" data-testid="dashboard-copy-invite-code" onClick={() => void handleCopy()}>
+            {copied ? t('lobby.inviteCodeCopied') : t('sidebar.copy')}
+          </Button>
+        </div>
+      </div>
+    )
   }
 
   if (variant === 'members') {

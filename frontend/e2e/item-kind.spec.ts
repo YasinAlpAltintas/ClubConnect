@@ -31,7 +31,8 @@ test('event and task detail views say what they are, with the club and their own
   const block = page.getByTestId(`calendar-event-${event.id}`)
   await expect(block).toHaveAttribute('data-kind', 'event')
   await expect(block).toContainText(/\d{1,2}[:.]\d{2}/)
-  const eventColour = await block.evaluate((el) => getComputedStyle(el).backgroundColor)
+  // Redesign: an event carries its colour on its left edge (and as a soft tint).
+  const eventColour = await block.evaluate((el) => getComputedStyle(el).borderLeftColor)
   await block.click()
   const eventLabel = page.getByTestId('calendar-event-modal').getByTestId('item-kind-label')
   await expect(eventLabel).toHaveAttribute('data-kind', 'event')
@@ -57,7 +58,7 @@ test('event and task detail views say what they are, with the club and their own
     .evaluate((el) => getComputedStyle(el).borderTopColor)
   expect(taskEdge).not.toBe(eventEdge)
 
-  // Same colours in the light theme.
+  // After a theme change the task keeps the task colour, tuned for that theme (redesign).
   await page.keyboard.press('Escape')
   await page.getByTestId('user-menu-btn').click()
   await page.getByTestId('user-menu-theme').click()
@@ -67,5 +68,13 @@ test('event and task detail views say what they are, with the club and their own
     .getByTestId('task-details')
     .locator(':scope > div')
     .evaluate((el) => getComputedStyle(el).borderTopColor)
-  expect(lightTaskEdge).toBe(taskEdge)
+  const themeTaskColour = await page.evaluate(() => {
+    const probe = document.createElement('span')
+    probe.style.color = 'var(--task-color)'
+    document.body.append(probe)
+    const colour = getComputedStyle(probe).color
+    probe.remove()
+    return colour
+  })
+  expect(lightTaskEdge).toBe(themeTaskColour)
 })

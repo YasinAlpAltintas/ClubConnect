@@ -13,12 +13,12 @@ describe('SiteFooter (INC-67)', () => {
     expect(links.map((link) => link.getAttribute('href'))).toEqual(['#privacy', '#terms', '#contact'])
   })
 
-  it('app footer shows © and the app version, without links', () => {
+  it('app footer shows © and the app version, and the same links on the right (redesign)', () => {
     render(<SiteFooter variant="app" />)
     const footer = screen.getByTestId('app-footer')
     expect(footer).toHaveTextContent('ClubConnect')
     expect(screen.getByTestId('app-version')).toHaveTextContent(/^Version \d+\.\d+\.\d+/)
-    expect(within(footer).queryAllByRole('link')).toHaveLength(0)
+    expect(within(footer).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['#privacy', '#terms', '#contact'])
   })
 
   it('is translated into Dutch', async () => {

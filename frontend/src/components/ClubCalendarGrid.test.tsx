@@ -139,9 +139,9 @@ describe('ClubCalendarGrid', () => {
     )
 
     const eventPill = screen.getByTestId('calendar-event-evt-1')
-    // INC-88: events are filled blocks in the event colour, with their time.
+    // INC-88 and the redesign: events carry the event colour (tint and edge), with their time.
     expect(eventPill).toHaveAttribute('data-kind', 'event')
-    expect(eventPill).toHaveClass('bg-aurora-event')
+    expect(eventPill).toHaveClass('border-aurora-event', 'text-aurora-event')
     await user.click(eventPill)
 
     const kindLabel = screen.getByTestId('item-kind-label')

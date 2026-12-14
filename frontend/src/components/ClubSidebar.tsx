@@ -2,6 +2,8 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ClubDto } from '../lib/api'
 import ClubSwitcherDropdown from './ClubSwitcherDropdown'
+import ClubAvatar from './ClubAvatar'
+import InviteCodeCard from './InviteCodeCard'
 import { cn } from './ui'
 
 
@@ -49,6 +51,10 @@ export interface ClubSidebarProps {
   /** Mobile: the drawer is open. */
   drawerOpen: boolean
   onCloseDrawer: () => void
+  /** Redesign: the club card says "Club Admin, 5 members". */
+  memberCount?: number
+  /** Redesign: admins see the invite code at the bottom of the sidebar. */
+  inviteCode?: string
 }
 
 /**
@@ -67,6 +73,8 @@ export default function ClubSidebar({
   onToggleCollapsed,
   drawerOpen,
   onCloseDrawer,
+  memberCount,
+  inviteCode,
 }: ClubSidebarProps) {
   const { t } = useTranslation()
   const drawerRef = useRef<HTMLDivElement>(null)
@@ -87,16 +95,43 @@ export default function ClubSidebar({
     }
   }, [drawerOpen, onCloseDrawer])
 
+  const activeClub = clubs.find((club) => club.id === activeClubId)
+  const roleLabel = activeClub?.role
+    ? activeClub.role === 'Club Admin'
+      ? t('clubSwitcher.roleAdmin')
+      : t('clubSwitcher.roleMember')
+    : undefined
+  const clubSubtitle =
+    roleLabel && memberCount !== undefined
+      ? t('sidebar.clubRoleMembers', { role: roleLabel, count: memberCount })
+      : roleLabel
+
+  // Redesign: the club as a card (initials, name, role and size); with more clubs it opens the switcher.
   function renderClub(compact: boolean): ReactNode {
     if (compact) return null
     return clubs.length > 1 ? (
-      <ClubSwitcherDropdown clubs={clubs} activeClubId={activeClubId} onSelectClub={onSelectClub} hideSingleIndicator fullWidth />
+      <ClubSwitcherDropdown
+        clubs={clubs}
+        activeClubId={activeClubId}
+        onSelectClub={onSelectClub}
+        hideSingleIndicator
+        fullWidth
+        subtitle={clubSubtitle}
+      />
     ) : (
-      <p data-testid="sidebar-club-name" className="truncate px-3 text-sm font-semibold text-aurora-text">
-        {activeClubName}
-      </p>
+      <div className="flex items-center gap-2.5 rounded-xl border border-aurora-border bg-aurora-elevated/60 p-2">
+        {activeClubId && activeClubName && <ClubAvatar clubId={activeClubId} name={activeClubName} size="sm" />}
+        <span className="min-w-0 flex-1">
+          <span data-testid="sidebar-club-name" className="block truncate text-sm font-semibold text-aurora-text">
+            {activeClubName}
+          </span>
+          {clubSubtitle && <span className="block truncate text-xs text-aurora-text-secondary">{clubSubtitle}</span>}
+        </span>
+      </div>
     )
   }
+
+  const inviteCard = inviteCode ? <InviteCodeCard code={inviteCode} role="Club Admin" variant="sidebar" /> : null
 
   function renderNav(compact: boolean, idPrefix: string, onAfterNavigate?: () => void) {
     return (
@@ -117,10 +152,11 @@ export default function ClubSidebar({
                   onAfterNavigate?.()
                 }}
                 className={cn(
-                  'flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary',
+                  'relative flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-[15px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary',
                   compact && 'justify-center px-0',
                   isCurrent
-                    ? 'bg-aurora-primary/12 text-aurora-link'
+                    ? // Redesign: the current module also gets a bar at the edge of the sidebar.
+                      "bg-aurora-primary/12 text-aurora-link before:absolute before:top-1.5 before:bottom-1.5 before:-left-3 before:w-[3px] before:rounded-r-full before:bg-aurora-primary before:content-['']"
                     : 'text-aurora-text-secondary hover:bg-aurora-elevated hover:text-aurora-text',
                 )}
               >
@@ -142,15 +178,18 @@ export default function ClubSidebar({
         data-collapsed={collapsed ? 'true' : 'false'}
         aria-label={t('sidebar.label')}
         className={cn(
-          'hidden shrink-0 border-r border-aurora-border bg-aurora-surface/60 min-[900px]:block',
-          collapsed ? 'w-16' : 'w-60',
+          'hidden shrink-0 border-r border-aurora-border bg-aurora-surface min-[900px]:block',
+          collapsed ? 'w-16' : 'w-64',
         )}
       >
-        <div className="sticky top-16 flex flex-col gap-4 p-3">
+        <div className="sticky top-16 flex max-h-[calc(100vh-4rem)] min-h-[calc(100vh-4rem)] flex-col gap-4 overflow-y-auto p-3">
           {renderClub(collapsed)}
           <nav aria-label={t('sidebar.modules')}>
             {renderNav(collapsed, 'sidebar-nav')}
           </nav>
+          {/* Redesign: the invite code and the collapse button sit at the bottom. */}
+          <div className="mt-auto flex flex-col gap-2">
+          {!collapsed && inviteCard}
           <button
             type="button"
             data-testid="sidebar-collapse-btn"
@@ -166,6 +205,7 @@ export default function ClubSidebar({
             <Icon d={collapsed ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6'} className="h-4 w-4" />
             {!collapsed && <span>{t('sidebar.collapse')}</span>}
           </button>
+          </div>
         </div>
       </aside>
 
@@ -198,6 +238,7 @@ export default function ClubSidebar({
               </button>
             </div>
             <nav aria-label={t('sidebar.modules')}>{renderNav(false, 'drawer-nav', onCloseDrawer)}</nav>
+            {inviteCode && <div className="mt-auto">{inviteCard}</div>}
           </div>
         </div>
       )}

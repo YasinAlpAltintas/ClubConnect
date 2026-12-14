@@ -8,7 +8,7 @@ export type InfoPageKind = (typeof INFO_PAGES)[number]
 export interface SiteFooterProps {
   /**
    * `public`: login, register, landing and info pages: logo, © year and the Privacy, Terms and Contact links.
-   * `app`: signed-in pages: a small line with © and the app version.
+   * `app`: signed-in pages: © and the app version on the left, the Privacy, Terms and Contact links on the right (redesign).
    */
   variant?: 'public' | 'app'
 }
@@ -23,10 +23,23 @@ export default function SiteFooter({ variant = 'public' }: SiteFooterProps) {
 
   if (variant === 'app') {
     return (
-      <footer data-testid="app-footer" className="mt-auto border-t border-aurora-border">
-        <div className="mx-auto flex w-full max-w-5xl justify-end gap-3 px-4 py-3 text-[11px] text-aurora-text-muted sm:px-6">
-          <span>{t('footer.rights', { year })}</span>
-          <span data-testid="app-version">{t('footer.version', { version: __APP_VERSION__ })}</span>
+      <footer data-testid="app-footer" className="mx-auto mt-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-aurora-border py-5 text-xs text-aurora-text-muted">
+          <p className="flex gap-1.5">
+            <span>{t('footer.rights', { year })}</span>
+            <span data-testid="app-version">{t('footer.version', { version: __APP_VERSION__ })}</span>
+          </p>
+          <nav aria-label={t('footer.linksLabel')}>
+            <ul className="flex flex-wrap items-center gap-4">
+              {INFO_PAGES.map((page) => (
+                <li key={page}>
+                  <a href={`#${page}`} data-testid={`app-footer-link-${page}`} className={linkClass}>
+                    {t(`footer.links.${page}`)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </footer>
     )
