@@ -170,6 +170,15 @@ public class ClubConnectDbContext : DbContext
             entity.Property(e => e.Location)
                 .HasMaxLength(200);
 
+            // INC-108: on site, online or both; existing events are on site.
+            entity.Property(e => e.Mode)
+                .IsRequired()
+                .HasMaxLength(16)
+                .HasDefaultValue("on_site");
+
+            entity.Property(e => e.OnlineUrl)
+                .HasMaxLength(500);
+
             entity.Property(e => e.StartTimeUtc)
                 .IsRequired();
 

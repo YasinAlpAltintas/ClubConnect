@@ -395,6 +395,10 @@ export interface ClubEventDto {
   title: string
   description?: string | null
   location?: string | null
+  /** INC-108: how the event takes place; missing means on site. */
+  mode?: 'on_site' | 'online' | 'hybrid'
+  /** INC-108: the https meeting link of an online or hybrid event. */
+  onlineUrl?: string | null
   startTimeUtc: string
   endTimeUtc: string
   createdByMemberId: string
@@ -1156,6 +1160,8 @@ export interface CreateClubEventPayload {
   title: string
   description?: string
   location?: string
+  mode?: 'on_site' | 'online' | 'hybrid'
+  onlineUrl?: string
   startTimeUtc: string
   endTimeUtc: string
 }
@@ -1195,6 +1201,8 @@ export interface UpdateClubEventPayload {
   title: string
   description?: string
   location?: string
+  mode?: 'on_site' | 'online' | 'hybrid'
+  onlineUrl?: string
   startTimeUtc: string
   endTimeUtc: string
 }

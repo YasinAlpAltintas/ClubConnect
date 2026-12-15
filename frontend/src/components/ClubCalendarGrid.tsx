@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { type ClubEventDto, type ClubTaskDto, createClubEvent, updateClubEvent, setEventRsvp, isAssignedTo, taskAssignees } from '../lib/api'
 import { Alert, Badge, Button, Card, ItemKindLabel, Modal, Spinner, itemKindEdge } from './ui'
 import CalendarWeekView, { weekDays } from './CalendarWeekView'
+import EventPlaceFields from './EventPlaceFields'
+import OnlineIcon from './OnlineIcon'
+import { isHttpsUrl, isOnline, meetingService, type EventMode } from '../lib/meetingLinks'
 
 // Shared styles for the event form fields (create and edit dialogs).
 const FIELD_CLASS =
@@ -139,6 +142,8 @@ export default function ClubCalendarGrid({
   const [eventTitle, setEventTitle] = useState('')
   const [eventDescription, setEventDescription] = useState('')
   const [eventLocation, setEventLocation] = useState('')
+  const [eventMode, setEventMode] = useState<EventMode>('on_site')
+  const [eventLink, setEventLink] = useState('')
   const [eventStartTime, setEventStartTime] = useState('')
   const [eventEndTime, setEventEndTime] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
@@ -150,6 +155,8 @@ export default function ClubCalendarGrid({
   const [editTitle, setEditTitle] = useState('')
   const [editDescription, setEditDescription] = useState('')
   const [editLocation, setEditLocation] = useState('')
+  const [editMode, setEditMode] = useState<EventMode>('on_site')
+  const [editLink, setEditLink] = useState('')
   const [editStartTime, setEditStartTime] = useState('')
   const [editEndTime, setEditEndTime] = useState('')
   const [editFormError, setEditFormError] = useState<string | null>(null)
@@ -215,6 +222,8 @@ export default function ClubCalendarGrid({
     setEventTitle('')
     setEventDescription('')
     setEventLocation('')
+    setEventMode('on_site')
+    setEventLink('')
     // INC-90: a click on an hour in the week view fills in that time, for one hour.
     setEventStartTime(hour === undefined ? `${targetDate}T18:00` : `${targetDate}T${pad(hour)}:00`)
     setEventEndTime(hour === undefined ? `${targetDate}T20:00` : `${targetDate}T${pad(Math.min(hour + 1, 23))}:${hour + 1 > 23 ? '59' : '00'}`)
@@ -255,6 +264,12 @@ export default function ClubCalendarGrid({
       return
     }
 
+    // INC-108: an online event needs a full https meeting link.
+    if (isOnline(eventMode) && !isHttpsUrl(eventLink)) {
+      setFormError(eventLink.trim() ? t('calendar.format.errors.linkInvalid') : t('calendar.format.errors.linkRequired'))
+      return
+    }
+
     if (!clubId) {
       setFormError('Missing club identifier.')
       return
@@ -267,7 +282,9 @@ export default function ClubCalendarGrid({
         {
           title: trimmedTitle,
           description: eventDescription.trim() || undefined,
-          location: eventLocation.trim() || undefined,
+          location: eventMode === 'online' ? undefined : eventLocation.trim() || undefined,
+          mode: eventMode,
+          onlineUrl: isOnline(eventMode) ? eventLink.trim() : undefined,
           startTimeUtc: start.toISOString(),
           endTimeUtc: end.toISOString(),
         },
@@ -475,6 +492,8 @@ export default function ClubCalendarGrid({
     setEditTitle(selectedEvent.title)
     setEditDescription(selectedEvent.description || '')
     setEditLocation(selectedEvent.location || '')
+    setEditMode(selectedEvent.mode ?? 'on_site')
+    setEditLink(selectedEvent.onlineUrl || '')
     setEditStartTime(toDateTimeLocalValue(selectedEvent.startTimeUtc))
     setEditEndTime(toDateTimeLocalValue(selectedEvent.endTimeUtc))
     setEditFormError(null)
@@ -514,6 +533,11 @@ export default function ClubCalendarGrid({
       return
     }
 
+    if (isOnline(editMode) && !isHttpsUrl(editLink)) {
+      setEditFormError(editLink.trim() ? t('calendar.format.errors.linkInvalid') : t('calendar.format.errors.linkRequired'))
+      return
+    }
+
     if (!clubId || !selectedEvent) {
       setEditFormError('Missing club or event identifier.')
       return
@@ -529,7 +553,9 @@ export default function ClubCalendarGrid({
         {
           title: trimmedTitle,
           description: editDescription.trim() || undefined,
-          location: editLocation.trim() || undefined,
+          location: editMode === 'online' ? undefined : editLocation.trim() || undefined,
+          mode: editMode,
+          onlineUrl: isOnline(editMode) ? editLink.trim() : undefined,
           startTimeUtc: start.toISOString(),
           endTimeUtc: end.toISOString(),
         },
@@ -618,6 +644,7 @@ export default function ClubCalendarGrid({
       >
         <span className="flex w-full items-center gap-1">
           <span className="min-w-0 truncate font-semibold">{evt.title}</span>
+          {isOnline(evt.mode) && <OnlineIcon />}
           {evt.isAttending && (
             <span className="text-[10px] font-bold" title={t('calendar.rsvp.youAreAttending', "You're attending")}>
               ✓
@@ -923,6 +950,7 @@ export default function ClubCalendarGrid({
                       >
                         <span className="flex w-full items-center gap-1">
                           <span className="font-bold tabular-nums">{formatTime(evt.startTimeUtc)}</span>
+                          {isOnline(evt.mode) && <OnlineIcon />}
                           {evt.isAttending && (
                             <span
                               className="text-[10px] text-aurora-event font-bold"
@@ -1071,25 +1099,22 @@ export default function ClubCalendarGrid({
                     </div>
                   </div>
 
-                  {/* Location */}
-                  <div>
-                    <label
-                      htmlFor="edit-event-location-input"
-                      className={LABEL_CLASS}
-                    >
-                      {t('calendar.newEvent.fields.location', 'Location / Room')}
-                    </label>
-                    <input
-                      id="edit-event-location-input"
-                      type="text"
-                      data-testid="edit-event-location-input"
-                      maxLength={200}
-                      placeholder={t('calendar.newEvent.fields.locationPlaceholder', 'e.g. Campus Building B, Room 2.14')}
-                      value={editLocation}
-                      onChange={(e) => setEditLocation(e.target.value)}
-                      className={FIELD_CLASS}
-                    />
-                  </div>
+                  {/* INC-108: on site, online or both */}
+                  <EventPlaceFields
+                    prefix="edit-event"
+                    mode={editMode}
+                    onModeChange={setEditMode}
+                    location={editLocation}
+                    onLocationChange={setEditLocation}
+                    link={editLink}
+                    onLinkChange={setEditLink}
+                    title={editTitle}
+                    start={editStartTime ? new Date(editStartTime) : undefined}
+                    end={editEndTime ? new Date(editEndTime) : undefined}
+                    description={editDescription}
+                    fieldClass={FIELD_CLASS}
+                    labelClass={LABEL_CLASS}
+                  />
 
                   {/* Description */}
                   <div>
@@ -1183,6 +1208,22 @@ export default function ClubCalendarGrid({
                       </svg>
                       <span data-testid="calendar-modal-location">{selectedEvent.location}</span>
                     </div>
+                  )}
+
+                  {/* INC-108: join an online event, with the name of the service. */}
+                  {isOnline(selectedEvent.mode) && selectedEvent.onlineUrl && (
+                    <a
+                      href={selectedEvent.onlineUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-testid="calendar-modal-join"
+                      className="inline-flex items-center gap-2 rounded-xl bg-aurora-primary px-3.5 py-2 text-sm font-semibold text-aurora-on-accent shadow-aurora-1 transition-colors hover:bg-aurora-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary"
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M15 10l4.5-2.5v9L15 14M4 7h9a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" />
+                      </svg>
+                      {t(`calendar.format.join.${meetingService(selectedEvent.onlineUrl)}`)}
+                    </a>
                   )}
 
                   {/* INC-26: Attendance count and status badges */}
@@ -1432,25 +1473,22 @@ export default function ClubCalendarGrid({
                 </div>
               </div>
 
-              {/* Location */}
-              <div>
-                <label
-                  htmlFor="new-event-location-input"
-                  className={LABEL_CLASS}
-                >
-                  {t('calendar.newEvent.fields.location', 'Location / Room')}
-                </label>
-                <input
-                  id="new-event-location-input"
-                  type="text"
-                  data-testid="new-event-location-input"
-                  maxLength={200}
-                  placeholder={t('calendar.newEvent.fields.locationPlaceholder', 'e.g. Campus Building B, Room 2.14')}
-                  value={eventLocation}
-                  onChange={(e) => setEventLocation(e.target.value)}
-                  className={FIELD_CLASS}
-                />
-              </div>
+              {/* INC-108: on site, online or both */}
+              <EventPlaceFields
+                prefix="new-event"
+                mode={eventMode}
+                onModeChange={setEventMode}
+                location={eventLocation}
+                onLocationChange={setEventLocation}
+                link={eventLink}
+                onLinkChange={setEventLink}
+                title={eventTitle}
+                start={eventStartTime ? new Date(eventStartTime) : undefined}
+                end={eventEndTime ? new Date(eventEndTime) : undefined}
+                description={eventDescription}
+                fieldClass={FIELD_CLASS}
+                labelClass={LABEL_CLASS}
+              />
 
               {/* Description */}
               <div>

@@ -19,8 +19,14 @@ public class ClubEvent
     /// <summary>Detailed description or agenda of the activity.</summary>
     public string? Description { get; set; }
 
-    /// <summary>Physical venue, room number, or virtual meeting URL.</summary>
+    /// <summary>Physical venue or room; empty for an online event.</summary>
     public string? Location { get; set; }
+
+    /// <summary>How the event takes place (INC-108): "on_site", "online" or "hybrid".</summary>
+    public string Mode { get; set; } = "on_site";
+
+    /// <summary>The https meeting link of an online or hybrid event (INC-108), e.g. a Teams link.</summary>
+    public string? OnlineUrl { get; set; }
 
     /// <summary>Scheduled start time in UTC.</summary>
     public DateTimeOffset StartTimeUtc { get; set; }

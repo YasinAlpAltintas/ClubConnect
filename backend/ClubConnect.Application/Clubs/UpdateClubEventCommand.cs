@@ -11,4 +11,6 @@ public sealed record UpdateClubEventCommand(
     string? Description,
     string? Location,
     DateTimeOffset StartTimeUtc,
-    DateTimeOffset EndTimeUtc);
+    DateTimeOffset EndTimeUtc,
+    string? Mode = null,
+    string? OnlineUrl = null);
