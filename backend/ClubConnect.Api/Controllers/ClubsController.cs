@@ -469,7 +469,9 @@ public class ClubsController(
         [property: JsonPropertyName("description")] string? Description,
         [property: JsonPropertyName("location")] string? Location,
         [property: JsonPropertyName("startTimeUtc")] DateTimeOffset StartTimeUtc,
-        [property: JsonPropertyName("endTimeUtc")] DateTimeOffset EndTimeUtc);
+        [property: JsonPropertyName("endTimeUtc")] DateTimeOffset EndTimeUtc,
+        [property: JsonPropertyName("mode")] string? Mode = null,
+        [property: JsonPropertyName("onlineUrl")] string? OnlineUrl = null);
 
     /// <summary>Attendee item representation for event RSVP (INC-26).</summary>
     public sealed record ClubEventAttendeeResponse(
@@ -491,7 +493,9 @@ public class ClubsController(
         DateTimeOffset CreatedAtUtc,
         int AttendeeCount = 0,
         bool IsAttending = false,
-        IReadOnlyList<ClubEventAttendeeResponse>? Attendees = null);
+        IReadOnlyList<ClubEventAttendeeResponse>? Attendees = null,
+        string Mode = "on_site",
+        string? OnlineUrl = null);
 
     private static ClubEventResponse MapToEventResponse(ClubEvent e, Guid requestingMemberId)
     {
@@ -518,7 +522,9 @@ public class ClubsController(
             e.CreatedAtUtc,
             attendeeList.Count,
             isAttending,
-            attendeeList);
+            attendeeList,
+            e.Mode,
+            e.OnlineUrl);
     }
 
     /// <summary>
@@ -1518,6 +1524,8 @@ public class ClubsController(
             Title = request.Title ?? string.Empty,
             Description = request.Description,
             Location = request.Location,
+            Mode = request.Mode,
+            OnlineUrl = request.OnlineUrl,
             StartTimeUtc = request.StartTimeUtc,
             EndTimeUtc = request.EndTimeUtc
         };
@@ -1543,7 +1551,9 @@ public class ClubsController(
         [property: JsonPropertyName("description")] string? Description,
         [property: JsonPropertyName("location")] string? Location,
         [property: JsonPropertyName("startTimeUtc")] DateTimeOffset StartTimeUtc,
-        [property: JsonPropertyName("endTimeUtc")] DateTimeOffset EndTimeUtc);
+        [property: JsonPropertyName("endTimeUtc")] DateTimeOffset EndTimeUtc,
+        [property: JsonPropertyName("mode")] string? Mode = null,
+        [property: JsonPropertyName("onlineUrl")] string? OnlineUrl = null);
 
     /// <summary>
     /// Updates a scheduled event in the club workspace (INC-25).
@@ -1599,7 +1609,9 @@ public class ClubsController(
             Description: request.Description,
             Location: request.Location,
             StartTimeUtc: request.StartTimeUtc,
-            EndTimeUtc: request.EndTimeUtc);
+            EndTimeUtc: request.EndTimeUtc,
+            Mode: request.Mode,
+            OnlineUrl: request.OnlineUrl);
 
         var outcome = await updateClubEventUseCase.ExecuteAsync(command, cancellationToken).ConfigureAwait(false);
 

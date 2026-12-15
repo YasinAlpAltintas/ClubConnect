@@ -768,6 +768,8 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
         existing.Title = clubEvent.Title;
         existing.Description = clubEvent.Description;
         existing.Location = clubEvent.Location;
+        existing.Mode = clubEvent.Mode;
+        existing.OnlineUrl = clubEvent.OnlineUrl;
         existing.StartTimeUtc = clubEvent.StartTimeUtc;
         existing.EndTimeUtc = clubEvent.EndTimeUtc;
 

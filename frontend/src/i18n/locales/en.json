@@ -401,7 +401,28 @@
       "eventCount_other": "{{count}} events this week"
     },
     "hintAdmin": "Click a day to plan an event. Click an item to open it.",
-    "hintMember": "Click an item to open it."
+    "hintMember": "Click an item to open it.",
+    "format": {
+      "label": "How does it take place?",
+      "on_site": "On site",
+      "online": "Online",
+      "hybrid": "Both",
+      "link": "Meeting link",
+      "linkHint": "Paste the link from Teams, Zoom, Google Meet or another service.",
+      "createInTeams": "Create in Teams",
+      "online_badge": "Online",
+      "errors": {
+        "linkRequired": "Add the meeting link.",
+        "linkInvalid": "The meeting link must be a full address that starts with https://."
+      },
+      "join": {
+        "teams": "Join in Teams",
+        "zoom": "Join in Zoom",
+        "meet": "Join in Google Meet",
+        "webex": "Join in Webex",
+        "other": "Join online"
+      }
+    }
   },
   "tasks": {
     "title": "Tasks",

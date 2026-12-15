@@ -55,6 +55,12 @@ public class UpdateClubEventUseCase(IClubRepository clubRepository)
             return UpdateClubEventOutcome.InvalidInput("Event location cannot exceed 200 characters.");
         }
 
+        var format = EventFormatRules.Resolve(command.Mode, command.OnlineUrl, command.Location);
+        if (format.Error is not null)
+        {
+            return UpdateClubEventOutcome.InvalidInput(format.Error);
+        }
+
         if (command.StartTimeUtc == default || command.EndTimeUtc == default)
         {
             return UpdateClubEventOutcome.InvalidInput("Start and end times must be valid non-default timestamps.");
@@ -85,7 +91,9 @@ public class UpdateClubEventUseCase(IClubRepository clubRepository)
 
         existingEvent.Title = trimmedTitle;
         existingEvent.Description = string.IsNullOrWhiteSpace(command.Description) ? null : command.Description.Trim();
-        existingEvent.Location = string.IsNullOrWhiteSpace(command.Location) ? null : command.Location.Trim();
+        existingEvent.Location = format.Location;
+        existingEvent.Mode = format.Mode;
+        existingEvent.OnlineUrl = format.OnlineUrl;
         existingEvent.StartTimeUtc = command.StartTimeUtc;
         existingEvent.EndTimeUtc = command.EndTimeUtc;
 

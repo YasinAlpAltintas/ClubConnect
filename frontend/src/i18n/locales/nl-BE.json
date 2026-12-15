@@ -401,7 +401,28 @@
       "eventCount_other": "{{count}} evenementen deze week"
     },
     "hintAdmin": "Klik op een dag om een evenement te plannen. Klik op een item om het te openen.",
-    "hintMember": "Klik op een item om het te openen."
+    "hintMember": "Klik op een item om het te openen.",
+    "format": {
+      "label": "Hoe vindt het plaats?",
+      "on_site": "Ter plaatse",
+      "online": "Online",
+      "hybrid": "Beide",
+      "link": "Vergaderlink",
+      "linkHint": "Plak de link uit Teams, Zoom, Google Meet of een andere dienst.",
+      "createInTeams": "Aanmaken in Teams",
+      "online_badge": "Online",
+      "errors": {
+        "linkRequired": "Voeg de vergaderlink toe.",
+        "linkInvalid": "De vergaderlink moet een volledig adres zijn dat begint met https://."
+      },
+      "join": {
+        "teams": "Deelnemen in Teams",
+        "zoom": "Deelnemen in Zoom",
+        "meet": "Deelnemen in Google Meet",
+        "webex": "Deelnemen in Webex",
+        "other": "Online deelnemen"
+      }
+    }
   },
   "tasks": {
     "title": "Taken",

@@ -10,6 +10,10 @@ public sealed record CreateClubEventCommand
     public string Title { get; init; } = string.Empty;
     public string? Description { get; init; }
     public string? Location { get; init; }
+    /// <summary>INC-108: "on_site" (default), "online" or "hybrid".</summary>
+    public string? Mode { get; init; }
+    /// <summary>INC-108: the https meeting link of an online or hybrid event.</summary>
+    public string? OnlineUrl { get; init; }
     public DateTimeOffset StartTimeUtc { get; init; }
     public DateTimeOffset EndTimeUtc { get; init; }
 }

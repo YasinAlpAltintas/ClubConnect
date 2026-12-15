@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { type ClubEventDto } from '../lib/api'
 import { Badge, Button, Card, Spinner } from './ui'
 import { KindChip } from './OverviewStats'
+import { isOnline } from '../lib/meetingLinks'
 
 export interface NextEventsWidgetProps {
   events: ClubEventDto[]
@@ -107,6 +108,7 @@ export default function NextEventsWidget({
                         {t('widgets.nextEvents.when', { from: timeFormat.format(start), to: timeFormat.format(end) })}
                       </time>
                       {event.location && <span data-testid="next-events-location">, {event.location}</span>}
+                      {isOnline(event.mode) && <span data-testid="next-events-online">, {t('calendar.format.online_badge')}</span>}
                     </span>
                   </span>
                   <span className="flex flex-col items-end gap-1">
