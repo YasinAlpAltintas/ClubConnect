@@ -22,6 +22,62 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("ClubConnect.Domain.Entities.Attachment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ClubId")
+                        .HasColumnType("uuid");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("EventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid?>("TaskId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UploadedByMemberId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventId");
+
+                    b.HasIndex("TaskId");
+
+                    b.HasIndex("UploadedByMemberId");
+
+                    b.HasIndex("ClubId", "EventId");
+
+                    b.HasIndex("ClubId", "TaskId");
+
+                    b.ToTable("Attachments", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Attachments_OneTarget", "(\"TaskId\" IS NULL) <> (\"EventId\" IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("ClubConnect.Domain.Entities.Club", b =>
                 {
                     b.Property<Guid>("Id")
@@ -401,6 +457,37 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("IX_TaskComments_TaskId_CreatedAtUtc");
 
                     b.ToTable("TaskComments", (string)null);
+                });
+
+            modelBuilder.Entity("ClubConnect.Domain.Entities.Attachment", b =>
+                {
+                    b.HasOne("ClubConnect.Domain.Entities.Club", null)
+                        .WithMany()
+                        .HasForeignKey("ClubId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ClubConnect.Domain.Entities.ClubEvent", "Event")
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("ClubConnect.Domain.Entities.ClubTask", "Task")
+                        .WithMany()
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("ClubConnect.Domain.Entities.Member", "UploadedBy")
+                        .WithMany()
+                        .HasForeignKey("UploadedByMemberId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Event");
+
+                    b.Navigation("Task");
+
+                    b.Navigation("UploadedBy");
                 });
 
             modelBuilder.Entity("ClubConnect.Domain.Entities.ClubEvent", b =>

@@ -35,6 +35,8 @@ public class ClubConnectDbContext : DbContext
 
     public DbSet<ItemLoan> ItemLoans => Set<ItemLoan>();
 
+    public DbSet<Attachment> Attachments => Set<Attachment>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // The Application layer canonicalizes e-mail (lower-cased, trimmed)
@@ -284,6 +286,24 @@ public class ClubConnectDbContext : DbContext
                 .HasForeignKey(a => a.MemberId)
                 .OnDelete(DeleteBehavior.Cascade);
             entity.HasIndex(a => a.MemberId).HasDatabaseName("IX_ClubTaskAssignees_MemberId");
+        });
+
+        // INC-109: files on tasks and events; deleting the task, event or club deletes its files.
+        modelBuilder.Entity<Attachment>(entity =>
+        {
+            entity.ToTable("Attachments");
+            entity.HasKey(a => a.Id);
+            entity.Property(a => a.FileName).IsRequired().HasMaxLength(Attachment.MaxFileNameLength);
+            entity.Property(a => a.ContentType).IsRequired().HasMaxLength(100);
+            entity.Property(a => a.Content).IsRequired();
+            entity.Property(a => a.CreatedAtUtc).IsRequired();
+            entity.HasIndex(a => new { a.ClubId, a.TaskId });
+            entity.HasIndex(a => new { a.ClubId, a.EventId });
+            entity.HasOne<Club>().WithMany().HasForeignKey(a => a.ClubId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(a => a.Task).WithMany().HasForeignKey(a => a.TaskId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(a => a.Event).WithMany().HasForeignKey(a => a.EventId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(a => a.UploadedBy).WithMany().HasForeignKey(a => a.UploadedByMemberId).OnDelete(DeleteBehavior.Restrict);
+            entity.ToTable(t => t.HasCheckConstraint("CK_Attachments_OneTarget", "(\"TaskId\" IS NULL) <> (\"EventId\" IS NULL)"));
         });
 
         modelBuilder.Entity<TaskComment>(entity =>

@@ -907,5 +907,27 @@
       "yourTasks": "Your tasks",
       "assignedToYou": "Open and assigned to you"
     }
+  },
+  "attachments": {
+    "title": "Attachments",
+    "add": "Add file",
+    "loading": "Loading files…",
+    "empty": "Drop files here, or use Add file.",
+    "hint": "Images, PDF, Office and text files up to 10 MB, at most {{max}} files.",
+    "meta": "{{size}}, added by {{name}} on {{date}}",
+    "you": "you",
+    "remove": "Remove",
+    "removeLabel": "Remove {{name}}",
+    "uploading": "Adding {{name}}…",
+    "errors": {
+      "type": "{{name}}: this type of file cannot be attached.",
+      "size": "{{name}} is larger than 10 MB.",
+      "empty": "{{name}} is empty.",
+      "count": "{{name}} was not added: at most {{max}} files.",
+      "upload": "the file could not be added.",
+      "open": "The file could not be opened.",
+      "remove": "The file could not be removed.",
+      "load": "The files could not be loaded."
+    }
   }
 }

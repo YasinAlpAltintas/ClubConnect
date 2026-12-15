@@ -5,6 +5,7 @@ import { Alert, Badge, Button, Card, ItemKindLabel, Modal, Spinner, itemKindEdge
 import CalendarWeekView, { weekDays } from './CalendarWeekView'
 import EventPlaceFields from './EventPlaceFields'
 import OnlineIcon from './OnlineIcon'
+import AttachmentsSection, { type AttachmentsSectionProps } from './AttachmentsSection'
 import { isHttpsUrl, isOnline, meetingService, type EventMode } from '../lib/meetingLinks'
 
 // Shared styles for the event form fields (create and edit dialogs).
@@ -105,6 +106,8 @@ export interface ClubCalendarGridProps {
   createEventFn?: typeof createClubEvent
   updateEventFn?: typeof updateClubEvent
   rsvpEventFn?: typeof setEventRsvp
+  /** For tests: replace the attachment API calls (INC-109). */
+  attachmentsApi?: AttachmentsSectionProps['api']
 }
 
 export default function ClubCalendarGrid({
@@ -130,6 +133,7 @@ export default function ClubCalendarGrid({
   createEventFn = createClubEvent,
   updateEventFn = updateClubEvent,
   rsvpEventFn = setEventRsvp,
+  attachmentsApi,
 }: ClubCalendarGridProps) {
   const { t, i18n } = useTranslation()
   const [currentDate, setCurrentDate] = useState<Date>(() => initialDate ?? new Date())
@@ -1250,6 +1254,18 @@ export default function ClubCalendarGrid({
                         {selectedEvent.description}
                       </p>
                     </div>
+                  )}
+
+                  {/* INC-109: files on the event (programme, route, poster). */}
+                  {clubId && (
+                    <AttachmentsSection
+                      clubId={clubId}
+                      target={{ kind: 'event', id: selectedEvent.id }}
+                      token={token}
+                      currentMemberId={currentMemberId}
+                      isAdmin={isAdmin}
+                      api={attachmentsApi}
+                    />
                   )}
 
                   {/* INC-75: tasks that prepare this event */}

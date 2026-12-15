@@ -52,6 +52,7 @@ public static class DependencyInjection
 
         services.AddScoped<IMemberRepository, MemberRepository>();
         services.AddScoped<IClubRepository, ClubRepository>();
+        services.AddScoped<IAttachmentRepository, AttachmentRepository>();
 
         return services;
     }

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { type ClubTaskDto, type TaskCommentDto, addTaskComment, getTaskComments, taskAssignees } from '../lib/api'
 import { AssigneeAvatars } from './TaskAssignees'
 import { TaskMeta } from './TaskMeta'
+import AttachmentsSection, { type AttachmentsSectionProps } from './AttachmentsSection'
 import { Alert, Badge, Button, ItemKindLabel, Modal, Spinner, itemKindEdge } from './ui'
 
 /** Same limit as the server (INC-40). */
@@ -22,6 +23,10 @@ export interface TaskDetailsModalProps {
   /** Opens the event the task is linked to (INC-75). */
   onOpenEvent?: (eventId: string) => void
   onClose: () => void
+  /** Club Admins can remove every file (INC-109). */
+  isAdmin?: boolean
+  /** For tests: replace the attachment API calls. */
+  attachmentsApi?: AttachmentsSectionProps['api']
   getCommentsFn?: typeof getTaskComments
   addCommentFn?: typeof addTaskComment
 }
@@ -39,6 +44,8 @@ export default function TaskDetailsModal({
   onEdit,
   onOpenEvent,
   onClose,
+  isAdmin = false,
+  attachmentsApi,
   getCommentsFn = getTaskComments,
   addCommentFn = addTaskComment,
 }: TaskDetailsModalProps) {
@@ -121,6 +128,18 @@ export default function TaskDetailsModal({
             {task.description}
           </p>
         )}
+
+        {/* INC-109: files on the task. */}
+        <div className="mt-5">
+          <AttachmentsSection
+            clubId={clubId}
+            target={{ kind: 'task', id: task.id }}
+            token={token}
+            currentMemberId={currentMemberId}
+            isAdmin={isAdmin}
+            api={attachmentsApi}
+          />
+        </div>
 
         <section aria-labelledby="task-discussion-title" className="mt-6 min-h-0 flex-1 overflow-y-auto">
           <h3 id="task-discussion-title" className="text-sm font-semibold text-aurora-text">

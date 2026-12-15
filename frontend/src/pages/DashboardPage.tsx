@@ -786,6 +786,7 @@ export default function DashboardPage({
           }
           onOpenEvent={openEventInCalendar}
           onClose={() => setOpenTaskId(null)}
+          isAdmin={isClubAdmin}
         />
       )}
 

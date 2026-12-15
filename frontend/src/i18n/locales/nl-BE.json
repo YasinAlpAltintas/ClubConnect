@@ -907,5 +907,27 @@
       "yourTasks": "Jouw taken",
       "assignedToYou": "Open en aan jou toegewezen"
     }
+  },
+  "attachments": {
+    "title": "Bijlagen",
+    "add": "Bestand toevoegen",
+    "loading": "Bestanden laden…",
+    "empty": "Sleep bestanden hierheen, of gebruik Bestand toevoegen.",
+    "hint": "Afbeeldingen, pdf, Office- en tekstbestanden tot 10 MB, hoogstens {{max}} bestanden.",
+    "meta": "{{size}}, toegevoegd door {{name}} op {{date}}",
+    "you": "jou",
+    "remove": "Verwijderen",
+    "removeLabel": "{{name}} verwijderen",
+    "uploading": "{{name}} toevoegen…",
+    "errors": {
+      "type": "{{name}}: dit soort bestand kan niet worden toegevoegd.",
+      "size": "{{name}} is groter dan 10 MB.",
+      "empty": "{{name}} is leeg.",
+      "count": "{{name}} is niet toegevoegd: hoogstens {{max}} bestanden.",
+      "upload": "het bestand kon niet worden toegevoegd.",
+      "open": "Het bestand kon niet worden geopend.",
+      "remove": "Het bestand kon niet worden verwijderd.",
+      "load": "De bestanden konden niet worden geladen."
+    }
   }
 }
