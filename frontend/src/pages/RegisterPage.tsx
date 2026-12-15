@@ -126,7 +126,8 @@ export default function RegisterPage({ onNavigateToLogin }: RegisterPageProps = 
 
   return (
     <main className="flex min-h-screen flex-col bg-aurora-bg text-aurora-text">
-      <header className="flex items-center justify-between px-6 py-4">
+      {/* The header, the form card and the side panel are named, so Log in ⇄ Register glide (view transition). */}
+      <header className="flex items-center justify-between px-6 py-4 [view-transition-name:auth-header]">
         <Logo />
         <div className="flex items-center space-x-2">
           <ThemeToggle />
@@ -135,10 +136,10 @@ export default function RegisterPage({ onNavigateToLogin }: RegisterPageProps = 
       </header>
 
       <div className="flex flex-1 items-center justify-center gap-16 px-4 pb-16">
-        <div className="hidden w-80 shrink-0 lg:block">
+        <div className="hidden w-80 shrink-0 lg:block [view-transition-name:auth-aside]">
           <RegisterBenefits />
         </div>
-        <section className="w-full max-w-md rounded-2xl bg-aurora-surface p-8 shadow-xl ring-1 ring-aurora-border">
+        <section className="w-full max-w-md rounded-2xl bg-aurora-surface p-8 shadow-xl ring-1 ring-aurora-border [view-transition-name:auth-card]">
           <div className="mb-6 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-aurora-primary/10 text-aurora-link ring-1 ring-aurora-primary/20">
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />

@@ -46,7 +46,7 @@ export default function SiteFooter({ variant = 'public' }: SiteFooterProps) {
   }
 
   return (
-    <footer data-testid="site-footer" className="mt-auto border-t border-aurora-border">
+    <footer data-testid="site-footer" className="mt-auto border-t border-aurora-border [view-transition-name:site-footer]">
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-6 text-xs text-aurora-text-muted sm:px-6">
         <div className="flex items-center gap-3">
           <Logo size="sm" data-testid="footer-logo" />
