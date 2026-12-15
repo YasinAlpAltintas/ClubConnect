@@ -376,14 +376,16 @@
     "legend": {
       "inProgress": "Task in progress",
       "linked": "Task for an event (point at it to see the event)",
-      "progress": "Tasks done of total for an event"
+      "progress": "Tasks done of total for an event",
+      "hint": "Point at an event to light up its tasks."
     },
     "filters": {
       "title": "Show in the calendar",
       "events": "Events",
       "tasks": "Tasks",
       "allHidden": "Everything is hidden.",
-      "showAll": "Show all"
+      "showAll": "Show all",
+      "show": "Show"
     },
     "view": {
       "label": "Calendar view",
@@ -397,7 +399,9 @@
       "next": "Next week",
       "eventCount_one": "1 event this week",
       "eventCount_other": "{{count}} events this week"
-    }
+    },
+    "hintAdmin": "Click a day to plan an event. Click an item to open it.",
+    "hintMember": "Click an item to open it."
   },
   "tasks": {
     "title": "Tasks",
@@ -861,7 +865,8 @@
       },
       "highContrast": "High contrast",
       "highContrastHint": "Stronger text and borders, within the current theme."
-    }
+    },
+    "savedToAccount": "Saved to your account"
   },
   "preferences": {
     "saveFailed": "Your preference could not be saved to your account, so it was changed back. Please try again."

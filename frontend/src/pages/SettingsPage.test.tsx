@@ -23,7 +23,7 @@ describe('SettingsPage (INC-54)', () => {
   it('shows the four sections, each with a heading and a link in the section list', () => {
     renderSettings()
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
-    const names = ['Appearance', 'Motion & accessibility', 'Language', 'Profile & account']
+    const names = ['Profile & account', 'Appearance', 'Motion & accessibility', 'Language']
     for (const name of names) {
       expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument()
     }
