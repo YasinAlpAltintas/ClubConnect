@@ -567,13 +567,13 @@ export default function ClubCalendarGrid({
           onOpenTask?.(task.id)
         }}
         title={t('calendar.taskItem', { title: task.title, status: statusLabel })}
-        className={`flex w-full items-center gap-1 truncate rounded-md bg-aurora-surface px-1.5 py-0.5 text-left text-[11px] font-medium text-aurora-task enabled:cursor-pointer enabled:hover:bg-aurora-task/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-task ${
+        className={`flex w-full flex-col gap-0.5 rounded-md bg-aurora-surface px-1.5 py-1 text-left text-[11px] leading-tight font-medium text-aurora-task enabled:cursor-pointer enabled:hover:bg-aurora-task/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-task ${
           task.eventId && highlightEventId === task.eventId ? 'ring-2 ring-aurora-event' : 'ring-1 ring-aurora-task'
         }`}
       >
+        <span className="flex w-full items-center gap-1">
         <TaskStatusIcon status={task.status} className="h-3 w-3 shrink-0 text-aurora-task" />
         <span className="sr-only">{statusLabel}:</span>
-        <span className="min-w-0 truncate">{task.title}</span>
         {task.eventId && (
           <span
             data-testid="calendar-task-event-icon"
@@ -587,11 +587,13 @@ export default function ClubCalendarGrid({
         {mine && (
           <span
             data-testid="calendar-task-you"
-            className="ml-auto shrink-0 rounded-full bg-aurora-primary/20 px-1 text-[9px] font-bold text-aurora-link"
+            className="shrink-0 rounded-full bg-aurora-primary px-1 text-[9px] font-bold text-aurora-on-accent"
           >
             {t('tasks.assignees.you')}
           </span>
         )}
+        </span>
+        <span className="block w-full truncate">{task.title}</span>
       </button>
     )
   }
@@ -649,12 +651,61 @@ export default function ClubCalendarGrid({
   ]
 
   return (
-    <Card
-      as="section"
+    // Redesign: a filter panel on the left (it doubles as the legend), the calendar on the right.
+    <section
       data-testid="club-calendar-section"
       aria-label={t('calendar.title', 'Club Calendar')}
-      className="text-aurora-text"
+      className="grid grid-cols-1 items-start gap-4 text-aurora-text lg:grid-cols-[220px_minmax(0,1fr)]"
     >
+      <Card padding="md" className="lg:sticky lg:top-20">
+          {/* INC-85: what to show; the checkboxes double as the legend (INC-91). */}
+          <fieldset data-testid="calendar-filters" className="flex flex-col gap-2.5 text-sm text-aurora-text-secondary">
+            <legend className="mb-2 text-xs font-medium text-aurora-text-secondary">{t('calendar.filters.show')}</legend>
+            <label className="flex cursor-pointer items-center gap-2.5 text-aurora-text">
+              <input
+                type="checkbox"
+                data-testid="calendar-filter-events"
+                checked={filters.events}
+                onChange={() => updateFilters({ ...filters, events: !filters.events })}
+                className="h-4 w-4 accent-aurora-event"
+              />
+              <span aria-hidden="true" className="block h-3 w-4 rounded-sm border-l-[3px] border-aurora-event bg-aurora-event/15" />
+              {t('calendar.filters.events')}
+            </label>
+            {tasks && (
+              <label className="flex cursor-pointer items-center gap-2.5 text-aurora-text">
+                <input
+                  type="checkbox"
+                  data-testid="calendar-filter-tasks"
+                  checked={filters.tasks}
+                  onChange={() => updateFilters({ ...filters, tasks: !filters.tasks })}
+                  className="h-4 w-4 accent-aurora-task"
+                />
+                <TaskStatusIcon status="todo" className="h-3 w-3 text-aurora-task" />
+                {t('calendar.filters.tasks')}
+              </label>
+            )}
+            {tasks && filters.tasks && (
+              <dl data-testid="calendar-legend" className="mt-1 flex flex-col gap-2 border-t border-aurora-border pt-3 text-xs">
+                <div className="flex items-center gap-2">
+                  <dt><TaskStatusIcon status="in_progress" className="h-3 w-3 text-aurora-task" /></dt>
+                  <dd>{t('calendar.legend.inProgress')}</dd>
+                </div>
+                <div className="flex items-center gap-2">
+                  <dt><EventLinkIcon className="h-3 w-3 text-aurora-event" /></dt>
+                  <dd>{t('calendar.legend.linked')}</dd>
+                </div>
+                <div className="flex items-center gap-2">
+                  <dt className="font-bold tabular-nums text-aurora-text">1/3</dt>
+                  <dd>{t('calendar.legend.progress')}</dd>
+                </div>
+                <p className="text-aurora-text-muted">{t('calendar.legend.hint')}</p>
+              </dl>
+            )}
+          </fieldset>
+      </Card>
+
+    <Card className="min-w-0 text-aurora-text">
       {/* Success Notification Banner */}
       {successBanner && (
         <Alert
@@ -668,12 +719,12 @@ export default function ClubCalendarGrid({
       )}
 
       {/* Calendar Header with Controls */}
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-6 border-b border-aurora-border/60">
+      <header className="flex flex-col gap-4 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center space-x-3">
             <h2
               data-testid="calendar-month-heading"
-              className="text-2xl font-bold tracking-tight text-aurora-text capitalize"
+              className="text-xl font-bold tracking-tight text-aurora-text first-letter:uppercase"
             >
               {view === 'week' ? weekRange : monthName}
             </h2>
@@ -688,10 +739,10 @@ export default function ClubCalendarGrid({
         </div>
 
         {/* Navigation & Action Buttons */}
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           {isAdmin && (
-            <Button size="sm" data-testid="calendar-new-event-btn" onClick={() => openCreateModal()} className="mr-1">
-              + {t('calendar.newEvent.button', 'New Event')}
+            <Button size="sm" data-testid="calendar-new-event-btn" onClick={() => openCreateModal()}>
+              {t('calendar.newEvent.button', 'New Event')}
             </Button>
           )}
 
@@ -713,11 +764,8 @@ export default function ClubCalendarGrid({
             ))}
           </div>
 
-          <Button variant="secondary" size="sm" data-testid="calendar-today-btn" onClick={handleToday}>
-            {t('calendar.today', 'Today')}
-          </Button>
 
-          <div className="inline-flex rounded-xl bg-aurora-elevated ring-1 ring-aurora-border p-0.5">
+          <div className="inline-flex items-stretch rounded-xl bg-aurora-elevated p-0.5 ring-1 ring-aurora-border">
             <button
               type="button"
               data-testid="calendar-prev-btn"
@@ -728,6 +776,14 @@ export default function ClubCalendarGrid({
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
+            </button>
+            <button
+              type="button"
+              data-testid="calendar-today-btn"
+              onClick={handleToday}
+              className="cursor-pointer rounded-lg px-2.5 text-xs font-semibold text-aurora-text-secondary transition-colors hover:bg-aurora-surface hover:text-aurora-text focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-primary"
+            >
+              {t('calendar.today', 'Today')}
             </button>
             <button
               type="button"
@@ -744,50 +800,6 @@ export default function ClubCalendarGrid({
         </div>
       </header>
 
-      {/* INC-85: what to show; the checkboxes double as the legend (INC-91). */}
-      <fieldset data-testid="calendar-filters" className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-aurora-text-secondary">
-        <legend className="sr-only">{t('calendar.filters.title')}</legend>
-        <label className="flex cursor-pointer items-center gap-1.5 font-medium text-aurora-text">
-          <input
-            type="checkbox"
-            data-testid="calendar-filter-events"
-            checked={filters.events}
-            onChange={() => updateFilters({ ...filters, events: !filters.events })}
-            className="h-4 w-4 accent-aurora-event"
-          />
-          <span aria-hidden="true" className="block h-3 w-4 rounded-sm border-l-[3px] border-aurora-event bg-aurora-event/15" />
-          {t('calendar.filters.events')}
-        </label>
-        {tasks && (
-          <label className="flex cursor-pointer items-center gap-1.5 font-medium text-aurora-text">
-            <input
-              type="checkbox"
-              data-testid="calendar-filter-tasks"
-              checked={filters.tasks}
-              onChange={() => updateFilters({ ...filters, tasks: !filters.tasks })}
-              className="h-4 w-4 accent-aurora-task"
-            />
-            <TaskStatusIcon status="todo" className="h-3 w-3 text-aurora-task" />
-            {t('calendar.filters.tasks')}
-          </label>
-        )}
-        {tasks && filters.tasks && (
-          <dl data-testid="calendar-legend" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]">
-            <div className="flex items-center gap-1.5">
-              <dt><TaskStatusIcon status="in_progress" className="h-3 w-3 text-aurora-task" /></dt>
-              <dd>{t('calendar.legend.inProgress')}</dd>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <dt><EventLinkIcon className="h-3 w-3 text-aurora-event" /></dt>
-              <dd>{t('calendar.legend.linked')}</dd>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <dt className="font-bold tabular-nums text-aurora-text">1/3</dt>
-              <dd>{t('calendar.legend.progress')}</dd>
-            </div>
-          </dl>
-        )}
-      </fieldset>
 
       {nothingShown && (
         <Alert tone="info" data-testid="calendar-all-hidden" className="mt-3">
@@ -845,7 +857,7 @@ export default function ClubCalendarGrid({
               <div
                 key={idx}
                 data-testid={`calendar-weekday-${idx}`}
-                className="text-xs font-semibold uppercase tracking-wider text-aurora-text-secondary py-1"
+                className="py-1 text-xs font-semibold text-aurora-text-secondary"
               >
                 {dayName}
               </div>
@@ -888,16 +900,6 @@ export default function ClubCalendarGrid({
                     >
                       {cell.dayNumber}
                     </span>
-                    {cell.isToday && (
-                      <span className="hidden sm:inline-block text-[10px] font-semibold text-aurora-link uppercase tracking-wider">
-                        {t('calendar.today', 'Today')}
-                      </span>
-                    )}
-                    {isAdmin && (
-                      <span className="opacity-0 hover:opacity-100 text-[10px] text-aurora-link font-bold">
-                        +
-                      </span>
-                    )}
                   </div>
 
                   {/* Events Container */}
@@ -914,30 +916,32 @@ export default function ClubCalendarGrid({
                         data-kind="event"
                         data-highlighted={highlighted ? 'true' : undefined}
                         {...(progress ? highlightProps(evt.id) : {})}
-                        className={`btn-tactile flex w-full items-center text-left truncate rounded-md border-l-[3px] border-aurora-event bg-aurora-event/10 px-1.5 py-0.5 text-[11px] font-medium text-aurora-event hover:bg-aurora-event/20 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-event ${
+                        className={`btn-tactile flex w-full flex-col text-left rounded-md border-l-[3px] border-aurora-event bg-aurora-event/10 px-1.5 py-1 text-[11px] leading-tight font-medium text-aurora-event hover:bg-aurora-event/20 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aurora-event ${
                           highlighted ? 'ring-2 ring-aurora-text ring-offset-1 ring-offset-aurora-surface' : ''
                         }`}
                         title={`${evt.title} (${formatTime(evt.startTimeUtc)})`}
                       >
-                        <span className="font-semibold mr-1">{formatTime(evt.startTimeUtc)}</span>
-                        <span className="min-w-0 truncate">{evt.title}</span>
-                        {evt.isAttending && (
-                          <span
-                            className="ml-1 text-[10px] text-aurora-event font-bold"
-                            title={t('calendar.rsvp.youAreAttending', "You're attending")}
-                          >
-                            ✓
-                          </span>
-                        )}
-                        {progress && (
-                          <span
-                            data-testid={`calendar-event-progress-${evt.id}`}
-                            aria-label={t('calendar.eventProgress', { done: progress.done, total: progress.total })}
-                            className="ml-auto shrink-0 rounded bg-aurora-task/10 px-1 text-[10px] font-bold tabular-nums text-aurora-task"
-                          >
-                            {progress.done}/{progress.total}
-                          </span>
-                        )}
+                        <span className="flex w-full items-center gap-1">
+                          <span className="font-bold tabular-nums">{formatTime(evt.startTimeUtc)}</span>
+                          {evt.isAttending && (
+                            <span
+                              className="text-[10px] text-aurora-event font-bold"
+                              title={t('calendar.rsvp.youAreAttending', "You're attending")}
+                            >
+                              ✓
+                            </span>
+                          )}
+                          {progress && (
+                            <span
+                              data-testid={`calendar-event-progress-${evt.id}`}
+                              aria-label={t('calendar.eventProgress', { done: progress.done, total: progress.total })}
+                              className="ml-auto shrink-0 rounded bg-aurora-task/10 px-1 text-[10px] font-bold tabular-nums text-aurora-task"
+                            >
+                              {progress.done}/{progress.total}
+                            </span>
+                          )}
+                        </span>
+                        <span className="block w-full truncate">{evt.title}</span>
                       </button>
                       )
                     })}
@@ -1486,5 +1490,6 @@ export default function ClubCalendarGrid({
         </Modal>
       )}
     </Card>
+    </section>
   )
 }

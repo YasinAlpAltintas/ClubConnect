@@ -535,7 +535,8 @@ export default function DashboardPage({
               <PageHeader
                 title={t('calendar.title')}
                 titleTestId="calendar-page-heading"
-                subtitle={currentClub && t('calendar.subtitle', { clubName: currentClub.name })}
+                // Redesign: the subtitle says how the calendar works.
+                subtitle={currentClub && (isClubAdmin ? t('calendar.hintAdmin') : t('calendar.hintMember'))}
                 subtitleTestId="calendar-page-subtitle"
               />
 

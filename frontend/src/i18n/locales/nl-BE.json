@@ -376,14 +376,16 @@
     "legend": {
       "inProgress": "Taak bezig",
       "linked": "Taak voor een evenement (wijs ze aan om het evenement te zien)",
-      "progress": "Taken klaar van totaal voor een evenement"
+      "progress": "Taken klaar van totaal voor een evenement",
+      "hint": "Wijs een evenement aan om zijn taken op te lichten."
     },
     "filters": {
       "title": "Tonen in de kalender",
       "events": "Evenementen",
       "tasks": "Taken",
       "allHidden": "Alles is verborgen.",
-      "showAll": "Alles tonen"
+      "showAll": "Alles tonen",
+      "show": "Tonen"
     },
     "view": {
       "label": "Kalenderweergave",
@@ -397,7 +399,9 @@
       "next": "Volgende week",
       "eventCount_one": "1 evenement deze week",
       "eventCount_other": "{{count}} evenementen deze week"
-    }
+    },
+    "hintAdmin": "Klik op een dag om een evenement te plannen. Klik op een item om het te openen.",
+    "hintMember": "Klik op een item om het te openen."
   },
   "tasks": {
     "title": "Taken",
@@ -861,7 +865,8 @@
       },
       "highContrast": "Hoog contrast",
       "highContrastHint": "Sterkere tekst en randen, binnen het huidige thema."
-    }
+    },
+    "savedToAccount": "Bewaard in je account"
   },
   "preferences": {
     "saveFailed": "Je voorkeur kon niet in je account worden bewaard en is teruggezet. Probeer het opnieuw."

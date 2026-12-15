@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import InventoryList from './InventoryList'
 import { type InventoryItemDto } from '../lib/api'
 
@@ -32,6 +32,26 @@ const items: InventoryItemDto[] = [
 ]
 
 describe('InventoryList (INC-41)', () => {
+  // The loans in these tests are due in December 2026: run them on a fixed day before that,
+  // so "Borrowed" does not turn into "Overdue" as time goes by.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 1, 12))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('shows a loan past its return date as Overdue (redesign)', () => {
+    vi.setSystemTime(new Date(2026, 11, 15, 12))
+    render(<InventoryList items={items} />)
+
+    const status = within(screen.getAllByTestId('inventory-item')[0]).getByTestId('inventory-item-status')
+    expect(status).toHaveTextContent('Overdue')
+    expect(status).toHaveAttribute('data-status', 'borrowed')
+    expect(status).toHaveAttribute('data-overdue', 'true')
+  })
+
   it('shows each item with its name and status, in the order of the API (TC-41-01, TC-41-02)', () => {
     render(<InventoryList items={items} />)
 
