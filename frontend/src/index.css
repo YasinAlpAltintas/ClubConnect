@@ -455,6 +455,35 @@ body {
   animation-delay: calc(min(var(--i, 0), 8) * 35ms);
 }
 
+/* Log in ⇄ Register (view transition): the form card and the side panel glide to their new places
+   (transform only) while their content crossfades; the header and footer stay where they are. The
+   usual page entrance is off meanwhile, so the two do not stack. Without support, or with Reduce
+   motion on, the switch is instant (see src/lib/viewTransition.ts). */
+html[data-view-transition] .animate-page-enter {
+  animation: none;
+}
+::view-transition-group(auth-card),
+::view-transition-group(auth-aside) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* The old content leaves quickly, the new content arrives a moment later, so the two barely overlap. */
+::view-transition-old(auth-card),
+::view-transition-old(auth-aside) {
+  animation-duration: 120ms;
+  animation-timing-function: ease-in;
+}
+::view-transition-new(auth-card),
+::view-transition-new(auth-aside) {
+  animation-duration: 220ms;
+  animation-delay: 80ms;
+  animation-timing-function: ease-out;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
 /* Sidebar drawer on small screens (INC-63): slides in with transform only. */
 @keyframes drawer-in {
   from {

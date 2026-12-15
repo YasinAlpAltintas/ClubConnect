@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { withViewTransition } from './lib/viewTransition'
 import RegisterPage from './pages/RegisterPage'
 import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
@@ -142,6 +143,23 @@ export default function App({
   const [member, setMember] = useState<AuthenticatedMember | null>(initial.member)
   const [sessionExpired, setSessionExpired] = useState(initial.sessionExpired)
   const [view, setView] = useState<AppView>(initial.view)
+  // The view on screen, also for the hash-change handler (which is not recreated on every view).
+  const viewRef = useRef(view)
+  viewRef.current = view
+
+  // Log in ⇄ Register glide into each other (view transition); every other change is instant.
+  function showView(target: AppView) {
+    const current = viewRef.current
+    // Remember the target right away: the hash change that follows a click must not start a
+    // second transition to the same page (that would cancel the first).
+    viewRef.current = target
+    const isAuth = (v: AppView) => v === 'login' || v === 'register'
+    if (current !== target && isAuth(current) && isAuth(target)) {
+      withViewTransition(() => setView(target))
+    } else {
+      setView(target)
+    }
+  }
 
   useEffect(() => {
     function handleHashChange() {
@@ -163,9 +181,9 @@ export default function App({
       }
 
       if (hash === "#login") {
-        setView("login")
+        showView("login")
       } else if (hash === "#register") {
-        setView("register")
+        showView("register")
       } else if (hash.startsWith("#dashboard")) {
         setView(isAuth ? "dashboard" : "login")
       } else if (hash === "#lobby") {
@@ -184,7 +202,7 @@ export default function App({
   }, [member])
 
   function navigateTo(target: AppView, detailId?: string) {
-    setView(target)
+    showView(target)
     if (typeof window !== 'undefined') {
       const targetHash = detailId ? `#${target}/${detailId}` : `#${target}`
       if (window.location.hash !== targetHash) {
