@@ -1368,3 +1368,74 @@ export async function changeMemberEmail(
   const data = (await postAccountChange('/api/auth/me/email', token, { currentPassword, newEmail }, fetchFn)) as LoginSuccessResponse
   return { memberId: data.memberId, email: data.email, displayName: data.displayName, token: data.token }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Attachments (INC-109): files on tasks and events.
+
+export interface AttachmentDto {
+  id: string
+  fileName: string
+  contentType: string
+  sizeBytes: number
+  isImage: boolean
+  uploadedByMemberId: string
+  uploadedByName: string
+  createdAtUtc: string
+}
+
+export type AttachmentTarget = { kind: 'task' | 'event'; id: string }
+
+/** Largest file and most files per task or event; the server checks the same. */
+export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
+export const MAX_ATTACHMENTS = 10
+/** File types that can be attached (the server decides; this only gives a quick message). */
+export const ATTACHMENT_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.pdf', '.txt', '.csv', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.odt', '.ods', '.odp']
+
+const attachmentsUrl = (clubId: string, target: AttachmentTarget) =>
+  `/api/clubs/${clubId}/${target.kind === 'task' ? 'tasks' : 'events'}/${target.id}/attachments`
+
+async function attachmentError(res: Response, fallback: string): Promise<Error> {
+  let detail = fallback
+  try {
+    const data = await res.json()
+    if (data?.detail) detail = data.detail
+  } catch {
+    // no JSON body
+  }
+  const error = new Error(detail) as Error & { status?: number }
+  error.status = res.status
+  return error
+}
+
+export async function getAttachments(clubId: string, target: AttachmentTarget, token?: string, fetchFn: typeof fetch = fetch): Promise<AttachmentDto[]> {
+  const res = await fetchFn(attachmentsUrl(clubId, target), { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+  if (!res.ok) throw await attachmentError(res, `Failed to load the files (${res.status})`)
+  return res.json()
+}
+
+export async function uploadAttachment(clubId: string, target: AttachmentTarget, file: File, token?: string, fetchFn: typeof fetch = fetch): Promise<AttachmentDto> {
+  const form = new FormData()
+  form.append('file', file, file.name)
+  const res = await fetchFn(attachmentsUrl(clubId, target), {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: form,
+  })
+  if (!res.ok) throw await attachmentError(res, `Failed to add the file (${res.status})`)
+  return res.json()
+}
+
+/** The file itself, for a preview or a download (the request needs the token, so it is fetched). */
+export async function getAttachmentBlob(clubId: string, attachmentId: string, token?: string, fetchFn: typeof fetch = fetch): Promise<Blob> {
+  const res = await fetchFn(`/api/clubs/${clubId}/attachments/${attachmentId}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+  if (!res.ok) throw await attachmentError(res, `Failed to open the file (${res.status})`)
+  return res.blob()
+}
+
+export async function deleteAttachment(clubId: string, attachmentId: string, token?: string, fetchFn: typeof fetch = fetch): Promise<void> {
+  const res = await fetchFn(`/api/clubs/${clubId}/attachments/${attachmentId}`, {
+    method: 'DELETE',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+  if (!res.ok) throw await attachmentError(res, `Failed to remove the file (${res.status})`)
+}

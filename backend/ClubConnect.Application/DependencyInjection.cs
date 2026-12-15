@@ -14,6 +14,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddScoped<RegisterMemberUseCase>();
+        services.AddScoped<AttachmentUseCases>();
         services.AddScoped<LoginMemberUseCase>();
         services.AddScoped<GetMemberPreferencesUseCase>();
         services.AddScoped<ChangeMemberPasswordUseCase>();
