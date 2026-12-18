@@ -272,6 +272,8 @@ export interface ClubDto {
   colour?: ClubColour | null
   contactEmail?: string | null
   website?: string | null
+  /** INC-73: set when the club has a logo; changes when the logo changes. */
+  logoVersion?: string | null
 }
 
 export async function getMemberClubs(
@@ -1474,4 +1476,39 @@ export async function updateClubDetails(clubId: string, details: CreateClubReque
     throw error
   }
   return res.json()
+}
+
+// ---------------------------------------------------------------------------------------------
+// Club logo (INC-73)
+
+async function logoError(res: Response, fallback: string): Promise<Error> {
+  let detail = fallback
+  try {
+    const data = await res.json()
+    if (data?.detail) detail = data.detail
+  } catch {
+    // no JSON body
+  }
+  const error = new Error(detail) as Error & { status?: number }
+  error.status = res.status
+  return error
+}
+
+export async function uploadClubLogo(clubId: string, picture: Blob, token?: string, fetchFn: typeof fetch = fetch): Promise<{ logoVersion: string }> {
+  const form = new FormData()
+  form.append('file', picture, 'logo')
+  const res = await fetchFn(`/api/clubs/${clubId}/logo`, { method: 'PUT', headers: token ? { Authorization: `Bearer ${token}` } : {}, body: form })
+  if (!res.ok) throw await logoError(res, `Failed to save the logo (${res.status})`)
+  return res.json()
+}
+
+export async function removeClubLogo(clubId: string, token?: string, fetchFn: typeof fetch = fetch): Promise<void> {
+  const res = await fetchFn(`/api/clubs/${clubId}/logo`, { method: 'DELETE', headers: token ? { Authorization: `Bearer ${token}` } : {} })
+  if (!res.ok) throw await logoError(res, `Failed to remove the logo (${res.status})`)
+}
+
+export async function getClubLogoBlob(clubId: string, token?: string, fetchFn: typeof fetch = fetch): Promise<Blob> {
+  const res = await fetchFn(`/api/clubs/${clubId}/logo`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+  if (!res.ok) throw await logoError(res, `Failed to load the logo (${res.status})`)
+  return res.blob()
 }

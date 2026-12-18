@@ -9,8 +9,11 @@ import {
   JoinClubApiException,
   updateMemberProfile,
   type ClubDto,
+  uploadClubLogo,
 } from '../lib/api'
 import ClubDetailsFields, { validateClubDetails, type ClubDetailsErrors, type ClubDetailsValues } from '../components/ClubDetailsFields'
+import ClubLogoField from '../components/ClubLogoField'
+import { compressLogo, logoProblem } from '../lib/clubLogo'
 import { inviteCodeSchema } from '../schemas/invite'
 import UserMenu from '../components/UserMenu'
 import { AppHeader, Badge, Button, Card, Modal } from '../components/ui'
@@ -32,6 +35,9 @@ export interface LobbyPageProps {
   onSessionExpired?: () => void
   initialClubs?: ClubDto[]
   onEnterDashboard?: (clubId: string) => void
+  /** For tests: replace compressing and uploading the logo (INC-73). */
+  compressLogoFn?: typeof compressLogo
+  uploadLogoFn?: typeof uploadClubLogo
 }
 
 type ModalType = 'explore' | 'create' | 'join' | null
@@ -42,6 +48,8 @@ export default function LobbyPage({
   onSessionExpired,
   initialClubs,
   onEnterDashboard,
+  compressLogoFn = compressLogo,
+  uploadLogoFn = uploadClubLogo,
 }: LobbyPageProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -67,6 +75,9 @@ export default function LobbyPage({
   const [clubValues, setClubValues] = useState<ClubDetailsValues>(emptyClub)
   const [clubErrors, setClubErrors] = useState<ClubDetailsErrors>({})
   const [createStep, setCreateStep] = useState<1 | 2>(1)
+  // INC-73: a logo or photo can be chosen in step 2.
+  const [newLogo, setNewLogo] = useState<{ file: File; preview: string } | null>(null)
+  const [newLogoError, setNewLogoError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [isCreating, setIsCreating] = useState(false)
 
@@ -194,6 +205,8 @@ export default function LobbyPage({
     setClubValues(emptyClub())
     setClubErrors({})
     setCreateStep(1)
+    setNewLogo(null)
+    setNewLogoError(null)
     setFormError(null)
     setModalInviteCode('')
     setModalCodeError(null)
@@ -235,6 +248,14 @@ export default function LobbyPage({
         member.token,
       )
 
+      if (newLogo) {
+        try {
+          await uploadLogoFn(created.id, await compressLogoFn(newLogo.file), member.token)
+        } catch {
+          // The club exists; the picture can be added later in Club details.
+        }
+      }
+
       await queryClient.invalidateQueries({ queryKey: ['memberClubs', member.token] })
       setActiveClubId(created.id)
 
@@ -242,6 +263,7 @@ export default function LobbyPage({
       setClubValues(emptyClub())
       setClubErrors({})
       setCreateStep(1)
+      setNewLogo(null)
       setFormError(null)
     } catch (err: unknown) {
       if (err instanceof CreateClubApiException) {
@@ -548,7 +570,7 @@ export default function LobbyPage({
                     style={{ '--i': index } as React.CSSProperties}
                   >
                     <div className="flex items-start gap-4">
-                      <ClubAvatar clubId={club.id} name={club.name} colour={club.colour} />
+                      <ClubAvatar clubId={club.id} name={club.name} colour={club.colour} logoVersion={club.logoVersion} token={member.token} />
                       <div className="min-w-0 flex-1">
                         <h3 className="text-lg font-semibold leading-snug text-aurora-text">
                           {/* The whole card opens the club (INC-69): this button stretches over the card. */}
@@ -711,6 +733,24 @@ export default function LobbyPage({
                 show={createStep}
                 disabled={isCreating}
               />
+
+              {createStep === 2 && (
+                <ClubLogoField
+                  preview={newLogo?.preview ?? null}
+                  error={newLogoError}
+                  disabled={isCreating}
+                  onPick={(file) => {
+                    const problem = logoProblem(file)
+                    if (problem) {
+                      setNewLogoError(t(`clubLogo.errors.${problem}`))
+                      return
+                    }
+                    setNewLogoError(null)
+                    setNewLogo({ file, preview: URL.createObjectURL(file) })
+                  }}
+                  onRemove={() => setNewLogo(null)}
+                />
+              )}
 
               <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 {createStep === 1 ? (

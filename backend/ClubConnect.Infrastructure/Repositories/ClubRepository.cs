@@ -114,6 +114,37 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
         }
     }
 
+    private static string? LogoVersionOf(DateTimeOffset? updatedAtUtc) =>
+        updatedAtUtc?.ToUnixTimeMilliseconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    public Task<ClubLogo?> GetLogoAsync(Guid clubId, CancellationToken cancellationToken) =>
+        context.ClubLogos.AsNoTracking().FirstOrDefaultAsync(l => l.ClubId == clubId, cancellationToken);
+
+    public async Task<ClubLogo> SaveLogoAsync(Guid clubId, byte[] content, string contentType, CancellationToken cancellationToken)
+    {
+        var logo = await context.ClubLogos.FirstOrDefaultAsync(l => l.ClubId == clubId, cancellationToken).ConfigureAwait(false);
+        if (logo is null)
+        {
+            logo = new ClubLogo { ClubId = clubId };
+            context.ClubLogos.Add(logo);
+        }
+
+        logo.Content = content;
+        logo.ContentType = contentType;
+        logo.UpdatedAtUtc = DateTimeOffset.UtcNow;
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return logo;
+    }
+
+    public async Task<bool> RemoveLogoAsync(Guid clubId, CancellationToken cancellationToken)
+    {
+        var logo = await context.ClubLogos.FirstOrDefaultAsync(l => l.ClubId == clubId, cancellationToken).ConfigureAwait(false);
+        if (logo is null) return false;
+        context.ClubLogos.Remove(logo);
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
     public async Task<Club?> UpdateClubDetailsAsync(Guid clubId, ClubDetails details, CancellationToken cancellationToken)
     {
         var club = await context.Clubs.FirstOrDefaultAsync(c => c.Id == clubId, cancellationToken).ConfigureAwait(false);
@@ -151,6 +182,8 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
                 m.Club.Colour,
                 m.Club.ContactEmail,
                 m.Club.Website,
+                // INC-73: when the logo last changed, so the app knows there is one and reloads a new one.
+                LogoUpdatedAtUtc = context.ClubLogos.Where(l => l.ClubId == m.ClubId).Select(l => (DateTimeOffset?)l.UpdatedAtUtc).FirstOrDefault(),
                 Role = m.Role,
                 InviteCode = m.Role == "Club Admin"
                     ? m.Club.Invites.Where(i => i.IsActive).Select(i => i.Code).FirstOrDefault()
@@ -170,7 +203,8 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
                 m.Address,
                 m.Colour,
                 m.ContactEmail,
-                m.Website))
+                m.Website,
+                LogoVersionOf(m.LogoUpdatedAtUtc)))
             .ToList();
     }
 
@@ -192,6 +226,8 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
                 m.Club.Colour,
                 m.Club.ContactEmail,
                 m.Club.Website,
+                // INC-73: when the logo last changed, so the app knows there is one and reloads a new one.
+                LogoUpdatedAtUtc = context.ClubLogos.Where(l => l.ClubId == m.ClubId).Select(l => (DateTimeOffset?)l.UpdatedAtUtc).FirstOrDefault(),
                 Role = m.Role,
                 InviteCode = m.Role == "Club Admin"
                     ? m.Club.Invites.Where(i => i.IsActive).Select(i => i.Code).FirstOrDefault()
@@ -215,7 +251,8 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
             membership.Address,
             membership.Colour,
             membership.ContactEmail,
-            membership.Website);
+            membership.Website,
+            LogoVersionOf(membership.LogoUpdatedAtUtc));
     }
 
     public Task<Club?> GetByIdAsync(Guid clubId, CancellationToken cancellationToken)

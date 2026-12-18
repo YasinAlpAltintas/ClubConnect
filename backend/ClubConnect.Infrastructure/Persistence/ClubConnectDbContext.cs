@@ -37,6 +37,8 @@ public class ClubConnectDbContext : DbContext
 
     public DbSet<Attachment> Attachments => Set<Attachment>();
 
+    public DbSet<ClubLogo> ClubLogos => Set<ClubLogo>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // The Application layer canonicalizes e-mail (lower-cased, trimmed)
@@ -293,6 +295,17 @@ public class ClubConnectDbContext : DbContext
                 .HasForeignKey(a => a.MemberId)
                 .OnDelete(DeleteBehavior.Cascade);
             entity.HasIndex(a => a.MemberId).HasDatabaseName("IX_ClubTaskAssignees_MemberId");
+        });
+
+        // INC-73: one logo per club, removed with the club.
+        modelBuilder.Entity<ClubLogo>(entity =>
+        {
+            entity.ToTable("ClubLogos");
+            entity.HasKey(l => l.ClubId);
+            entity.Property(l => l.Content).IsRequired();
+            entity.Property(l => l.ContentType).IsRequired().HasMaxLength(32);
+            entity.Property(l => l.UpdatedAtUtc).IsRequired();
+            entity.HasOne<Club>().WithOne().HasForeignKey<ClubLogo>(l => l.ClubId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // INC-109: files on tasks and events; deleting the task, event or club deletes its files.

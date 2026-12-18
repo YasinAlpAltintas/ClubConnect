@@ -977,5 +977,18 @@
       "email_invalid": "Vul een geldig e-mailadres in, bijvoorbeeld bestuur@mijnclub.be.",
       "website_invalid": "Vul een geldige website in, bijvoorbeeld https://mijnclub.be."
     }
+  },
+  "clubLogo": {
+    "label": "Logo of foto van de plek",
+    "hint": "PNG, JPG of WebP, hoogstens 5 MB. Het vervangt de kleur.",
+    "upload": "Logo of foto uploaden",
+    "replace": "Vervangen",
+    "remove": "Verwijderen",
+    "previewAlt": "Het gekozen logo of de gekozen foto",
+    "errors": {
+      "type": "Gebruik een PNG-, JPG- of WebP-afbeelding.",
+      "size": "De afbeelding is groter dan 5 MB.",
+      "failed": "De afbeelding kon niet worden opgeslagen. De andere gegevens zijn wel bewaard."
+    }
   }
 }

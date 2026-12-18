@@ -1,5 +1,6 @@
 import { cn } from './ui'
 import { type ClubColour } from '../lib/api'
+import { useClubLogo } from '../lib/clubLogo'
 
 /** Colours for the initials avatar until clubs have their own colour (INC-71) or logo (INC-73). */
 const AVATAR_COLOURS = ['bg-club-1', 'bg-club-2', 'bg-club-3', 'bg-club-4', 'bg-club-5', 'bg-club-6'] as const
@@ -36,22 +37,42 @@ export function clubAvatarColour(clubId: string): string {
 export interface ClubAvatarProps {
   clubId: string
   name: string
-  /** `sm`: the club card in the sidebar (redesign). */
-  size?: 'sm' | 'md'
+  /** `sm`: the club card in the sidebar (redesign); `lg`: the club page (INC-73). */
+  size?: 'sm' | 'md' | 'lg'
+  /** Defaults to `club-avatar-<clubId>`. */
+  testId?: string
   /** INC-71: the colour the admins chose; without it the club gets a colour from its id. */
   colour?: ClubColour | null
+  /** INC-73: the club's logo replaces the colour; needs the token to load it. */
+  logoVersion?: string | null
+  token?: string
   className?: string
 }
 
 /** Club avatar (INC-69): the club's initials on its colour. */
-export default function ClubAvatar({ clubId, name, size = 'md', colour, className }: ClubAvatarProps) {
+export default function ClubAvatar({ clubId, name, size = 'md', colour, logoVersion, token, testId, className }: ClubAvatarProps) {
+  const logo = useClubLogo(clubId, logoVersion, token)
+  const shape = size === 'sm' ? 'h-9 w-9 rounded-lg' : size === 'lg' ? 'h-14 w-14 rounded-2xl' : 'h-12 w-12 rounded-xl'
+  const id = testId ?? `club-avatar-${clubId}`
+  if (logo) {
+    return (
+      <img
+        src={logo}
+        alt=""
+        data-testid={id}
+        data-logo="true"
+        className={cn('shrink-0 object-cover ring-1 ring-aurora-border', shape, className)}
+      />
+    )
+  }
   return (
     <span
       aria-hidden="true"
-      data-testid={`club-avatar-${clubId}`}
+      data-testid={id}
       className={cn(
         'flex shrink-0 items-center justify-center font-bold text-club-on',
-        size === 'sm' ? 'h-9 w-9 rounded-lg text-xs' : 'h-12 w-12 rounded-xl text-base',
+        shape,
+        size === 'sm' ? 'text-xs' : size === 'lg' ? 'text-lg' : 'text-base',
         colour ? clubAvatarClass(colour) : clubAvatarColour(clubId),
         className,
       )}

@@ -40,7 +40,8 @@ public sealed record ClubMembershipSummary(
     string? Address = null,
     string? Colour = null,
     string? ContactEmail = null,
-    string? Website = null);
+    string? Website = null,
+    string? LogoVersion = null);
 
 /// <summary>The details of a club that its admins can change (INC-71, "Club details").</summary>
 public sealed record ClubDetails(
@@ -77,6 +78,15 @@ public interface IClubRepository
         string? description,
         Guid adminMemberId,
         CancellationToken cancellationToken);
+
+    /// <summary>INC-73: the club's logo, or null when it has none.</summary>
+    Task<ClubLogo?> GetLogoAsync(Guid clubId, CancellationToken cancellationToken);
+
+    /// <summary>INC-73: sets or replaces the club's logo.</summary>
+    Task<ClubLogo> SaveLogoAsync(Guid clubId, byte[] content, string contentType, CancellationToken cancellationToken);
+
+    /// <summary>INC-73: removes the club's logo; false when there was none.</summary>
+    Task<bool> RemoveLogoAsync(Guid clubId, CancellationToken cancellationToken);
 
     /// <summary>Saves the club's details (INC-71); null when the club does not exist.</summary>
     Task<Club?> UpdateClubDetailsAsync(

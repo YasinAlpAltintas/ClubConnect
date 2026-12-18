@@ -977,5 +977,18 @@
       "email_invalid": "Enter a valid email address, for example board@myclub.be.",
       "website_invalid": "Enter a valid website, for example https://myclub.be."
     }
+  },
+  "clubLogo": {
+    "label": "Logo or photo of the place",
+    "hint": "PNG, JPG or WebP, at most 5 MB. It replaces the colour.",
+    "upload": "Upload logo or photo",
+    "replace": "Replace",
+    "remove": "Remove",
+    "previewAlt": "The chosen logo or photo",
+    "errors": {
+      "type": "Use a PNG, JPG or WebP picture.",
+      "size": "The picture is larger than 5 MB.",
+      "failed": "The picture could not be saved. The other details are saved."
+    }
   }
 }

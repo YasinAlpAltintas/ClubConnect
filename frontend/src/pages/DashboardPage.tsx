@@ -21,6 +21,7 @@ import InviteCodeCard from '../components/InviteCodeCard'
 import SiteFooter from '../components/SiteFooter'
 import OverviewStats from '../components/OverviewStats'
 import ClubDetailsDialog from '../components/ClubDetailsDialog'
+import ClubAvatar from '../components/ClubAvatar'
 import UserMenu from '../components/UserMenu'
 
 type DashboardSubView = 'overview' | 'members' | 'calendar' | 'tasks' | 'inventory'
@@ -469,6 +470,7 @@ export default function DashboardPage({
           memberCount={hasClubMembers ? clubMembers.length : undefined}
           inviteCode={isClubAdmin ? currentClub?.inviteCode : undefined}
           onOpenClubDetails={isClubAdmin ? () => setIsClubDetailsOpen(true) : undefined}
+          token={member.token}
         />
         <div className="flex min-w-0 flex-1 flex-col">
         <div key={subView} className="flex min-w-0 flex-1 animate-page-enter flex-col">
@@ -708,6 +710,16 @@ export default function DashboardPage({
               {/* Redesign: the club name is the page title, the role sits on the right. */}
               {currentClub && (
                 <section aria-label="Club Overview" className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="flex min-w-0 items-start gap-4">
+                  <ClubAvatar
+                    clubId={currentClub.id}
+                    name={currentClub.name}
+                    colour={currentClub.colour}
+                    logoVersion={currentClub.logoVersion}
+                    token={member.token}
+                    size="lg"
+                    testId="dashboard-club-avatar"
+                  />
                   <div className="min-w-0">
                     <h1
                       data-testid="dashboard-club-name"
@@ -737,6 +749,7 @@ export default function DashboardPage({
                         )}
                       </p>
                     )}
+                  </div>
                   </div>
                   {currentClub.role && (
                     <Badge data-testid="dashboard-role-badge" tone={currentClub.role === 'Club Admin' ? 'warning' : 'primary'} className="self-start">
