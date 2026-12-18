@@ -15,6 +15,9 @@ const png = (name = 'logo.png', size = 2000) => {
   return file
 }
 
+// A plain object instead of a real Response: the same in every Node and jsdom version (CI included).
+const fakeLogoFetch = () => vi.fn(async () => ({ ok: true, status: 200, blob: async () => new Blob(['png'], { type: 'image/png' }) }))
+
 const club: ClubDto = {
   id: 'c1',
   name: 'Leuven Climbing',
@@ -38,7 +41,7 @@ describe('club logo (INC-73)', () => {
   })
 
   it('the avatar shows the logo instead of the colour, and the colour without one', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(new Blob(['png'], { type: 'image/png' }))))
+    vi.stubGlobal('fetch', fakeLogoFetch())
     const { rerender } = render(<ClubAvatar clubId="c-logo" name="Leuven Climbing" colour="green" logoVersion="1" token="tok" />)
     await waitFor(() => expect(screen.getByTestId('club-avatar-c-logo')).toHaveAttribute('src', 'blob:logo'))
     expect(fetch).toHaveBeenCalledWith('/api/clubs/c-logo/logo', { headers: { Authorization: 'Bearer tok' } })
@@ -71,7 +74,7 @@ describe('club logo (INC-73)', () => {
   })
 
   it('Remove brings the colour back', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(new Blob(['png'], { type: 'image/png' }))))
+    vi.stubGlobal('fetch', fakeLogoFetch())
     const user = userEvent.setup()
     const logoApi = { compress: vi.fn(), upload: vi.fn(), remove: vi.fn(async () => {}) }
     const onSaved = vi.fn()
