@@ -4,12 +4,14 @@
 // Baseline: 188,048 bytes gzipped (Node gzip, level 9), measured on develop 9704bfd, just before the Settings & themes work
 // (INC-51 to INC-59). The story allows at most ~40 KB growth, so the budget is 188,048 + 40,960 bytes.
 // Raise the budget only on purpose, in a reviewed change, and note why here.
+// 2026-12-18: raised by 60 KB (to 100 KB growth) at the product owner's request, to make room for the
+// Sprint 7 and 8 features (club details and logo, meetings, notifications, announcements, approvals).
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
 const BASELINE_BYTES = 188_048
-const ALLOWED_GROWTH_BYTES = 40 * 1024
+const ALLOWED_GROWTH_BYTES = 100 * 1024
 const BUDGET_BYTES = BASELINE_BYTES + ALLOWED_GROWTH_BYTES
 
 const assetsDir = join(import.meta.dirname, '..', 'dist', 'assets')
