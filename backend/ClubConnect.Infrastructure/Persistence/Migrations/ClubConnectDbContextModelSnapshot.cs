@@ -237,6 +237,28 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
                     b.ToTable("ClubInvites", (string)null);
                 });
 
+            modelBuilder.Entity("ClubConnect.Domain.Entities.ClubLogo", b =>
+                {
+                    b.Property<Guid>("ClubId")
+                        .HasColumnType("uuid");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("ClubId");
+
+                    b.ToTable("ClubLogos", (string)null);
+                });
+
             modelBuilder.Entity("ClubConnect.Domain.Entities.ClubTask", b =>
                 {
                     b.Property<Guid>("Id")
@@ -557,6 +579,15 @@ namespace ClubConnect.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Club");
+                });
+
+            modelBuilder.Entity("ClubConnect.Domain.Entities.ClubLogo", b =>
+                {
+                    b.HasOne("ClubConnect.Domain.Entities.Club", null)
+                        .WithOne()
+                        .HasForeignKey("ClubConnect.Domain.Entities.ClubLogo", "ClubId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ClubConnect.Domain.Entities.ClubTask", b =>

@@ -14,6 +14,8 @@ export interface ClubSwitcherDropdownProps {
   fullWidth?: boolean
   /** Redesign: with `fullWidth`, the trigger is a club card with this line under the name, e.g. "Club Admin, 5 members". */
   subtitle?: string
+  /** INC-73: to load the club logo. */
+  token?: string
 }
 
 export default function ClubSwitcherDropdown({
@@ -23,6 +25,7 @@ export default function ClubSwitcherDropdown({
   hideSingleIndicator = false,
   fullWidth = false,
   subtitle,
+  token,
 }: ClubSwitcherDropdownProps) {
   const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
@@ -145,7 +148,7 @@ export default function ClubSwitcherDropdown({
       >
         {fullWidth && activeClub ? (
           <>
-            <ClubAvatar clubId={activeClub.id} name={activeClub.name} size="sm" colour={activeClub.colour} />
+            <ClubAvatar clubId={activeClub.id} name={activeClub.name} size="sm" colour={activeClub.colour} logoVersion={activeClub.logoVersion} token={token} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold text-aurora-text">{activeClub.name}</span>
               {subtitle && <span className="block truncate text-xs text-aurora-text-secondary">{subtitle}</span>}

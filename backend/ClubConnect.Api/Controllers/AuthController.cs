@@ -72,7 +72,8 @@ public class AuthController(
         string? Address = null,
         string? Colour = null,
         string? ContactEmail = null,
-        string? Website = null);
+        string? Website = null,
+        string? LogoVersion = null);
 
     /// <summary>
     /// Authenticates a club member.
@@ -394,7 +395,8 @@ public class AuthController(
             m.Address,
             m.Colour,
             m.ContactEmail,
-            m.Website));
+            m.Website,
+            m.LogoVersion));
 
         return Ok(response);
     }

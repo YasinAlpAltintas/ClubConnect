@@ -57,6 +57,8 @@ export interface ClubSidebarProps {
   inviteCode?: string
   /** INC-71: admins open "Club details" from the sidebar. */
   onOpenClubDetails?: () => void
+  /** INC-73: to load the club logo. */
+  token?: string
 }
 
 /**
@@ -78,6 +80,7 @@ export default function ClubSidebar({
   memberCount,
   inviteCode,
   onOpenClubDetails,
+  token,
 }: ClubSidebarProps) {
   const { t } = useTranslation()
   const drawerRef = useRef<HTMLDivElement>(null)
@@ -120,10 +123,11 @@ export default function ClubSidebar({
         hideSingleIndicator
         fullWidth
         subtitle={clubSubtitle}
+        token={token}
       />
     ) : (
       <div className="flex items-center gap-2.5 rounded-xl border border-aurora-border bg-aurora-elevated/60 p-2">
-        {activeClubId && activeClubName && <ClubAvatar clubId={activeClubId} name={activeClubName} size="sm" colour={activeClub?.colour} />}
+        {activeClubId && activeClubName && <ClubAvatar clubId={activeClubId} name={activeClubName} size="sm" colour={activeClub?.colour} logoVersion={activeClub?.logoVersion} token={token} />}
         <span className="min-w-0 flex-1">
           <span data-testid="sidebar-club-name" className="block truncate text-sm font-semibold text-aurora-text">
             {activeClubName}
