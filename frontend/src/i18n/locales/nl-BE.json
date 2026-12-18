@@ -765,7 +765,8 @@
     "copy": "Kopiëren",
     "clubRole": "{{role}}",
     "clubRoleMembers_one": "{{role}}, {{count}} lid",
-    "clubRoleMembers_other": "{{role}}, {{count}} leden"
+    "clubRoleMembers_other": "{{role}}, {{count}} leden",
+    "clubSection": "Club"
   },
   "theme": {
     "names": {
@@ -928,6 +929,53 @@
       "open": "Het bestand kon niet worden geopend.",
       "remove": "Het bestand kon niet worden verwijderd.",
       "load": "De bestanden konden niet worden geladen."
+    }
+  },
+  "clubDetails": {
+    "title": "Clubgegevens",
+    "subtitle": "Leden zien deze gegevens op de clubpagina.",
+    "stepsLabel": "Stappen",
+    "step1": "Stap 1: basis",
+    "step2": "Stap 2: uitzicht en contact",
+    "next": "Volgende",
+    "back": "Terug",
+    "save": "Gegevens opslaan",
+    "saving": "Opslaan…",
+    "saved": "De clubgegevens zijn opgeslagen.",
+    "type": "Soort club",
+    "types": {
+      "sport": "Sport",
+      "study": "Studentenvereniging",
+      "culture": "Cultuur",
+      "other": "Andere"
+    },
+    "address": "Adres",
+    "addressHint": "Waar de club samenkomt. Leden zien het op de clubpagina.",
+    "colour": "Clubkleur",
+    "colourHint": "(gebruikt tot er een logo is)",
+    "colours": {
+      "indigo": "Indigo",
+      "sky": "Hemelsblauw",
+      "orange": "Oranje",
+      "teal": "Petrol",
+      "green": "Groen",
+      "pink": "Roze"
+    },
+    "contactEmail": "Contactadres",
+    "website": "Website",
+    "optional": "(optioneel)",
+    "open": "Clubgegevens",
+    "errors": {
+      "required": "Een clubnaam is verplicht.",
+      "name_min": "De clubnaam moet minstens 2 tekens hebben.",
+      "name_max": "De clubnaam mag niet langer zijn dan 100 tekens.",
+      "type_required": "Kies het soort club.",
+      "address_required": "Vul het adres in waar de club samenkomt.",
+      "address_max": "Het adres mag niet langer zijn dan 200 tekens.",
+      "desc_max": "De beschrijving mag niet langer zijn dan 500 tekens.",
+      "email_required": "Vul een contactadres in.",
+      "email_invalid": "Vul een geldig e-mailadres in, bijvoorbeeld bestuur@mijnclub.be.",
+      "website_invalid": "Vul een geldige website in, bijvoorbeeld https://mijnclub.be."
     }
   }
 }

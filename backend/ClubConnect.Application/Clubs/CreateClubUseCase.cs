@@ -1,4 +1,5 @@
 using ClubConnect.Domain.Abstractions;
+using ClubConnect.Domain.Entities;
 
 namespace ClubConnect.Application.Clubs;
 
@@ -44,6 +45,12 @@ public sealed class CreateClubUseCase(IClubRepository clubRepository)
             return CreateClubOutcome.InvalidInput($"Club description cannot exceed {MaxDescriptionLength} characters.");
         }
 
+        var details = ClubDetailRules.Resolve(command.Type, command.Address, command.Colour, command.ContactEmail, command.Website);
+        if (details.Error is not null)
+        {
+            return CreateClubOutcome.InvalidInput(details.Error);
+        }
+
         try
         {
             var club = await clubRepository.CreateClubWithAdminAsync(
@@ -51,6 +58,15 @@ public sealed class CreateClubUseCase(IClubRepository clubRepository)
                 trimmedDescription,
                 command.AdminMemberId,
                 cancellationToken).ConfigureAwait(false);
+
+            // INC-71: the details are saved right after the club itself.
+            if (details.Type is not null || details.Address is not null || details.Colour is not null
+                || details.ContactEmail is not null || details.Website is not null)
+            {
+                await clubRepository.UpdateClubDetailsAsync(club.Id, new ClubDetails(
+                    club.Name, club.Description, details.Type, details.Address, details.Colour, details.ContactEmail, details.Website),
+                    cancellationToken).ConfigureAwait(false);
+            }
 
             var initialInviteCode = club.Invites.FirstOrDefault()?.Code;
 

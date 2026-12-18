@@ -95,6 +95,13 @@ public class ClubConnectDbContext : DbContext
             entity.Property(c => c.Description)
                 .HasMaxLength(500);
 
+            // INC-71: optional club details; clubs made before them keep working.
+            entity.Property(c => c.Type).HasMaxLength(16);
+            entity.Property(c => c.Address).HasMaxLength(ClubConnect.Domain.Entities.ClubDetailRules.MaxAddressLength);
+            entity.Property(c => c.Colour).HasMaxLength(16);
+            entity.Property(c => c.ContactEmail).HasMaxLength(ClubConnect.Domain.Entities.ClubDetailRules.MaxEmailLength);
+            entity.Property(c => c.Website).HasMaxLength(ClubConnect.Domain.Entities.ClubDetailRules.MaxWebsiteLength);
+
             entity.Property(c => c.CreatedAtUtc)
                 .IsRequired();
 

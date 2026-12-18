@@ -14,6 +14,21 @@ public class Club
     /// <summary>Optional summary or mission statement of the club.</summary>
     public string? Description { get; set; }
 
+    /// <summary>INC-71: "sport", "study", "culture" or "other".</summary>
+    public string? Type { get; set; }
+
+    /// <summary>INC-71: where the club meets.</summary>
+    public string? Address { get; set; }
+
+    /// <summary>INC-71: the colour of the club avatar until there is a logo ("indigo", "sky", ...).</summary>
+    public string? Colour { get; set; }
+
+    /// <summary>INC-71: the address members can write to.</summary>
+    public string? ContactEmail { get; set; }
+
+    /// <summary>INC-71: the club's own website.</summary>
+    public string? Website { get; set; }
+
     /// <summary>Timestamp when the club was created in UTC.</summary>
     public DateTimeOffset CreatedAtUtc { get; init; } = DateTimeOffset.UtcNow;
 

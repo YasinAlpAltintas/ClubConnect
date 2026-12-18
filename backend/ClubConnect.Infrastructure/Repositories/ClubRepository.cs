@@ -114,6 +114,25 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
         }
     }
 
+    public async Task<Club?> UpdateClubDetailsAsync(Guid clubId, ClubDetails details, CancellationToken cancellationToken)
+    {
+        var club = await context.Clubs.FirstOrDefaultAsync(c => c.Id == clubId, cancellationToken).ConfigureAwait(false);
+        if (club is null)
+        {
+            return null;
+        }
+
+        club.Name = details.Name;
+        club.Description = details.Description;
+        club.Type = details.Type;
+        club.Address = details.Address;
+        club.Colour = details.Colour;
+        club.ContactEmail = details.ContactEmail;
+        club.Website = details.Website;
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return club;
+    }
+
     public async Task<IReadOnlyList<ClubMembershipSummary>> GetClubsForMemberAsync(
         Guid memberId,
         CancellationToken cancellationToken)
@@ -127,6 +146,11 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
                 m.ClubId,
                 Name = m.Club!.Name,
                 Description = m.Club.Description,
+                m.Club.Type,
+                m.Club.Address,
+                m.Club.Colour,
+                m.Club.ContactEmail,
+                m.Club.Website,
                 Role = m.Role,
                 InviteCode = m.Role == "Club Admin"
                     ? m.Club.Invites.Where(i => i.IsActive).Select(i => i.Code).FirstOrDefault()
@@ -141,7 +165,12 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
                 m.Name,
                 m.Description,
                 m.Role,
-                m.InviteCode))
+                m.InviteCode,
+                m.Type,
+                m.Address,
+                m.Colour,
+                m.ContactEmail,
+                m.Website))
             .ToList();
     }
 
@@ -158,6 +187,11 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
                 m.ClubId,
                 Name = m.Club!.Name,
                 Description = m.Club.Description,
+                m.Club.Type,
+                m.Club.Address,
+                m.Club.Colour,
+                m.Club.ContactEmail,
+                m.Club.Website,
                 Role = m.Role,
                 InviteCode = m.Role == "Club Admin"
                     ? m.Club.Invites.Where(i => i.IsActive).Select(i => i.Code).FirstOrDefault()
@@ -176,7 +210,12 @@ public sealed class ClubRepository(ClubConnectDbContext context) : IClubReposito
             membership.Name,
             membership.Description,
             membership.Role,
-            membership.InviteCode);
+            membership.InviteCode,
+            membership.Type,
+            membership.Address,
+            membership.Colour,
+            membership.ContactEmail,
+            membership.Website);
     }
 
     public Task<Club?> GetByIdAsync(Guid clubId, CancellationToken cancellationToken)

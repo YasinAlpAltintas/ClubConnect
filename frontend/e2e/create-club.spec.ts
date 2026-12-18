@@ -82,15 +82,24 @@ test.describe('INC-11: Create New Club', () => {
       /Create New Club|Nieuwe club oprichten/i,
     )
 
-    // Attempt to submit with empty name -> client validation error
-    await dialog.getByRole('button', { name: /Create Club|Club aanmaken/i }).click()
-    const errorAlert = dialog.getByRole('alert')
-    await expect(errorAlert).toBeVisible()
-    await expect(errorAlert).toContainText(/required|verplicht/i)
+    // INC-71, step 1: Next with nothing filled in shows a message per field.
+    await dialog.getByTestId('create-club-next').click()
+    await expect(dialog.getByRole('alert').first()).toContainText(/required|verplicht/i)
+    await expect(dialog.getByText('Enter the address where the club meets.')).toBeVisible()
 
-    // Fill valid club name & description
     await page.fill('#club-name', 'Leuven Coding Society')
+    await dialog.locator('label', { has: page.getByTestId('club-type-study') }).click()
+    await page.fill('#club-address', 'Agora, Leuven')
+    await dialog.getByTestId('create-club-next').click()
+
+    // Step 2: Back keeps step 1 filled in.
+    await dialog.getByTestId('create-club-back').click()
+    await expect(page.locator('#club-name')).toHaveValue('Leuven Coding Society')
+    await dialog.getByTestId('create-club-next').click()
+
     await page.fill('#club-description', 'Community of student developers and designers')
+    await dialog.locator('label', { has: page.getByTestId('club-colour-teal') }).click()
+    await expect(page.locator('#club-contact-email')).not.toHaveValue('')
 
     // Submit form
     await dialog.getByRole('button', { name: /Create Club|Club aanmaken/i }).click()
