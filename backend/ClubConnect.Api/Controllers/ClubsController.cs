@@ -42,7 +42,22 @@ public class ClubsController(
     /// <summary>Request body for <c>POST /api/clubs</c>.</summary>
     public sealed record CreateClubRequest(
         [property: JsonPropertyName("name")] string? Name,
-        [property: JsonPropertyName("description")] string? Description = null);
+        [property: JsonPropertyName("description")] string? Description = null,
+        [property: JsonPropertyName("type")] string? Type = null,
+        [property: JsonPropertyName("address")] string? Address = null,
+        [property: JsonPropertyName("colour")] string? Colour = null,
+        [property: JsonPropertyName("contactEmail")] string? ContactEmail = null,
+        [property: JsonPropertyName("website")] string? Website = null);
+
+    /// <summary>Request body for <c>PUT /api/clubs/{id}/details</c> (INC-71).</summary>
+    public sealed record UpdateClubDetailsRequest(
+        [property: JsonPropertyName("name")] string? Name,
+        [property: JsonPropertyName("description")] string? Description = null,
+        [property: JsonPropertyName("type")] string? Type = null,
+        [property: JsonPropertyName("address")] string? Address = null,
+        [property: JsonPropertyName("colour")] string? Colour = null,
+        [property: JsonPropertyName("contactEmail")] string? ContactEmail = null,
+        [property: JsonPropertyName("website")] string? Website = null);
 
     /// <summary>Response body for <c>POST /api/clubs</c>.</summary>
     public sealed record CreateClubResponse(
@@ -100,6 +115,11 @@ public class ClubsController(
         {
             Name = request?.Name ?? string.Empty,
             Description = request?.Description,
+            Type = request?.Type,
+            Address = request?.Address,
+            Colour = request?.Colour,
+            ContactEmail = request?.ContactEmail,
+            Website = request?.Website,
             AdminMemberId = validation.MemberId.Value
         };
 
@@ -213,6 +233,60 @@ public class ClubsController(
 
         var clubs = await clubRepository.GetClubsForMemberAsync(validation.MemberId.Value, cancellationToken).ConfigureAwait(false);
         return Ok(clubs);
+    }
+
+    /// <summary>
+    /// "Club details" (INC-71): Club Admins change the club's name, description, type, address,
+    /// colour, contact email and website. 200 → the club as the admin sees it · 400 → invalid ·
+    /// 401 → unauthenticated · 403 → not a Club Admin · 404 → club not found.
+    /// </summary>
+    [HttpPut("{id:guid}/details")]
+    public async Task<IActionResult> UpdateClubDetails(
+        [FromRoute] Guid id,
+        [FromBody] UpdateClubDetailsRequest request,
+        [FromServices] UpdateClubDetailsUseCase updateClubDetailsUseCase,
+        CancellationToken cancellationToken)
+    {
+        var authHeader = Request?.Headers.Authorization.ToString();
+        if (string.IsNullOrWhiteSpace(authHeader) || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        {
+            return Unauthorized(new { error = "unauthorized", detail = "Authorization header is missing or malformed." });
+        }
+
+        var validation = _jwtTokenService.ValidateToken(authHeader["Bearer ".Length..].Trim());
+        if (validation.Status == JwtValidationStatus.Expired)
+        {
+            return Unauthorized(new { error = "token_expired", detail = "The session has expired. Please log in again." });
+        }
+
+        if (validation.Status != JwtValidationStatus.Valid || validation.MemberId is null)
+        {
+            return Unauthorized(new { error = "invalid_token", detail = "The provided token is invalid." });
+        }
+
+        if (request is null)
+        {
+            return BadRequest(new { error = "invalid_input", detail = "Request body is required." });
+        }
+
+        var outcome = await updateClubDetailsUseCase.ExecuteAsync(new UpdateClubDetailsCommand(
+            id, validation.MemberId.Value, request.Name, request.Description, request.Type, request.Address,
+            request.Colour, request.ContactEmail, request.Website), cancellationToken).ConfigureAwait(false);
+
+        if (outcome.Status != UpdateClubDetailsStatus.Success)
+        {
+            return outcome.Status switch
+            {
+                UpdateClubDetailsStatus.InvalidInput => BadRequest(new { error = "invalid_input", detail = outcome.Error }),
+                UpdateClubDetailsStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { error = "forbidden", detail = outcome.Error }),
+                _ => NotFound(new { error = "not_found", detail = outcome.Error }),
+            };
+        }
+
+        var summary = clubRepository is null
+            ? null
+            : await clubRepository.GetClubForMemberAsync(id, validation.MemberId.Value, cancellationToken).ConfigureAwait(false);
+        return Ok(summary);
     }
 
     /// <summary>

@@ -89,4 +89,17 @@ describe('ClubSidebar (INC-63)', () => {
       await i18n.changeLanguage('en')
     }
   })
+
+  it('admins open Club details from the sidebar; members do not see it (INC-71)', async () => {
+    const user = userEvent.setup()
+    const onOpenClubDetails = vi.fn()
+    renderSidebar({ onOpenClubDetails })
+    await user.click(screen.getByTestId('sidebar-club-details'))
+    expect(onOpenClubDetails).toHaveBeenCalledOnce()
+  })
+
+  it('members do not see Club details (INC-71)', () => {
+    renderSidebar({ isAdmin: false, onOpenClubDetails: vi.fn() })
+    expect(screen.queryByTestId('sidebar-club-details')).not.toBeInTheDocument()
+  })
 })

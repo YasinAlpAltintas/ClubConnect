@@ -67,7 +67,12 @@ public class AuthController(
         string Name,
         string Description,
         string Role,
-        string? InviteCode = null);
+        string? InviteCode = null,
+        string? Type = null,
+        string? Address = null,
+        string? Colour = null,
+        string? ContactEmail = null,
+        string? Website = null);
 
     /// <summary>
     /// Authenticates a club member.
@@ -384,7 +389,12 @@ public class AuthController(
             m.Name,
             m.Description ?? string.Empty,
             m.Role,
-            m.InviteCode));
+            m.InviteCode,
+            m.Type,
+            m.Address,
+            m.Colour,
+            m.ContactEmail,
+            m.Website));
 
         return Ok(response);
     }

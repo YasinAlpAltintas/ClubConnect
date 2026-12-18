@@ -145,7 +145,7 @@ export default function ClubSwitcherDropdown({
       >
         {fullWidth && activeClub ? (
           <>
-            <ClubAvatar clubId={activeClub.id} name={activeClub.name} size="sm" />
+            <ClubAvatar clubId={activeClub.id} name={activeClub.name} size="sm" colour={activeClub.colour} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold text-aurora-text">{activeClub.name}</span>
               {subtitle && <span className="block truncate text-xs text-aurora-text-secondary">{subtitle}</span>}

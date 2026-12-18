@@ -10,7 +10,7 @@ import {
   updateMemberProfile,
   type ClubDto,
 } from '../lib/api'
-import { createClubSchema } from '../schemas/club'
+import ClubDetailsFields, { validateClubDetails, type ClubDetailsErrors, type ClubDetailsValues } from '../components/ClubDetailsFields'
 import { inviteCodeSchema } from '../schemas/invite'
 import UserMenu from '../components/UserMenu'
 import { AppHeader, Badge, Button, Card, Modal } from '../components/ui'
@@ -54,9 +54,19 @@ export default function LobbyPage({
   const [emptySuccessMessage, setEmptySuccessMessage] = useState<string | null>(null)
 
   // Create club form state
-  const [clubName, setClubName] = useState('')
-  const [clubDescription, setClubDescription] = useState('')
-  const [nameError, setNameError] = useState<string | null>(null)
+  // INC-71: creating a club takes two steps; Back keeps what was filled in.
+  const emptyClub = (): ClubDetailsValues => ({
+    name: '',
+    type: '',
+    address: '',
+    description: '',
+    colour: 'indigo',
+    contactEmail: member.email ?? '',
+    website: '',
+  })
+  const [clubValues, setClubValues] = useState<ClubDetailsValues>(emptyClub)
+  const [clubErrors, setClubErrors] = useState<ClubDetailsErrors>({})
+  const [createStep, setCreateStep] = useState<1 | 2>(1)
   const [formError, setFormError] = useState<string | null>(null)
   const [isCreating, setIsCreating] = useState(false)
 
@@ -181,9 +191,9 @@ export default function LobbyPage({
   function closeModal() {
     if (isCreating || isJoiningModal) return
     setModalType(null)
-    setClubName('')
-    setClubDescription('')
-    setNameError(null)
+    setClubValues(emptyClub())
+    setClubErrors({})
+    setCreateStep(1)
     setFormError(null)
     setModalInviteCode('')
     setModalCodeError(null)
@@ -192,18 +202,20 @@ export default function LobbyPage({
 
   async function handleCreateClubSubmit(e: React.FormEvent) {
     e.preventDefault()
-    setNameError(null)
     setFormError(null)
 
-    const parsed = createClubSchema.safeParse({
-      name: clubName,
-      description: clubDescription || undefined,
-    })
+    // Step 1: name, type and address; Next only when they are fine.
+    if (createStep === 1) {
+      const errors = validateClubDetails(clubValues, 1)
+      setClubErrors(errors)
+      if (Object.keys(errors).length === 0) setCreateStep(2)
+      return
+    }
 
-    if (!parsed.success) {
-      const issue = parsed.error.issues[0]
-      const errorKey = issue?.message ?? 'required'
-      setNameError(t(`lobby.createModal.errors.${errorKey}`, { defaultValue: errorKey }))
+    const errors = validateClubDetails(clubValues, 'all')
+    setClubErrors(errors)
+    if (Object.keys(errors).length > 0) {
+      if (errors.name || errors.type || errors.address) setCreateStep(1)
       return
     }
 
@@ -212,8 +224,13 @@ export default function LobbyPage({
     try {
       const created = await createClub(
         {
-          name: parsed.data.name,
-          description: parsed.data.description,
+          name: clubValues.name.trim(),
+          description: clubValues.description.trim() || undefined,
+          type: clubValues.type || undefined,
+          address: clubValues.address.trim(),
+          colour: clubValues.colour,
+          contactEmail: clubValues.contactEmail.trim(),
+          website: clubValues.website.trim() || undefined,
         },
         member.token,
       )
@@ -222,14 +239,14 @@ export default function LobbyPage({
       setActiveClubId(created.id)
 
       setModalType(null)
-      setClubName('')
-      setClubDescription('')
-      setNameError(null)
+      setClubValues(emptyClub())
+      setClubErrors({})
+      setCreateStep(1)
       setFormError(null)
     } catch (err: unknown) {
       if (err instanceof CreateClubApiException) {
         if (err.apiError.code === 'validation') {
-          setNameError(err.apiError.message ?? t('lobby.createModal.errors.required'))
+          setFormError(err.apiError.message ?? t('lobby.createModal.apiError'))
         } else if (err.apiError.code === 'unauthorized') {
           onSessionExpired?.()
         } else {
@@ -531,7 +548,7 @@ export default function LobbyPage({
                     style={{ '--i': index } as React.CSSProperties}
                   >
                     <div className="flex items-start gap-4">
-                      <ClubAvatar clubId={club.id} name={club.name} />
+                      <ClubAvatar clubId={club.id} name={club.name} colour={club.colour} />
                       <div className="min-w-0 flex-1">
                         <h3 className="text-lg font-semibold leading-snug text-aurora-text">
                           {/* The whole card opens the club (INC-69): this button stretches over the card. */}
@@ -664,59 +681,53 @@ export default function LobbyPage({
               </button>
             </div>
 
-            <form onSubmit={handleCreateClubSubmit} className="mt-6 space-y-4">
+            <form onSubmit={handleCreateClubSubmit} noValidate className="mt-6 space-y-4">
               {formError && (
                 <div role="alert" className="rounded-xl bg-aurora-danger/10 p-3.5 text-sm text-aurora-danger-bright ring-1 ring-aurora-danger/20">
                   {formError}
                 </div>
               )}
 
-              <div>
-                <label htmlFor="club-name" className="block text-sm font-medium text-aurora-text">
-                  {t('lobby.createModal.nameLabel')} <span className="text-aurora-danger-bright">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="club-name"
-                  value={clubName}
-                  onChange={(e) => {
-                    setClubName(e.target.value)
-                    if (nameError) setNameError(null)
-                  }}
-                  disabled={isCreating}
-                  placeholder={t('lobby.createModal.namePlaceholder')}
-                  aria-invalid={Boolean(nameError)}
-                  aria-describedby={nameError ? 'club-name-error' : undefined}
-                  className="mt-1.5 block w-full rounded-xl border border-aurora-border bg-aurora-bg px-3.5 py-2.5 text-sm text-aurora-text placeholder:text-aurora-text-muted focus:border-aurora-primary focus:outline-none focus:ring-2 focus:ring-aurora-primary/30 disabled:opacity-50"
-                />
-                {nameError && (
-                  <p id="club-name-error" role="alert" className="mt-1.5 text-xs font-medium text-aurora-danger-bright">
-                    {nameError}
-                  </p>
-                )}
-              </div>
+              {/* INC-71: step 1 of 2, step 2 of 2 */}
+              <ol data-testid="create-club-steps" className="flex gap-2 text-xs font-medium" aria-label={t('clubDetails.stepsLabel')}>
+                {([1, 2] as const).map((step) => (
+                  <li
+                    key={step}
+                    aria-current={createStep === step ? 'step' : undefined}
+                    className={`flex-1 border-t-2 pt-2 ${createStep >= step ? 'border-aurora-primary text-aurora-link' : 'border-aurora-border text-aurora-text-secondary'}`}
+                  >
+                    {t(`clubDetails.step${step}`)}
+                  </li>
+                ))}
+              </ol>
 
-              <div>
-                <label htmlFor="club-description" className="block text-sm font-medium text-aurora-text">
-                  {t('lobby.createModal.descLabel')}
-                </label>
-                <textarea
-                  id="club-description"
-                  rows={3}
-                  value={clubDescription}
-                  onChange={(e) => setClubDescription(e.target.value)}
-                  disabled={isCreating}
-                  placeholder={t('lobby.createModal.descPlaceholder')}
-                  className="mt-1.5 block w-full rounded-xl border border-aurora-border bg-aurora-bg px-3.5 py-2.5 text-sm text-aurora-text placeholder:text-aurora-text-muted focus:border-aurora-primary focus:outline-none focus:ring-2 focus:ring-aurora-primary/30 disabled:opacity-50"
-                />
-              </div>
+              <ClubDetailsFields
+                values={clubValues}
+                onChange={(next) => {
+                  setClubValues(next)
+                  if (Object.keys(clubErrors).length > 0) setClubErrors({})
+                }}
+                errors={clubErrors}
+                show={createStep}
+                disabled={isCreating}
+              />
 
               <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                <Button variant="subtle" size="lg" onClick={closeModal} disabled={isCreating}>
-                  {t('lobby.createModal.cancel')}
-                </Button>
-                <Button type="submit" size="lg" loading={isCreating}>
-                  {isCreating ? t('lobby.createModal.submitting') : t('lobby.createModal.submit')}
+                {createStep === 1 ? (
+                  <Button variant="subtle" size="lg" onClick={closeModal} disabled={isCreating}>
+                    {t('lobby.createModal.cancel')}
+                  </Button>
+                ) : (
+                  <Button variant="subtle" size="lg" data-testid="create-club-back" onClick={() => setCreateStep(1)} disabled={isCreating}>
+                    {t('clubDetails.back')}
+                  </Button>
+                )}
+                <Button type="submit" size="lg" loading={isCreating} data-testid="create-club-next">
+                  {createStep === 1
+                    ? t('clubDetails.next')
+                    : isCreating
+                      ? t('lobby.createModal.submitting')
+                      : t('lobby.createModal.submit')}
                 </Button>
               </div>
             </form>

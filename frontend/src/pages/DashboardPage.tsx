@@ -20,6 +20,7 @@ import { Alert, AppHeader, Badge, Button, PageHeader, Spinner } from '../compone
 import InviteCodeCard from '../components/InviteCodeCard'
 import SiteFooter from '../components/SiteFooter'
 import OverviewStats from '../components/OverviewStats'
+import ClubDetailsDialog from '../components/ClubDetailsDialog'
 import UserMenu from '../components/UserMenu'
 
 type DashboardSubView = 'overview' | 'members' | 'calendar' | 'tasks' | 'inventory'
@@ -78,6 +79,8 @@ export default function DashboardPage({
   const [demotingMemberId, setDemotingMemberId] = useState<string | null>(null)
   const [demoteNotification, setDemoteNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
   const [isCreateTaskOpen, setIsCreateTaskOpen] = useState(false)
+  // INC-71: "Club details" for admins.
+  const [isClubDetailsOpen, setIsClubDetailsOpen] = useState(false)
   // INC-75: a new task can start linked to an event; an existing task can be edited.
   const [newTaskEventId, setNewTaskEventId] = useState<string | undefined>(undefined)
   const [editTaskId, setEditTaskId] = useState<string | null>(null)
@@ -112,6 +115,7 @@ export default function DashboardPage({
   const {
     data: clubs = initialClubs ?? [],
     isLoading: isLoadingClubs,
+    refetch: refetchClubs,
   } = useQuery({
     queryKey: ['memberClubs', member.token],
     queryFn: () => getMemberClubs(member.token),
@@ -131,6 +135,7 @@ export default function DashboardPage({
     data: clubDetails,
     isLoading: isLoadingDetails,
     error: detailsError,
+    refetch: refetchClubDetails,
   } = useQuery({
     queryKey: ['clubDetails', targetClubId, member.token],
     queryFn: () => getClubDetails(targetClubId!, member.token),
@@ -463,6 +468,7 @@ export default function DashboardPage({
           onCloseDrawer={closeDrawer}
           memberCount={hasClubMembers ? clubMembers.length : undefined}
           inviteCode={isClubAdmin ? currentClub?.inviteCode : undefined}
+          onOpenClubDetails={isClubAdmin ? () => setIsClubDetailsOpen(true) : undefined}
         />
         <div className="flex min-w-0 flex-1 flex-col">
         <div key={subView} className="flex min-w-0 flex-1 animate-page-enter flex-col">
@@ -714,6 +720,23 @@ export default function DashboardPage({
                         {currentClub.description}
                       </p>
                     )}
+                    {/* INC-71: type, where the club meets, and how to reach it. */}
+                    {(currentClub.type || currentClub.address || currentClub.contactEmail || currentClub.website) && (
+                      <p data-testid="dashboard-club-meta" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-aurora-text-secondary">
+                        {currentClub.type && <span>{t(`clubDetails.types.${currentClub.type}`)}</span>}
+                        {currentClub.address && <span>{currentClub.address}</span>}
+                        {currentClub.contactEmail && (
+                          <a href={`mailto:${currentClub.contactEmail}`} className="text-aurora-link hover:underline">
+                            {currentClub.contactEmail}
+                          </a>
+                        )}
+                        {currentClub.website && (
+                          <a href={currentClub.website} target="_blank" rel="noopener noreferrer" className="text-aurora-link hover:underline">
+                            {currentClub.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                          </a>
+                        )}
+                      </p>
+                    )}
                   </div>
                   {currentClub.role && (
                     <Badge data-testid="dashboard-role-badge" tone={currentClub.role === 'Club Admin' ? 'warning' : 'primary'} className="self-start">
@@ -767,6 +790,19 @@ export default function DashboardPage({
         <SiteFooter variant="app" />
         </div>
       </div>
+
+      {isClubDetailsOpen && currentClub && (
+        <ClubDetailsDialog
+          club={currentClub}
+          token={member.token}
+          onClose={() => setIsClubDetailsOpen(false)}
+          onSaved={() => {
+            setIsClubDetailsOpen(false)
+            void refetchClubs()
+            void refetchClubDetails()
+          }}
+        />
+      )}
 
       {/* Task window with its discussion (INC-39), opened from the board or from My tasks (INC-20). */}
       {currentClub && openTask && (subView === 'tasks' || subView === 'overview' || subView === 'calendar') && (

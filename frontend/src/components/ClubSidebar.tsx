@@ -55,6 +55,8 @@ export interface ClubSidebarProps {
   memberCount?: number
   /** Redesign: admins see the invite code at the bottom of the sidebar. */
   inviteCode?: string
+  /** INC-71: admins open "Club details" from the sidebar. */
+  onOpenClubDetails?: () => void
 }
 
 /**
@@ -75,6 +77,7 @@ export default function ClubSidebar({
   onCloseDrawer,
   memberCount,
   inviteCode,
+  onOpenClubDetails,
 }: ClubSidebarProps) {
   const { t } = useTranslation()
   const drawerRef = useRef<HTMLDivElement>(null)
@@ -120,7 +123,7 @@ export default function ClubSidebar({
       />
     ) : (
       <div className="flex items-center gap-2.5 rounded-xl border border-aurora-border bg-aurora-elevated/60 p-2">
-        {activeClubId && activeClubName && <ClubAvatar clubId={activeClubId} name={activeClubName} size="sm" />}
+        {activeClubId && activeClubName && <ClubAvatar clubId={activeClubId} name={activeClubName} size="sm" colour={activeClub?.colour} />}
         <span className="min-w-0 flex-1">
           <span data-testid="sidebar-club-name" className="block truncate text-sm font-semibold text-aurora-text">
             {activeClubName}
@@ -132,6 +135,34 @@ export default function ClubSidebar({
   }
 
   const inviteCard = inviteCode ? <InviteCodeCard code={inviteCode} role="Club Admin" variant="sidebar" /> : null
+
+  // INC-71: "Club details" under a small "Club" heading, for admins.
+  function renderClubLinks(compact: boolean, idPrefix: string, onAfter?: () => void) {
+    if (!isAdmin || !onOpenClubDetails) return null
+    const label = t('clubDetails.open')
+    return (
+      <div className="mt-3">
+        {!compact && <p className="px-3 pb-1 text-xs font-medium text-aurora-text-secondary">{t('sidebar.clubSection')}</p>}
+        <button
+          type="button"
+          data-testid={`${idPrefix}-club-details`}
+          aria-label={compact ? label : undefined}
+          title={compact ? label : undefined}
+          onClick={() => {
+            onOpenClubDetails()
+            onAfter?.()
+          }}
+          className={cn(
+            'flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-[15px] font-medium text-aurora-text-secondary transition-colors hover:bg-aurora-elevated hover:text-aurora-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-primary',
+            compact && 'justify-center px-0',
+          )}
+        >
+          <Icon d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          {!compact && <span className="truncate">{label}</span>}
+        </button>
+      </div>
+    )
+  }
 
   function renderNav(compact: boolean, idPrefix: string, onAfterNavigate?: () => void) {
     return (
@@ -186,6 +217,7 @@ export default function ClubSidebar({
           {renderClub(collapsed)}
           <nav aria-label={t('sidebar.modules')}>
             {renderNav(collapsed, 'sidebar-nav')}
+            {renderClubLinks(collapsed, 'sidebar')}
           </nav>
           {/* Redesign: the invite code and the collapse button sit at the bottom. */}
           <div className="mt-auto flex flex-col gap-2">
@@ -237,7 +269,10 @@ export default function ClubSidebar({
                 <Icon d="M6 6l12 12M18 6 6 18" className="h-4 w-4" />
               </button>
             </div>
-            <nav aria-label={t('sidebar.modules')}>{renderNav(false, 'drawer-nav', onCloseDrawer)}</nav>
+            <nav aria-label={t('sidebar.modules')}>
+              {renderNav(false, 'drawer-nav', onCloseDrawer)}
+              {renderClubLinks(false, 'drawer', onCloseDrawer)}
+            </nav>
             {inviteCode && <div className="mt-auto">{inviteCard}</div>}
           </div>
         </div>

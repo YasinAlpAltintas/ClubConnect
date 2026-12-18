@@ -35,7 +35,22 @@ public sealed record ClubMembershipSummary(
     string Name,
     string? Description,
     string Role,
-    string? InviteCode = null);
+    string? InviteCode = null,
+    string? Type = null,
+    string? Address = null,
+    string? Colour = null,
+    string? ContactEmail = null,
+    string? Website = null);
+
+/// <summary>The details of a club that its admins can change (INC-71, "Club details").</summary>
+public sealed record ClubDetails(
+    string Name,
+    string? Description,
+    string? Type,
+    string? Address,
+    string? Colour,
+    string? ContactEmail,
+    string? Website);
 
 /// <summary>
 /// Detailed representation of a member in a club workspace for administration overviews.
@@ -61,6 +76,12 @@ public interface IClubRepository
         string name,
         string? description,
         Guid adminMemberId,
+        CancellationToken cancellationToken);
+
+    /// <summary>Saves the club's details (INC-71); null when the club does not exist.</summary>
+    Task<Club?> UpdateClubDetailsAsync(
+        Guid clubId,
+        ClubDetails details,
         CancellationToken cancellationToken);
 
     /// <summary>

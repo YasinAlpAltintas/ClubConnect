@@ -765,7 +765,8 @@
     "copy": "Copy",
     "clubRole": "{{role}}",
     "clubRoleMembers_one": "{{role}}, {{count}} member",
-    "clubRoleMembers_other": "{{role}}, {{count}} members"
+    "clubRoleMembers_other": "{{role}}, {{count}} members",
+    "clubSection": "Club"
   },
   "theme": {
     "names": {
@@ -928,6 +929,53 @@
       "open": "The file could not be opened.",
       "remove": "The file could not be removed.",
       "load": "The files could not be loaded."
+    }
+  },
+  "clubDetails": {
+    "title": "Club details",
+    "subtitle": "Members see these details on the club page.",
+    "stepsLabel": "Steps",
+    "step1": "Step 1: basics",
+    "step2": "Step 2: look and contact",
+    "next": "Next",
+    "back": "Back",
+    "save": "Save details",
+    "saving": "Saving…",
+    "saved": "The club details are saved.",
+    "type": "Type of club",
+    "types": {
+      "sport": "Sport",
+      "study": "Study association",
+      "culture": "Culture",
+      "other": "Other"
+    },
+    "address": "Address",
+    "addressHint": "Where the club meets. Shown to members on the club page.",
+    "colour": "Club colour",
+    "colourHint": "(used until there is a logo)",
+    "colours": {
+      "indigo": "Indigo",
+      "sky": "Sky blue",
+      "orange": "Orange",
+      "teal": "Teal",
+      "green": "Green",
+      "pink": "Pink"
+    },
+    "contactEmail": "Contact email",
+    "website": "Website",
+    "optional": "(optional)",
+    "open": "Club details",
+    "errors": {
+      "required": "Club name is required.",
+      "name_min": "Club name must be at least 2 characters.",
+      "name_max": "Club name cannot be longer than 100 characters.",
+      "type_required": "Choose the type of club.",
+      "address_required": "Enter the address where the club meets.",
+      "address_max": "The address cannot be longer than 200 characters.",
+      "desc_max": "The description cannot be longer than 500 characters.",
+      "email_required": "Enter a contact email address.",
+      "email_invalid": "Enter a valid email address, for example board@myclub.be.",
+      "website_invalid": "Enter a valid website, for example https://myclub.be."
     }
   }
 }

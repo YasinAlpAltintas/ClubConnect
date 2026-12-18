@@ -114,6 +114,14 @@ describe('LobbyPage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  // INC-71: step 1 (name, type, address), then Next.
+  async function fillStepOne(user: ReturnType<typeof userEvent.setup>, name: string) {
+    await user.type(screen.getByLabelText(/Club Name/i), name)
+    await user.click(screen.getByText('Sport'))
+    await user.type(screen.getByLabelText(/^Address/), 'Sportkot, Leuven')
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+  }
+
   it('opens create new club modal, validates input, and cancels cleanly', async () => {
     const user = userEvent.setup()
     renderLobbyPage({ member: dummyMember, onLogout: vi.fn(), initialClubs: [] })
@@ -125,8 +133,10 @@ describe('LobbyPage', () => {
     expect(dialog).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Create New Club' })).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Create Club' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('Club name is required.')
+    // INC-71: step 1 asks name, type and address, each with its own message.
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    const alerts = screen.getAllByRole('alert').map((a) => a.textContent)
+    expect(alerts).toEqual(['Club name is required.', 'Choose the type of club.', 'Enter the address where the club meets.'])
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -146,18 +156,40 @@ describe('LobbyPage', () => {
     const createButtons = screen.getAllByRole('button', { name: /Create New Club/i })
     await user.click(createButtons[0])
 
-    await user.type(screen.getByLabelText(/Club Name/i), 'Leuven Coding Society')
+    await fillStepOne(user, 'Leuven Coding Society')
+
+    // Step 2: Back keeps what was filled in.
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    expect(screen.getByLabelText(/Club Name/i)).toHaveValue('Leuven Coding Society')
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+
     await user.type(screen.getByLabelText(/Description/i), 'Campus developers')
+    await user.click(screen.getByTestId('club-colour-green'))
+    const email = screen.getByLabelText(/Contact email/i)
+    await user.clear(email)
+    await user.type(email, 'abc')
+    await user.click(screen.getByRole('button', { name: 'Create Club' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid email address')
+    await user.clear(email)
+    await user.type(email, 'board@coding.be')
     await user.click(screen.getByRole('button', { name: 'Create Club' }))
 
     await waitFor(() => {
       expect(api.createClub).toHaveBeenCalledWith(
-        { name: 'Leuven Coding Society', description: 'Campus developers' },
+        {
+          name: 'Leuven Coding Society',
+          description: 'Campus developers',
+          type: 'sport',
+          address: 'Sportkot, Leuven',
+          colour: 'green',
+          contactEmail: 'board@coding.be',
+          website: undefined,
+        },
         'valid-test-token',
       )
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
-  })
+  }, 15_000) // Types a whole two-step form; slow on a busy machine.
 
   it('displays API error alert when club creation fails', async () => {
     const user = userEvent.setup()
@@ -170,7 +202,7 @@ describe('LobbyPage', () => {
     const createButtons = screen.getAllByRole('button', { name: /Create New Club/i })
     await user.click(createButtons[0])
 
-    await user.type(screen.getByLabelText(/Club Name/i), 'Existing Club')
+    await fillStepOne(user, 'Existing Club')
     await user.click(screen.getByRole('button', { name: 'Create Club' }))
 
     await waitFor(() => {
@@ -196,7 +228,7 @@ describe('LobbyPage', () => {
     const createButtons = screen.getAllByRole('button', { name: /Create New Club/i })
     await user.click(createButtons[0])
 
-    await user.type(screen.getByLabelText(/Club Name/i), 'New Club')
+    await fillStepOne(user, 'New Club')
     await user.click(screen.getByRole('button', { name: 'Create Club' }))
 
     await waitFor(() => {

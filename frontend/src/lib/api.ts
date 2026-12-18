@@ -257,12 +257,21 @@ export async function logoutMember(
   }
 }
 
+export type ClubType = 'sport' | 'study' | 'culture' | 'other'
+export type ClubColour = 'indigo' | 'sky' | 'orange' | 'teal' | 'green' | 'pink'
+
 export interface ClubDto {
   id: string
   name: string
   description?: string
   role?: string
   inviteCode?: string
+  /** INC-71: the club's details; empty for clubs made before. */
+  type?: ClubType | null
+  address?: string | null
+  colour?: ClubColour | null
+  contactEmail?: string | null
+  website?: string | null
 }
 
 export async function getMemberClubs(
@@ -913,6 +922,11 @@ export async function assignClubTask(
 export interface CreateClubRequest {
   name: string
   description?: string
+  type?: ClubType
+  address?: string
+  colour?: ClubColour
+  contactEmail?: string
+  website?: string
 }
 
 export type CreateClubApiError =
@@ -1438,4 +1452,26 @@ export async function deleteAttachment(clubId: string, attachmentId: string, tok
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   })
   if (!res.ok) throw await attachmentError(res, `Failed to remove the file (${res.status})`)
+}
+
+/** "Club details" (INC-71): Club Admins change the club's details. */
+export async function updateClubDetails(clubId: string, details: CreateClubRequest, token?: string, fetchFn: typeof fetch = fetch): Promise<ClubDto> {
+  const res = await fetchFn(`/api/clubs/${clubId}/details`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify(details),
+  })
+  if (!res.ok) {
+    let detail = `Failed to save the club details (${res.status})`
+    try {
+      const data = await res.json()
+      if (data?.detail) detail = data.detail
+    } catch {
+      // no JSON body
+    }
+    const error = new Error(detail) as Error & { status?: number }
+    error.status = res.status
+    throw error
+  }
+  return res.json()
 }
