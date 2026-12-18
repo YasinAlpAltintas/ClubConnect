@@ -117,15 +117,27 @@ export async function loadAccountPreferences(token: string): Promise<Synced | nu
   }
 }
 
-/** Starts saving changes to the account. Returns a function that stops it. */
+/**
+ * Starts saving changes to the account. Returns a function that stops it.
+ *
+ * Saves run one after another, in one queue that starts with loading the account: a change made
+ * while the account is still loading waits instead of being dropped, and an older request (for
+ * example the first save of a fresh account) can never arrive after a newer one and undo it. On a
+ * fast server this made no difference; on a slower one the theme sometimes fell back to "system".
+ */
 export function startPreferencesSync(token: string, onError: () => void): () => void {
   let saved: Synced | null = null
   let stopped = false
   let timer: ReturnType<typeof setTimeout> | undefined
+  // Everything that talks to the account, in order. Loading comes first.
+  let queue: Promise<void> = loadAccountPreferences(token).then((values) => {
+    if (!stopped) saved = values ?? readDevice()
+  })
 
   /** keepalive lets the request finish when the page is being closed or reloaded. */
-  async function save(keepalive = false) {
+  async function send(keepalive: boolean) {
     if (stopped || saved === null) return
+    // What to send is decided now, when it is this save's turn: the latest choices on the device.
     const target = readDevice()
     const update = changes(saved, target)
     if (Object.keys(update).length === 0) return
@@ -143,6 +155,11 @@ export function startPreferencesSync(token: string, onError: () => void): () => 
     }
   }
 
+  function save(keepalive = false) {
+    queue = queue.then(() => send(keepalive))
+    return queue
+  }
+
   function onChange() {
     clearTimeout(timer)
     timer = setTimeout(() => {
@@ -156,17 +173,14 @@ export function startPreferencesSync(token: string, onError: () => void): () => 
     if (timer === undefined) return
     clearTimeout(timer)
     timer = undefined
-    void save(true)
+    // Right away, not after the queue: the page may be gone before the queue gets its turn.
+    void send(true)
   }
   window.addEventListener('pagehide', onPageHide)
 
   const unsubscribeTheme = subscribeTheme(onChange)
   const unsubscribeAppearance = subscribeAppearance(onChange)
   i18n.on('languageChanged', onChange)
-
-  void loadAccountPreferences(token).then((values) => {
-    if (!stopped) saved = values ?? readDevice()
-  })
 
   return () => {
     stopped = true

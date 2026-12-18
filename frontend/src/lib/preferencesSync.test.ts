@@ -143,4 +143,34 @@ describe('preferences sync (INC-58)', () => {
     expect(mockedUpdate).toHaveBeenCalledTimes(1)
     stop()
   })
+
+  it('on a slow server, a change made while the account loads is not lost or overwritten (NON-PROD race)', async () => {
+    // A fresh account: loading first saves this device's choices, and that request is slow.
+    mockedGet.mockResolvedValue(account())
+    let finishSeed: () => void = () => {}
+    let active = 0
+    let overlapped = false
+    mockedUpdate.mockImplementation(async (_token, update) => {
+      active += 1
+      if (active > 1) overlapped = true
+      if ('density' in update && 'reduceMotion' in update) {
+        await new Promise<void>((resolve) => (finishSeed = resolve))
+      }
+      active -= 1
+      return account()
+    })
+    start(vi.fn())
+    await flush()
+
+    // The member changes the theme while the first save is still on its way.
+    setThemeChoice('forest')
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(mockedUpdate).toHaveBeenCalledTimes(1)
+
+    finishSeed()
+    await vi.waitFor(() => expect(mockedUpdate).toHaveBeenCalledTimes(2))
+    // Sent after the first save finished, never at the same time, and with the new theme.
+    expect(overlapped).toBe(false)
+    expect(mockedUpdate.mock.calls[1][1]).toEqual({ theme: 'forest' })
+  })
 })
